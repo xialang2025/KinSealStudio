@@ -1,0 +1,266 @@
+{
+  "executablesSha256": {
+    "production": "d255ce6d8428b354e0c1030334e45b71b8332f7cd5d2a288b7954c3553d16339",
+    "gitRelease": "df31dfb5c0a88d310e43a57eed8f71b2b473f65c606fc0a37ba4b0796643d072"
+  },
+  "sourceFileSha256": "3710a2d6f0aa4c07915c907795b3f93b12a98513327fca6dc79264bf53b3a7bd",
+  "regressionFileSha256": "ce15423fb195078c8a43c332c1c27001f7013d5c8662f26cc86e00ff0fea8408",
+  "witnesses": {
+    "io-lw321.knr": {
+      "bytes": 1672,
+      "sha256": "ebb31679cabe07325866f21084f62e4e590cb0336d4aa2cbb07ea2afc1dc4bed"
+    },
+    "live01-reopened.knr": {
+      "bytes": 1683,
+      "sha256": "d459ae9e6393859d202aaaeedb79b376ee9ed6ea1f574db2b8cf628db776ee42"
+    },
+    "live01.knr": {
+      "bytes": 1681,
+      "sha256": "9c9863f54ff83939a34b979adc7eeee330f826c3663a89f375c7e61a3d145563"
+    }
+  },
+  "historicalOriginalRootCountHistogram": {
+    "1": 111,
+    "2": 6,
+    "0": 1
+  },
+  "independentHistoricalOpenRuns": 118,
+  "liveOriginalCases": 3,
+  "historicalOriginalCases": 9,
+  "verifiedInBothExecutables": [
+    "complete LW321 KNR through standalone and media actions",
+    "root order against the original on all scenes",
+    "historical opacity 128 frame, fill and preview with unchanged text ink",
+    "no reopen via default or work-directory only",
+    "mixed depth, negative depth and later insertion at equal depth",
+    "alternate RGB and independent foreground mismatch",
+    "alternate opacity 73 and conflicting configured opacity",
+    "conflicting second language row retains the original brushes"
+  ],
+  "cases": {
+    "io-lw321.knr": {
+      "order": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "completeKnrExact": true,
+      "remainingRootFields": []
+    },
+    "live01.knr": {
+      "order": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "completeKnrExact": false,
+      "remainingRootFields": [
+        "object[0].curve.element[10].0",
+        "object[0].curve.element[10].1",
+        "object[0].curve.element[10].2",
+        "object[0].curve.element[11].0",
+        "object[0].curve.element[11].1",
+        "object[0].curve.element[11].2",
+        "object[0].curve.element[12].0",
+        "object[0].curve.element[12].1",
+        "object[0].curve.element[12].2",
+        "object[0].curve.element[13].0",
+        "object[0].curve.element[13].1",
+        "object[0].curve.element[13].2",
+        "object[0].curve.element[14].0",
+        "object[0].curve.element[14].1",
+        "object[0].curve.element[14].2",
+        "object[0].curve.element[15].0",
+        "object[0].curve.element[15].1",
+        "object[0].curve.element[15].2",
+        "object[0].curve.element[16].0",
+        "object[0].curve.element[16].1",
+        "object[0].curve.element[16].2",
+        "object[0].curve.element[17].0",
+        "object[0].curve.element[17].1",
+        "object[0].curve.element[17].2",
+        "object[0].curve.element[18].0",
+        "object[0].curve.element[18].1",
+        "object[0].curve.element[18].2",
+        "object[0].curve.element[19].0",
+        "object[0].curve.element[19].1",
+        "object[0].curve.element[19].2",
+        "object[0].curve.element[1].0",
+        "object[0].curve.element[1].1",
+        "object[0].curve.element[1].2",
+        "object[0].curve.element[20].0",
+        "object[0].curve.element[20].1",
+        "object[0].curve.element[20].2",
+        "object[0].curve.element[21].0",
+        "object[0].curve.element[21].1",
+        "object[0].curve.element[21].2",
+        "object[0].curve.element[2].0",
+        "object[0].curve.element[2].1",
+        "object[0].curve.element[2].2",
+        "object[0].curve.element[3].0",
+        "object[0].curve.element[3].1",
+        "object[0].curve.element[3].2",
+        "object[0].curve.element[4].0",
+        "object[0].curve.element[4].1",
+        "object[0].curve.element[4].2",
+        "object[0].curve.element[5].0",
+        "object[0].curve.element[5].1",
+        "object[0].curve.element[5].2",
+        "object[0].curve.element[6].0",
+        "object[0].curve.element[6].1",
+        "object[0].curve.element[6].2",
+        "object[0].curve.element[7].0",
+        "object[0].curve.element[7].1",
+        "object[0].curve.element[7].2",
+        "object[0].curve.element[8].0",
+        "object[0].curve.element[8].1",
+        "object[0].curve.element[8].2",
+        "object[0].curve.element[9].0",
+        "object[0].curve.element[9].1",
+        "object[0].curve.element[9].2",
+        "object[0].curve.elements.count",
+        "object[2].common.58.0",
+        "object[2].common.58.3",
+        "object[2].common.a8.0"
+      ]
+    },
+    "live01-reopened.knr": {
+      "order": [
+        3,
+        2,
+        1,
+        0
+      ],
+      "completeKnrExact": false,
+      "remainingRootFields": [
+        "object[1].common.58.3"
+      ]
+    },
+    "docs/stage3-evidence/native/compiled/static-odd2-base-only": {
+      "order": [
+        0
+      ],
+      "completeKnrExact": false,
+      "remainingRootFields": [
+        "object[0].common.58.0",
+        "object[0].common.58.3",
+        "object[0].common.a8.0",
+        "object[0].text.tail.3",
+        "object[0].text.tail.4"
+      ]
+    },
+    "docs/stage3-evidence/native/compiled/static-odd2-opacity128-top": {
+      "order": [
+        1,
+        0
+      ],
+      "completeKnrExact": false,
+      "remainingRootFields": [
+        "object[0].common.58.0",
+        "object[0].common.58.3",
+        "object[0].common.a8.0",
+        "object[0].text.tail.3",
+        "object[0].text.tail.4",
+        "object[1].common.58.0",
+        "object[1].common.58.3",
+        "object[1].common.a8.0",
+        "object[1].text.tail.3",
+        "object[1].text.tail.4"
+      ]
+    },
+    "docs/stage3-evidence/native/compiled/static-odd2-transparent-top": {
+      "order": [
+        1,
+        0
+      ],
+      "completeKnrExact": false,
+      "remainingRootFields": [
+        "object[0].common.58.0",
+        "object[0].common.58.3",
+        "object[0].common.a8.0",
+        "object[1].common.58.0",
+        "object[1].common.58.3",
+        "object[1].common.a8.0",
+        "object[1].text.tail.3",
+        "object[1].text.tail.4"
+      ]
+    },
+    "docs/stage4-evidence/screen-width-diagnosis/physical/marker-a-r1/compiled/physical-native-reference": {
+      "order": [
+        0
+      ],
+      "completeKnrExact": false,
+      "remainingRootFields": [
+        "object[0].common.58.0",
+        "object[0].common.58.3",
+        "object[0].common.a8.0",
+        "object[0].text.tail.4"
+      ]
+    },
+    "docs/stage4-evidence/screen-width-diagnosis/physical/marker-b-fixed-r1/compiled/physical-native-reference": {
+      "order": [
+        0
+      ],
+      "completeKnrExact": false,
+      "remainingRootFields": [
+        "object[0].common.58.0",
+        "object[0].common.58.3",
+        "object[0].common.a8.0",
+        "object[0].text.tail.4"
+      ]
+    },
+    "docs/stage5-evidence/native/polygon/polygon-two-objects-reopen-r8/compiled/fresh-process-3": {
+      "order": [
+        0,
+        1
+      ],
+      "completeKnrExact": false,
+      "remainingRootFields": [
+        "object[0].box.end.0",
+        "object[0].box.gate.3",
+        "object[1].box.touch.1"
+      ]
+    },
+    "docs/stage5-evidence/native/polyline/two-polylines-reopen-r1/compiled/fresh-process-3": {
+      "order": [
+        0,
+        1
+      ],
+      "completeKnrExact": false,
+      "remainingRootFields": [
+        "object[0].curve.end.0",
+        "object[0].curve.gate.0",
+        "object[0].curve.gate.3",
+        "object[0].curve.touch.1",
+        "object[0].curve.visibility.1"
+      ]
+    },
+    "docs/stage5-evidence/native/rect/rect-two-objects-reopen-r1/compiled/fresh-process-3": {
+      "order": [
+        0,
+        1
+      ],
+      "completeKnrExact": false,
+      "remainingRootFields": [
+        "object[0].box.end.0",
+        "object[1].box.gate.3"
+      ]
+    },
+    "docs/stage5-evidence/native/roundrect/roundrect-two-objects-reopen-r1/compiled/fresh-process-3": {
+      "order": [
+        0,
+        1
+      ],
+      "completeKnrExact": false,
+      "remainingRootFields": [
+        "object[0].box.end.0",
+        "object[0].box.gate.0",
+        "object[0].box.touch.1",
+        "object[0].box.visibility.1",
+        "object[1].box.visibility.1"
+      ]
+    }
+  }
+}

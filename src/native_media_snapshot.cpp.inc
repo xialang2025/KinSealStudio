@@ -1,9 +1,11 @@
 #include <QDataStream>
+#include <QColor> //20261128-46 add
 #include <QMap>
 #include <QRegularExpression>
 #include <QSet>
 #include <QtEndian>
 #include <cmath> //20261128-33 add
+#include <algorithm> //20261128-46 add
 
 //20261128-22 add: The original opened path may supply both trailer fields or its directory only.
 struct NativeMediaSourceLocation
@@ -235,6 +237,134 @@ static void refreshReopenedNativeLamp(const QByteArray &source, const QList<Nati
 }
 
 /******************************************************************************
+ * Function Name   : refreshNativeMediaTextColors
+ * Description     : Rebuild consistent V122 static brushes and their shared eight-bit opacity.
+ * Input Parameters: source bytes, root-relative field map, original root offset and writable root record
+ * Return Value    : None.
+ * Date            : 2026.11.28
+ ******************************************************************************/
+static void refreshNativeMediaTextColors(const QByteArray &source, const QMap<QString, NativeSourceFieldSpan> &fields,
+                                        qsizetype start, QByteArray *record) //20261128-46 add
+{
+    const auto raw = [&](const NativeSourceFieldSpan &span) { return source.mid(span.start, span.end - span.start); };
+    NativeSourceFieldSpan rectangle, preview, configured;
+    QByteArray countWire, opacityWire, encoded;
+    QString colorName;
+    QColor brush;
+    int index, opacity, languages, language;
+    const auto style = [&](int row, int column) {
+        return raw(fields.value(QStringLiteral("static.194[%1].%2").arg(row).arg(column)));
+    };
+    const auto paint = [&](const NativeSourceFieldSpan &span) {
+        QByteArray bytes = raw(span);
+        if (span.kind != 'c' || bytes.size() != 11 || bytes.at(0) != QColor::Rgb) { return QByteArray(); }
+        // Qt 4 RGB streams store 16-bit alpha immediately after the color specification.
+        qToBigEndian<u16>(static_cast<u16>(opacity * 257), bytes.data() + 1);
+        return bytes;
+    };
+
+    if (raw(fields.value(QStringLiteral("type"))) != QByteArray::fromHex("0000001c")) { return; }
+    countWire = raw(fields.value(QStringLiteral("static.194.count")));
+    if (countWire.size() != 4) { return; }
+    languages = qFromBigEndian<qint32>(countWire.constData());
+    if (languages < 1 || languages > fields.size()) { return; }
+    // A multi-language editor can use either row; only refresh when every row specifies the same brushes.
+    for (language = 1; language < languages; ++language) {
+        for (index = 12; index <= 14; ++index) {
+            if (style(language, index) != style(0, index)) { return; }
+        }
+    }
+    opacityWire = raw(fields.value(QStringLiteral("static.head.4")));
+    // The separately retained text.tail.7 can be zero even when both native opacity settings specify 255.
+    if (opacityWire.size() != 4 || opacityWire != raw(fields.value(QStringLiteral("static.194[0].14")))) { return; }
+    opacity = qFromBigEndian<qint32>(opacityWire.constData());
+    if (opacity < 0 || opacity > 255) { return; }
+    // The frame pen shares the configured opacity; the glyph ink in text.tail.0 retains its own color.
+    rectangle = fields.value(QStringLiteral("rectangle.4"));
+    encoded = paint(rectangle);
+    if (!encoded.isEmpty()) { record->replace(rectangle.start - start, encoded.size(), encoded); }
+    for (index = 0; index < 2; ++index) {
+        rectangle = fields.value(QStringLiteral("rectangle.%1").arg(6 + index));
+        preview = fields.value(QStringLiteral("text.tail.%1").arg(1 + index));
+        configured = fields.value(QStringLiteral("static.194[0].%1").arg(12 + index));
+        if (rectangle.kind != 'c' || preview.kind != 'c' || configured.kind != 'q' ||
+            rectangle.end - rectangle.start != preview.end - preview.start) { continue; }
+        QDataStream colorStream(raw(rectangle)), nameStream(raw(configured));
+        colorStream.setVersion(QDataStream::Qt_4_8);
+        nameStream.setVersion(QDataStream::Qt_4_8);
+        colorStream >> brush;
+        nameStream >> colorName;
+        // The parent brush and its language row must agree before replacing an independently saved preview.
+        encoded = paint(rectangle);
+        if (colorStream.status() == QDataStream::Ok && nameStream.status() == QDataStream::Ok && !encoded.isEmpty() &&
+            brush.isValid() && brush.name().compare(colorName, Qt::CaseInsensitive) == 0) {
+            record->replace(rectangle.start - start, encoded.size(), encoded);
+            record->replace(preview.start - start, encoded.size(), encoded);
+        }
+    }
+}
+
+/******************************************************************************
+ * Function Name   : refreshReopenedNativeScene
+ * Description     : Reserialize complete page roots in the V5.1 descending scene stacking order after a file open.
+ * Input Parameters: validated V122 source, field spans and the independent media snapshot
+ * Return Value    : None.
+ * Date            : 2026.11.28
+ ******************************************************************************/
+static void refreshReopenedNativeScene(const QByteArray &source, const QList<NativeSourceFieldSpan> &fields,
+                                       QByteArray *snapshot) //20261128-46 add
+{
+    struct Root { qsizetype start; double z; QByteArray record; };
+    QList<Root> roots;
+    QMap<QString, NativeSourceFieldSpan> textFields;
+    QString prefix = QStringLiteral("object[0].");
+    QString key;
+    QByteArray record, ordered;
+    qsizetype start = -1, end = -1;
+    int count = -1;
+    double layer;
+
+    for (const NativeSourceFieldSpan &field : fields) {
+        if (field.path == QStringLiteral("page.objects.count") && field.end - field.start == 4) {
+            count = qFromBigEndian<qint32>(source.constData() + field.start);
+        }
+        if (!field.path.startsWith(prefix)) { continue; }
+        key = field.path.mid(prefix.size());
+        if (key == QStringLiteral("movable")) {
+            if (start != -1 || (end != -1 && field.start != end)) { return; }
+            start = field.start;
+        } else if (key == QStringLiteral("type") || key.startsWith(QStringLiteral("rectangle.")) ||
+                   key.startsWith(QStringLiteral("text.tail.")) || key == QStringLiteral("static.head.4") ||
+                   key == QStringLiteral("static.194.count") ||
+                   (key.startsWith(QStringLiteral("static.194[")) && (key.endsWith(QStringLiteral("].12")) ||
+                    key.endsWith(QStringLiteral("].13")) || key.endsWith(QStringLiteral("].14"))))) {
+            textFields.insert(key, field);
+        } else if (key == QStringLiteral("z")) {
+            if (start < 0 || field.kind != 'd' || field.end - field.start != 8) { return; }
+            QDataStream zStream(source.mid(field.start, 8));
+            zStream >> layer;
+            if (zStream.status() != QDataStream::Ok || !std::isfinite(layer)) { return; }
+            end = field.end;
+            record = source.mid(start, end - start);
+            refreshNativeMediaTextColors(source, textFields, start, &record);
+            roots.append({start, layer, record});
+            start = -1;
+            textFields.clear();
+            prefix = QStringLiteral("object[%1].").arg(roots.size());
+        }
+    }
+    if (roots.isEmpty() || roots.size() != count || start != -1) { return; }
+    start = roots.first().start;
+    // QGraphicsScene enumerates the highest root first. Newer insertions win ties at equal depth.
+    std::sort(roots.begin(), roots.end(), [](const Root &a, const Root &b) {
+        return a.z != b.z ? a.z > b.z : a.start > b.start;
+    });
+    ordered.reserve(end - start);
+    for (const Root &root : std::as_const(roots)) { ordered.append(root.record); }
+    snapshot->replace(start, end - start, ordered);
+}
+
+/******************************************************************************
  * Function Name   : buildNativeMediaSnapshot
  * Description     : Reproduce selected-page and optional run-directory fields on an independent V122 source copy.
  * Input Parameters: exported SM, destination archive, optional diagnostic and original editor working directory
@@ -285,7 +415,10 @@ static bool buildNativeMediaSnapshot(const QByteArray &source, QByteArray *archi
         }
         snapshot.replace(directory.start, directory.end - directory.start, directoryWire);
     }
-    if (location.projectFile) { refreshReopenedNativeLamp(source, fields, &snapshot); } //20261128-33 add
+    if (location.projectFile) { //20261128-46 change: Only an actual open reconstructs the scene and its preview children.
+        refreshReopenedNativeScene(source, fields, &snapshot);
+        refreshReopenedNativeLamp(source, fields, &snapshot);
+    }
     pruneNativeMediaPictureGallery(source, fields, galleryCount, &snapshot); //20261128-13 add
     if (source.mid(currentPage.start, currentPage.end - currentPage.start) == QByteArray(4, char(0xff)) &&
         pageName.end - pageName.start > 4) {
