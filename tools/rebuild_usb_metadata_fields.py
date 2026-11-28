@@ -1,6 +1,7 @@
 """Rebuild the documented fields of a KinSeal V5.1 Usbload.bin without reading that file."""
 # 20261128-6 add
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -96,6 +97,9 @@ def build_fields(metadata, lengths, seconds=None, encoding="cp936"):
     fields = {0: bytes((m["startup"], flags[2], flags[1] | (flags[0] << 1), flags[3]))}
     if seconds is not None:
         fields[4] = native_seed_word(seconds)
+    else:  # 20261128-43 add
+        # Windows qrand returns a 15-bit integer. Both upper bytes are fixed even without a clock.
+        fields[6] = bytes(2)
     fields[8] = struct.pack("<7I", m["messages"], 123, m["count"], m["macros"],
                             m["panel"], m["connections"], m["history"])
     for offset, width, key in [(0x42, 10, "model"), (0x4c, 10, "option"),
@@ -170,6 +174,24 @@ def render_descriptor(metadata, lengths, seconds, encoding="cp936", prior=None, 
     return bytes(data)
 
 
+def verified_clock_candidate(specimen, seconds, estimated, expected_sha256):  # 20261128-43 add
+    """Return the whole specimen matching a recorded digest, or fail before publishing a file.
+
+    Inputs are the earlier-context specimen, a known or estimated local second and the external
+    digest. Only the four clock bytes may change. The target descriptor is never an input.
+    """
+    choices = [seconds, (seconds + 1) % 86400] if estimated else [seconds]
+    if len(expected_sha256) != 64 or any(c not in "0123456789abcdefABCDEF" for c in expected_sha256):
+        raise ValueError("Expected a 64-digit SHA-256 of the original descriptor")
+    if len(specimen) != 1704:
+        raise ValueError("Expected a 1704-byte descriptor specimen")
+    for candidate_second in choices:
+        sample = specimen[:4] + native_seed_word(candidate_second) + specimen[8:]
+        if hashlib.sha256(sample).hexdigest() == expected_sha256.lower():
+            return sample, candidate_second
+    raise ValueError("No complete descriptor candidate matches the recorded SHA-256")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="Directory containing independent compiler parts")
@@ -183,6 +205,8 @@ def main():
     output.add_argument("--output", type=Path, help="Write the known byte ranges as JSON")
     output.add_argument("--comparison-bin", type=Path, help="Create a new 1704-byte offline comparison specimen; uncovered bytes default to zero")
     parser.add_argument("--prior-descriptor", type=Path, help="In comparison mode retain uncovered bytes from an explicitly supplied earlier build")
+    parser.add_argument("--expected-sha256", metavar="SHA256",  # 20261128-43 add
+                        help="Publish only a full-byte SHA match; with DOS time try the predicted second and its successor")
     parser.add_argument("--same-build-native-alarm", type=Path,
                         help="Opt in to observed disk correlations using AlarmPara.dat from this same original compilation")
     options = parser.parse_args()
@@ -197,6 +221,11 @@ def main():
         options.seconds = estimate.hour * 3600 + estimate.minute * 60 + estimate.second
     if options.prior_descriptor and options.comparison_bin is None:
         parser.error("--prior-descriptor requires --comparison-bin")
+    if options.expected_sha256 is not None and (options.comparison_bin is None or options.seconds is None):
+        parser.error("--expected-sha256 requires --comparison-bin and a known or estimated clock")
+    if options.prior_descriptor is not None and "usbload.bin" in directory:
+        if options.prior_descriptor.samefile(directory["usbload.bin"]):
+            parser.error("--prior-descriptor must come from an earlier build")
     native_alarm = None
     if options.same_build_native_alarm is not None:
         with options.same_build_native_alarm.open("rb") as companion:
@@ -208,17 +237,28 @@ def main():
             parser.error("--comparison-bin requires a new .bin filename")
         prior = options.prior_descriptor.read_bytes() if options.prior_descriptor else None
         result = render_descriptor(data, lengths, options.seconds, options.encoding, prior, native_alarm)
+        selected_seconds = options.seconds
+        if options.expected_sha256 is not None:
+            try:
+                result, selected_seconds = verified_clock_candidate(
+                    result, options.seconds, options.preceding_load_time is not None, options.expected_sha256)
+            except ValueError as error:
+                parser.error(str(error))
         from stage6_media_bundle import _ordinary_path, _publish_archive_bytes
         target = options.comparison_bin.absolute()
         _publish_archive_bytes(target, result, _ordinary_path(target.parent))
         summary = {"bytes": len(result), "uncoveredSource": "prior-build" if prior is not None else "zero",
-                   "seedSource": "estimated" if options.preceding_load_time else "explicit", "seconds": options.seconds}
+                   "seedSource": "estimated" if options.preceding_load_time else "explicit", "seconds": selected_seconds}
+        if options.expected_sha256 is not None:
+            summary["verifiedSha256"] = options.expected_sha256.lower()
         if native_alarm is not None:
             summary["observedAlarmBytes"] = sum(map(len, same_build_alarm_ranges(data, native_alarm).values()))
         print(json.dumps(summary))
         return
     fields = build_fields(data, lengths, options.seconds, options.encoding)
     estimated = fields.pop(4) if options.preceding_load_time is not None else None
+    if estimated is not None:
+        fields[6] = bytes(2)
     result = {"format": "Usbload.bin", "size": 1704, "knownBytes": sum(map(len, fields.values())),
               "ranges": [{"offset": offset, "hex": value.hex()} for offset, value in sorted(fields.items())]}
     if native_alarm is not None:

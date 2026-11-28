@@ -8,9 +8,8 @@ from pathlib import Path
 import struct
 import tempfile
 
-from verify_amz_button_frame_rules import run
 from verify_amz_firmware_page_images import firmware_frame
-from verify_native_drawing_drafts import ROOT, REVISION, git_blob
+from verify_native_drawing_drafts import ROOT, REVISION, git_blob, run  # 20261128-45 change
 from verify_native_lamp_monitor_words import FOLDER, ROUTES, SAMPLES
 
 FILES = ("ControlPixel.dat", "PicLenPara.dat")
@@ -53,6 +52,39 @@ def compare(exe, route, source, work, originals, native_frames, firmware, frame_
                 sha256={name: sha(files[name]) for name in FILES}, differentPixelsByFrame=differences)
 
 
+def verify_independent_size(exe, work, firmware):  # 20261128-45 add
+    """Compare complete 200x100 shared appearances across independently compiled control types."""
+    model = work / "size200.ksp"
+    source = work / "default.sm"
+    source.write_bytes(git_blob(FOLDER + "lamp-default-r1", "input-native.sm"))
+    run(exe, work, "--migrate-project", source, model)
+    project = json.loads(model.read_bytes())
+    lamp = project["pages"][0]["objects"][0]
+    lamp.update(width=200, height=100)
+    lamp["bitButton"]["states"][1]["flash"] = True
+    model.write_text(json.dumps(project, ensure_ascii=False), encoding="utf8")
+
+    # The lamp emits ON, hidden ON, OFF. The original multi-state button uses
+    # OFF, ON, hidden ON. Both use identical installed artwork and caption styling.
+    cases = []
+    for route in ROUTES:
+        with tempfile.TemporaryDirectory(dir=work) as scratch:
+            out = Path(scratch) / "out"
+            run(exe, work, route, model, out)
+            actual = frames(firmware, {name: (out / name).read_bytes() for name in FILES}, 200 * 100 * 2)
+        if len(actual) != 3:
+            raise ValueError("200x100 lamp did not generate its ON, hidden ON and OFF appearances")
+        for control, order in (("multi-state-button", (2, 0, 1)), ("screen-button", (2,))):
+            for edition in ("lifecycle", "native-baseline"):
+                folder = (f"docs/stage4-evidence/{control}/physical/{control}-{edition}-r1/"
+                          "compiled/physical-native-reference")
+                original = frames(firmware, {name: git_blob(folder, name) for name in FILES}, 200 * 100 * 2)
+                if original != [actual[index] for index in order]:
+                    raise ValueError(f"{route}: 200x100 appearance differs from {folder}")
+                cases.append(dict(route=route, originalDirectory=folder, imageSha256=list(map(sha, original))))
+    return cases
+
+
 def main():
     """Check the original renderer and both compiler routes on a private Windows desktop."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -84,21 +116,24 @@ def main():
             if row[ROUTES[0]] != row[ROUTES[1]]:
                 raise ValueError(name + ": USB and media artwork differ")
             result = row[ROUTES[0]]
-            if name != "product-shared-lamp-new-native" and not all(result["equalFiles"].values()):
+            if not all(result["equalFiles"].values()):  # 20261128-45 change
                 raise ValueError(name + ": complete original pixel or index file differs")
-            if (not result["equalFiles"]["PicLenPara.dat"] or sum(result["differentPixelsByFrame"]) > 2):
-                raise ValueError(name + ": original index or previously attained pixel accuracy regressed")
+            if any(result["differentPixelsByFrame"]):
+                raise ValueError(name + ": firmware-decoded lamp frame differs")
             if previous:
                 row["previous"] = compare(previous, ROUTES[0], source, work, native, native_frames, firmware, frame_bytes)
-                if sum(result["differentPixelsByFrame"]) >= sum(row["previous"]["differentPixelsByFrame"]):
-                    raise ValueError(name + ": did not improve RGB565 equality")
             rows.append(row)
+        independent = verify_independent_size(exe, work, firmware)
     report = dict(referenceRevision=REVISION, firmwareSha256=FIRMWARE_SHA, exeSha256=sha(exe.read_bytes()),
                   frames=sum(len(row[ROUTES[0]]["differentPixelsByFrame"]) for row in rows),
                   matchingFrames=sum(count == 0 for row in rows for count in row[ROUTES[0]]["differentPixelsByFrame"]),
-                  matchedFilePairs=sum(all(row[ROUTES[0]]["equalFiles"].values()) for row in rows), cases=rows)
+                  matchedFilePairs=sum(all(row[ROUTES[0]]["equalFiles"].values()) for row in rows), cases=rows,
+                  independentSizeCases=independent)
     if previous:
         report["previousExeSha256"] = sha(previous.read_bytes())
+        report["previousDifferentPixels"] = sum(sum(row["previous"]["differentPixelsByFrame"]) for row in rows)
+        if not report["previousDifferentPixels"]:
+            raise ValueError("the requested previous version already matches every frozen lamp pixel")
     if args.receipt:
         args.receipt.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
     print(f'{report["matchedFilePairs"]}/{len(rows)} complete file pairs, '

@@ -190,6 +190,7 @@ static bool applyNativeLocalPageIoProfile(const SourceDocument &document, Source
     u32 address[2];
     QString digits;
     bool ok;
+    bool textProfile;
     QByteArray digest;
 
     for (row = 0; row < 2; ++row) {
@@ -217,10 +218,22 @@ static bool applyNativeLocalPageIoProfile(const SourceDocument &document, Source
     }
     // All other fields, including device/driver, register family and the remaining I/O rows, must still match.
     digest = QCryptographicHash::hash(normalized.render(first, end), QCryptographicHash::Sha256).toHex();
-    if (!normalized.error.isEmpty() ||
-        digest != QByteArrayLiteral("457a4f7ddf257d18588d566a678a72904f46cdffa1d6489e3de3be9b84cb85d1") ||
-        !hasLocalStaticSystemPage(document)) {
+    if (!normalized.error.isEmpty()) {
         return false;
+    }
+    textProfile = digest == QByteArrayLiteral("457a4f7ddf257d18588d566a678a72904f46cdffa1d6489e3de3be9b84cb85d1") &&
+                  hasLocalStaticSystemPage(document);
+    if (!textProfile) { //20261128-42 add
+        // The reopened AMZ drawing has two inactive address type bytes at zero before LW is selected.
+        // Validate the original host after undoing only the page-report edit and keep PLC switching disabled.
+        if (enabled[1]) {
+            return false;
+        }
+        normalized.set(QStringLiteral("config.140.2"), 0);
+        normalized.set(QStringLiteral("config.140.6"), 0);
+        if (!supportsReopenedStaticDrawing(document, normalized, first, end)) {
+            return false;
+        }
     }
     if (segment) {
         for (row = 0; row < 2; ++row) {

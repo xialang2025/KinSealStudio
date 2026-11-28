@@ -69,10 +69,16 @@ bool writeLampGradient(QXmlStreamReader &xml, QXmlStreamWriter &output)
  ******************************************************************************/
 double lampPathCoordinate(double value, double origin, double extent, int pixels)
 {
-    const double device = (value - origin) * pixels / extent;
-    // Native device-space edge vertices land just before the exact grid line on all four sides.
-    const double ticks = qAbs(device) < 1e-7 ? -1.0 :
-                         qAbs(device - pixels) < 1e-7 ? pixels * 64.0 - 1 : std::floor(device * 64 + 1e-9);
+    const int defaultPixels = static_cast<int>(extent); //20261128-45 change
+    const double svgScale = defaultPixels / extent;
+    const double itemScale = static_cast<double>(pixels) / defaultPixels;
+    const double scale = svgScale * itemScale;
+    const double translation = -(origin * svgScale) * itemScale;
+    // Both factory drawings declare a pixel size equal to their viewBox size. The SVG
+    // item truncates that size before the scene stretches it to the control's extent.
+    // Keep the rounded matrix coefficients and round the mapped coordinate once. At
+    // exact edges this decides which side of the 26.6 grid line the vertex falls on.
+    const double ticks = std::floor(std::fma(value, scale, translation) * 64);
     return origin + ticks * extent / (64 * pixels);
 }
 

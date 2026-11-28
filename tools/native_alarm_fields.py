@@ -20,7 +20,7 @@ def read_fields(source, layout):
     if not layout.get("bodyValidated") or layout["sha256"] != hashlib.sha256(source).hexdigest():
         raise ValueError("the validated field map must belong to the supplied SM")
     values = {}
-    prefixes = ("config.d0", "config.ec", "config.100", "config.104", "config.108",
+    prefixes = ("config.d0", "config.d4.", "config.10c.", "config.ec", "config.100", "config.104", "config.108",
                 "config.124", "config.134", "config.138", "page.head.18", "page[")
     keys = {"header.1", "config.270.0", "system.164.count", "system.identity.15", "project.pages.count"}
     for field in layout["fields"]:
@@ -58,6 +58,62 @@ def threshold(value):
     return struct.pack("<d", number)
 
 
+def local_alarm_address(values, prefix, family, offset):
+    """Encode just the eight assigned bytes of a canonical local alarm descriptor. 20261128-44 add."""
+    parts = [values.get(f"{prefix}.{i}") for i in range(9)]
+    presentation, space, kind, station, digits, register, word, count, link = parts
+    expected_word = int(family == "LW")
+    if (space != 0 or kind != expected_word or word != expected_word or count != 1 or link != ""
+            or register != family or not isinstance(digits, str) or not re.fullmatch(r"0|[1-9][0-9]{0,4}", digits)
+            or presentation != family + digits or station not in (0, 100)):
+        return {}
+    number = int(digits)
+    if number > 65535:
+        return {}
+    # The shared writer assigns the local space/selector/station, clears the sub-bit, and stores a 32-bit index.
+    return {offset: bytes((0, ord(family[1]), station)), offset + 5: b"\0",
+            offset + 8: struct.pack("<I", number)}
+
+
+def page_reference(name, pages):
+    """Look up the first case-insensitive page ordinal for the verified ASCII/basic-CJK name repertoire."""
+    def known(text):
+        return all(ord(char) < 128 or "\u4e00" <= char <= "\u9fff" for char in text)
+
+    for index, candidate in enumerate(pages):
+        if candidate == name:
+            return index
+        if not known(name) or not known(candidate):
+            # Qt 4.6's Unicode case-folding data differs from the host Python's newer table.
+            return None
+        if candidate.lower() == name.lower():
+            return index
+    return 0xffff
+
+
+def compare_alarm_fields(data, expected_length, fields):
+    """Compare only assigned spans, while recording the hash and length of the actual complete file."""
+    if len(data) != expected_length:
+        raise ValueError(f"alarm file length {len(data)} differs from expected {expected_length}")
+    first_difference = None
+    changed = 0
+    total = 0
+    end = 0
+    for offset, value in sorted(fields.items()):
+        if end > offset or offset + len(value) > expected_length:
+            raise ValueError("overlapping or out-of-range alarm fields")
+        end = offset + len(value)
+        for pos, actual, wanted in zip(range(offset, end), data[offset:end], value):
+            if actual != wanted:
+                changed += 1
+                if first_difference is None:
+                    first_difference = pos
+        total += len(value)
+    return dict(bytes=expected_length, checkedBytes=total, uncheckedBytes=expected_length-total,
+                changedAssignedBytes=changed, firstChangedOffset=first_difference,
+                sha256=hashlib.sha256(data).hexdigest())
+
+
 def encode_alarm(values, encoding="cp936"):
     """Return known file offsets and bytes; omit all unproven bytes in each language slot."""
     bits = values["config.ec.0"]
@@ -73,8 +129,8 @@ def encode_alarm(values, encoding="cp936"):
         raise ValueError("incomplete condition alarm language rows")
     if bits and (bits != values["config.100.count"] or bits != values["config.104.count"]):
         raise ValueError("incomplete bit alarm page references")
-    pages = {values["page.head.18"]} if values["project.pages.count"] else set()
-    pages.update(values[f"page[{i}].head.18"] for i in range(1, values["project.pages.count"]))
+    pages = [values["page.head.18"]] if values["project.pages.count"] else []
+    pages.extend(values[f"page[{i}].head.18"] for i in range(1, values["project.pages.count"]))
     para = {0: bytes([bool(bits)]), 4: struct.pack("<H", bits), BIT_BYTES: bytes([bool(groups)])}
     messages = {}
 
@@ -88,13 +144,14 @@ def encode_alarm(values, encoding="cp936"):
         para[1] = bytes([values["config.ec.1"] & 255])
         para[3] = bytes([values["config.d0"] & 255])
         para[BIT_BYTES - 4] = struct.pack("<I", values["config.134.1"])
+        para.update(local_alarm_address(values, "config.d4", "LB", 8))
     for row in range(bits):
         start = 44 + 76 * row
         for source_key, offset in (("config.100", 2), ("config.104", 4)):
             page = values[f"{source_key}[{row}]"]
-            # Unused jumps resolve to -1. Other names require an independent positive target fixture.
-            if page == "未使用" and page not in pages:
-                para[start + offset] = b"\xff\xff"
+            index = page_reference(page, pages)
+            if index is not None:
+                para[start + offset] = struct.pack("<H", index)
         for language in range(languages):
             prefix = f"config.108[{row * languages + language}]"
             text = write_message(values[prefix + ".1"])
@@ -104,6 +161,7 @@ def encode_alarm(values, encoding="cp936"):
     if groups:
         para[BIT_BYTES + 1] = bytes([groups, values["config.124.1"] & 255])
         para[BIT_BYTES + CONDITION_BYTES - 4] = struct.pack("<I", values["config.134.0"])
+        para.update(local_alarm_address(values, "config.10c", "LW", BIT_BYTES + 8))
     for group in range(groups):
         for language in range(languages):
             for level in range(4):
@@ -139,7 +197,9 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("layout", type=Path, help="JSON produced by --inspect-native-source for the same SM")
     parser.add_argument("--encoding", default="cp936", help="the original compiler's Windows code page")
-    parser.add_argument("--write-complete-messages", type=Path)
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--write-complete-messages", type=Path)
+    action.add_argument("--compare-directory", type=Path, help="compare the assigned fields against compiled alarm files")
     args = parser.parse_args()
     source = args.source.read_bytes()
     para, messages = encode_alarm(read_fields(source, json.loads(args.layout.read_bytes())), args.encoding)
@@ -149,10 +209,18 @@ def main():
         if args.write_complete_messages.resolve() in (args.source.resolve(), args.layout.resolve()):
             raise ValueError("the output must be separate from both inputs")
         write_messages(args.write_complete_messages, messages)
+    sections = (("AlarmPara.dat", BIT_BYTES + CONDITION_BYTES, para),
+                ("AlarmMuti.dat", len(messages) * MESSAGE_BYTES, messages))
+    if args.compare_directory:
+        report = {name: compare_alarm_fields((args.compare_directory / name).read_bytes(), size, spans)
+                  for name, size, spans in sections}
+        print(json.dumps(report))
+        if any(item["changedAssignedBytes"] for item in report.values()):
+            raise SystemExit(1)
+        return
     print(json.dumps({name: {"length": size, "known": sum(map(len, spans.values())),
                              "fields": {offset: data.hex() for offset, data in sorted(spans.items())}}
-                      for name, size, spans in (("AlarmPara.dat", BIT_BYTES + CONDITION_BYTES, para),
-                                                ("AlarmMuti.dat", len(messages) * MESSAGE_BYTES, messages))}))
+                      for name, size, spans in sections}))
 
 
 if __name__ == "__main__":
