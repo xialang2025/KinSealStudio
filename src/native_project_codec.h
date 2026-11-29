@@ -7,9 +7,21 @@
 #include <QList> //20261110-5 add: Publish inspected typed spans without exposing editable parser state.
 
 struct HmiProject;
+class QImage; //20261129-11 add
 class QPainter;
+class QPoint; //20261129-11 add
 //20261128-34 add: Paint retained V122 scale primitives only after validating the original drawing style.
 bool paintNativeScaleSource(const HmiProject &project, QPainter *painter, QString *error, bool reopenedProject); //20261128-37 change
+
+/******************************************************************************
+ * Function Name   : paintNativeMeterChartFace
+ * Description     : Render the fixed default meter as an isolated native device bitmap.
+ * Input Parameters: page position, output RGB32 image, diagnostic, fresh drawing mode
+ * Return Value    : True after drawing the complete static face.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool paintNativeMeterChartFace(const QPoint &pagePosition, QImage *image, QString *error,
+                               bool createdDrawing); //20261129-11 add
 
 using u8 = unsigned char;
 using u16 = unsigned short;

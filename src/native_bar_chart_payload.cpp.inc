@@ -1,13 +1,13 @@
 //20261129-8 add: V122 single local I16 solid bar device record and frames.
 
 /******************************************************************************
- * Function Name   : nativeBarChartPage
- * Description     : Check snapshot page fields against the original ordinary bar context.
+ * Function Name   : nativeSingleChartPage
+ * Description     : Check snapshot page fields against the original ordinary single-chart context.
  * Input Parameters: source snapshot, output page header, diagnostic.
  * Return Value    : True on a validated single page or a source-free default page.
  * Date            : 2026.11.29
  ******************************************************************************/
-static bool nativeBarChartPage(const QByteArray &source, QByteArray &sheet, QString *error)
+static bool nativeSingleChartPage(const QByteArray &source, QByteArray &sheet, QString *error) //20261129-11 change
 {
     QFile seed(QStringLiteral(":/native/chart-bar.sm"));
     QList<NativeSourceFieldSpan> fields, baselineFields;
@@ -44,8 +44,13 @@ static bool nativeBarChartPage(const QByteArray &source, QByteArray &sheet, QStr
     }
     pageSettings(source, fields, settings);
     pageSettings(baseline, baselineFields, defaults);
+    // Both witnessed page flags yield the same device page row and background.
+    if (settings.value(QStringLiteral("page.head.14")) == QByteArray(1, char(1)) &&
+        defaults.value(QStringLiteral("page.head.14")) == QByteArray(1, char(0))) {
+        settings.insert(QStringLiteral("page.head.14"), defaults.value(QStringLiteral("page.head.14")));
+    }
     if (settings != defaults) {
-        *error = QStringLiteral("柱状图的页面动作、背景或页尾设置超出已核实的普通画面。");
+        *error = QStringLiteral("图表的页面动作、背景或页尾设置超出已核实的普通画面。");
         return false;
     }
     return true;
@@ -107,7 +112,7 @@ static bool buildNativeBarChartParts(const HmiProject &project, QMap<QString, QB
         *error = QStringLiteral("柱状图只支持本地 I16、向上纯色、常量 0..100、无两极和显现的配置。");
         return false;
     }
-    if (!nativeBarChartPage(project.nativeSourceSnapshot, sheet, error) ||
+    if (!nativeSingleChartPage(project.nativeSourceSnapshot, sheet, error) ||
         !addresses.prepare(project, &scan, error) ||
         !addresses.encode(bar->address, true, false, &monitor, error) ||
         !addresses.encode(QStringLiteral("LB0"), false, false, &inactiveAddress, error)) {

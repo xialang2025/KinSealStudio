@@ -2,6 +2,7 @@
 #define DEVICE_ELLIPSE_RASTER_H
 
 #include "graphic_properties.h"
+class QImage; //20261129-11 add
 class QPainter;
 
 /******************************************************************************
@@ -24,5 +25,15 @@ bool paintDeviceWhiteCurvePath(QPainter *painter, const QRect &geometry,
  ******************************************************************************/
 bool paintDeviceEllipseGraphic(QPainter *painter, const QRect &geometry,
                               const GraphicProperties &properties, QString *error); //20261114-2 add
+
+/******************************************************************************
+ * Function Name   : paintDeviceOpaqueEllipse
+ * Description     : Composite an opaque colored ellipse with a one-pixel stroke onto an RGB32 image.
+ * Input Parameters: initialized image, ellipse bounds, fill and stroke colors, error
+ * Return Value    : True after compositing both complete masks.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool paintDeviceOpaqueEllipse(QImage &image, const QRectF &bounds, const QColor &fill,
+                              const QColor &stroke, QString *error); //20261129-11 add
 
 #endif

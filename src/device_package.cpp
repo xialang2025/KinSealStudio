@@ -389,8 +389,13 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
         }
         if (type == 11) { //20261129-8 add
             const QByteArray commonGates = record.mid(0x14, 0x104 - 0x14);
-            if (payloads.size() != 12 || count != 1 || objectBytes / frameBytes != 2 || record.at(3) != 0x0e ||
-                commonGates.count(char(0)) != commonGates.size() || record.at(0x104) != 0 || subtype != 2 ||
+            const u32 mode = packageU32(record, 0x100); //20261129-11 add
+            if (payloads.size() != 12 || count != 1 || record.at(3) != 0x0e ||
+                record.mid(0x14, 0x100 - 0x14).count(char(0)) != 0x100 - 0x14 || (mode != 0 && mode != 2)) {
+                return packageFailure(error, QStringLiteral("图表设备包需要单页单个已核实的本地控件。"));
+            }
+            if (mode == 0 && (objectBytes / frameBytes != 2 || commonGates.count(char(0)) != commonGates.size() ||
+                record.at(0x104) != 0 || subtype != 2 ||
                 qFromLittleEndian<u16>(record.constData() + 0x108) != 0 ||
                 qFromLittleEndian<u16>(record.constData() + 0x10a) != 5 ||
                 qFromLittleEndian<quint64>(record.constData() + 0x10c) != 0 ||
@@ -398,8 +403,28 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
                 qFromLittleEndian<quint64>(record.constData() + 0x11c) != 0x4059000000000000ULL ||
                 record.at(0x124) != 0 || record.at(0x125) != 'W' || packageU32(record, 0x12c) > 4095 ||
                 record.at(0x148) != 0 || record.at(0x149) != 'B' || packageU32(record, 0x150) != 0 ||
-                record.at(0x16c) != 0 || record.at(0x16d) != 'B' || packageU32(record, 0x174) != 0) {
+                record.at(0x16c) != 0 || record.at(0x16d) != 'B' || packageU32(record, 0x174) != 0)) {
                 return packageFailure(error, QStringLiteral("柱状图要求单个本地 I16、向上双帧和常量 0 至 100。"));
+            }
+            if (mode == 2) { //20261129-11 add
+                const double pivotX = qFromLittleEndian<u16>(record.constData() + 4) + 100.0;
+                const double pivotY = qFromLittleEndian<u16>(record.constData() + 6) + 100.0;
+                quint64 xBits, yBits;
+                std::memcpy(&xBits, &pivotX, sizeof(xBits));
+                std::memcpy(&yBits, &pivotY, sizeof(yBits));
+                if (objectBytes != frameBytes || qFromLittleEndian<u16>(record.constData() + 8) != 200 ||
+                    qFromLittleEndian<u16>(record.constData() + 10) != 200 ||
+                    qFromLittleEndian<u16>(record.constData() + 0x104) != 2 || packageU32(record, 0x108) != 8 ||
+                    packageU32(record, 0x10c) != 0xff || packageU32(record, 0x110) != 0xffff00 ||
+                    packageU32(record, 0x114) != 0xff || packageU32(record, 0x118) != 1 || packageU32(record, 0x11c) != 1 ||
+                    qFromLittleEndian<quint64>(record.constData() + 0x120) != 0 ||
+                    qFromLittleEndian<quint64>(record.constData() + 0x128) != 0x4059000000000000ULL ||
+                    qFromLittleEndian<quint64>(record.constData() + 0x130) != 0x404ac92492492493ULL ||
+                    qFromLittleEndian<quint64>(record.constData() + 0x138) != xBits ||
+                    qFromLittleEndian<quint64>(record.constData() + 0x140) != yBits ||
+                    record.at(0x148) != 0 || record.at(0x149) != 'W' || packageU32(record, 0x150) > 4095) {
+                    return packageFailure(error, QStringLiteral("仪表盘需要默认 200×200 单帧、本地 I16 和常量 0 至 100。"));
+                }
             }
         }
         if (type == 35) { //20261128-24 add

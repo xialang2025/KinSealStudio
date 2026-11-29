@@ -9,6 +9,8 @@
 
 namespace
 {
+using u8 = unsigned char; //20261129-11 add
+
 //20261114-2 add: These private statistics and budgets describe geometry only, not compiler acceptance.
 struct EllipseFlattenStats
 {
@@ -326,6 +328,83 @@ static bool ellipseFlattenPath(const QPainterPath &input, QPainterPath *output,
 static qint64 ellipseDivide255(qint64 numerator) //20261114-2 add
 {
     return (numerator + (numerator >> 8) + 128) >> 8;
+}
+
+/******************************************************************************
+ * Function Name   : ellipseColorCoverageOver
+ * Description     : Match the legacy separate rounding of opaque source and destination components.
+ * Input Parameters: destination pixel, source color, coverage from 0 to 255
+ * Return Value    : Composited RGB32 pixel.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static QRgb ellipseColorCoverageOver(QRgb destination, QRgb source, int coverage) //20261129-11 add
+{
+    const int inverse = 255 - coverage;
+    const int red = int(ellipseDivide255(qRed(destination) * inverse) +
+                        ellipseDivide255(qRed(source) * coverage));
+    const int green = int(ellipseDivide255(qGreen(destination) * inverse) +
+                          ellipseDivide255(qGreen(source) * coverage));
+    const int blue = int(ellipseDivide255(qBlue(destination) * inverse) +
+                         ellipseDivide255(qBlue(source) * coverage));
+
+    return qRgb(red, green, blue);
+}
+
+/******************************************************************************
+ * Function Name   : paintDeviceOpaqueEllipse
+ * Description     : Generate legacy fill and stroke coverage before modifying the initialized face.
+ * Input Parameters: initialized RGB32 image, local ellipse bounds, opaque colors, error
+ * Return Value    : True when fill and stroke were composited in that order.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool paintDeviceOpaqueEllipse(QImage &image, const QRectF &bounds, const QColor &fill,
+                              const QColor &stroke, QString *error) //20261129-11 add
+{
+    QPainterPath path;
+    QPainterPath flattened;
+    QPainterPathStroker stroker;
+    QByteArray fillMask;
+    QByteArray strokeMask;
+    QRgb *row;
+    QRgb fillRgb;
+    QRgb strokeRgb;
+    int x, y, offset;
+
+    if (image.isNull() || image.format() != QImage::Format_RGB32 || image.width() > 800 ||
+        image.height() > 480 || bounds.isEmpty() ||
+        !QRectF(image.rect()).contains(bounds.adjusted(-1, -1, 1, 1)) ||
+        !fill.isValid() || !stroke.isValid() || fill.alpha() != 255 || stroke.alpha() != 255)
+    {
+        return refuse(error, QStringLiteral("彩色椭圆需要在有效的 RGB32 缓冲内使用不透明填充和单像素描边。"));
+    }
+    path.addEllipse(bounds);
+    stroker.setWidth(1);
+    stroker.setCapStyle(Qt::SquareCap);
+    stroker.setJoinStyle(Qt::BevelJoin);
+    if (!ellipseFlattenPath(path, &flattened, error, nullptr) ||
+        !deviceStraightPathCoverage(flattened, DeviceStraightCoveragePrecision::Exact8Bit, &fillMask, error) ||
+        !ellipseFlattenPath(stroker.createStroke(path), &flattened, error, nullptr) ||
+        !deviceStraightPathCoverage(flattened, DeviceStraightCoveragePrecision::Exact8Bit, &strokeMask, error))
+    {
+        return false;
+    }
+    if (fillMask.size() != 800 * 480 || strokeMask.size() != 800 * 480)
+    {
+        return refuse(error, QStringLiteral("彩色椭圆的覆盖掩码不完整。"));
+    }
+    fillRgb = fill.rgb();
+    strokeRgb = stroke.rgb();
+    for (y = 0; y < image.height(); ++y)
+    {
+        row = reinterpret_cast<QRgb *>(image.scanLine(y));
+        for (x = 0; x < image.width(); ++x)
+        {
+            offset = y * 800 + x;
+            row[x] = ellipseColorCoverageOver(row[x], fillRgb, static_cast<u8>(fillMask[offset]));
+            row[x] = ellipseColorCoverageOver(row[x], strokeRgb, static_cast<u8>(strokeMask[offset]));
+        }
+    }
+    return true;
 }
 
 /******************************************************************************

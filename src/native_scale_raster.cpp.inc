@@ -36,14 +36,14 @@ static bool nativeScaleRasterStyle(const SourceDocument &doc, const QString &chi
 /******************************************************************************
  * Function Name   : nativeScaleLabelMask
  * Description     : Draw the embedded monochrome SimSun strike into a private Windows memory bitmap.
- * Input Parameters: decimal caption, output mask
- * Return Value    : True if the requested native font and its verified 16-pixel metrics were available.
+ * Input Parameters: decimal caption, output mask, verified font pixel size
+ * Return Value    : True if the requested native font and its verified metrics were available.
  * Date            : 2026.11.28
  ******************************************************************************/
-static bool nativeScaleLabelMask(const QString &caption, QImage *mask) //20261128-34 add
+static bool nativeScaleLabelMask(const QString &caption, QImage *mask, int pixelSize = 16) //20261129-11 change
 {
 #ifdef Q_OS_WIN
-    const int width = caption.size() * 8;
+    const int width = caption.size() * (pixelSize / 2);
     BITMAPINFO info = {};
     TEXTMETRICW metrics = {};
     SIZE extent = {};
@@ -54,13 +54,16 @@ static bool nativeScaleLabelMask(const QString &caption, QImage *mask) //2026112
     HGDIOBJ oldFont = nullptr, oldBitmap = nullptr;
     void *pixels = nullptr;
     bool ok = false;
-    if (!dc || width <= 0) { if (dc) { DeleteDC(dc); } return false; }
+    if (!dc || width <= 0 || (pixelSize != 12 && pixelSize != 16)) {
+        if (dc) { DeleteDC(dc); }
+        return false;
+    }
     info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
     info.bmiHeader.biWidth = width;
-    info.bmiHeader.biHeight = -16;
+    info.bmiHeader.biHeight = -pixelSize;
     info.bmiHeader.biPlanes = 1;
     info.bmiHeader.biBitCount = 32;
-    font = CreateFontW(-16, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+    font = CreateFontW(-pixelSize, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
                        CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY, DEFAULT_PITCH, L"SimSun");
     bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &pixels, nullptr, 0);
     if (font && bitmap && pixels) {
@@ -71,11 +74,11 @@ static bool nativeScaleLabelMask(const QString &caption, QImage *mask) //2026112
         if (selected && GetTextFaceW(dc, LF_FACESIZE, actual) &&
             (QString::fromWCharArray(actual).compare(QStringLiteral("SimSun"), Qt::CaseInsensitive) == 0 ||
              QString::fromWCharArray(actual) == QStringLiteral("宋体")) &&
-            GetTextMetricsW(dc, &metrics) && metrics.tmHeight == 16 && metrics.tmAscent == 14 &&
+            GetTextMetricsW(dc, &metrics) && metrics.tmHeight == pixelSize && metrics.tmAscent == pixelSize - 2 &&
             GetTextExtentPoint32W(dc, data, caption.size(), &extent) && extent.cx == width &&
-            PatBlt(dc, 0, 0, width, 16, WHITENESS) && SetBkMode(dc, TRANSPARENT) &&
+            PatBlt(dc, 0, 0, width, pixelSize, WHITENESS) && SetBkMode(dc, TRANSPARENT) &&
             SetTextColor(dc, RGB(0,0,0)) != CLR_INVALID && TextOutW(dc, 0, 0, data, caption.size()) && GdiFlush()) {
-            *mask = QImage(static_cast<const u8 *>(pixels), width, 16, width * 4, QImage::Format_RGB32).copy();
+            *mask = QImage(static_cast<const u8 *>(pixels), width, pixelSize, width * 4, QImage::Format_RGB32).copy();
             ok = !mask->isNull();
         }
     }
@@ -88,6 +91,7 @@ static bool nativeScaleLabelMask(const QString &caption, QImage *mask) //2026112
 #else
     Q_UNUSED(caption);
     Q_UNUSED(mask);
+    Q_UNUSED(pixelSize);
     return false;
 #endif
 }

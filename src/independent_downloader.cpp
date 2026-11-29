@@ -996,6 +996,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_message_table.cpp.inc" //20261128-24 change
 #include "native_value_display_payload.cpp.inc" //20261128-25 add
 #include "native_bar_chart_payload.cpp.inc" //20261129-8 add
+#include "native_meter_chart_payload.cpp.inc" //20261129-11 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_value_record.cpp.inc" //20261128-31 add
 #include "native_picture_payload.cpp.inc" //20261128-21 add
@@ -1194,9 +1195,10 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
                           item.type == QStringLiteral("polyline");
         const QVector<QPointF> tips = line ? graphicHandles(item.type, QRectF(item.geometry), item.graphic) : QVector<QPointF>();
         const bool drawnLine = tips.size() == 2 && qMax(qAbs(tips[1].x() - tips[0].x()), qAbs(tips[1].y() - tips[0].y())) > 2;
+        const bool meter = item.type == QStringLiteral("chart") && item.chart.shape == 1; //20261129-11 add
         if (project.objects.size() != 1 || compilePlan.objects.size() != 1 || item.graphic.nativeDrawingDraft ||
-            (item.type != QStringLiteral("table") && !drawnLine)) {
-            if (error) { *error = QStringLiteral("刚绘制状态仅核实单个静态表格或非微小的两点实线。"); }
+            (item.type != QStringLiteral("table") && !drawnLine && !meter)) {
+            if (error) { *error = QStringLiteral("刚绘制状态仅核实单个静态表格、默认仪表盘或非微小的两点实线。"); }
             return false;
         }
     }
@@ -1206,7 +1208,9 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
     }
     if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("chart")) { //20261129-8 add
         QMap<QString, QByteArray> parts;
-        if (!buildNativeBarChartParts(project, parts, error)) { return false; }
+        const bool meter = project.objects.first().chart.shape == 1; //20261129-11 add
+        if (!(meter ? buildNativeMeterChartParts(project, parts, error, createdDrawing) :
+                      buildNativeBarChartParts(project, parts, error))) { return false; }
         return assembleNativeSingleDisplayPayload(project, parts, parts.value(QStringLiteral("ControlPara.dat")), payloads, error);
     }
     if (!project.nativeSourceSnapshot.isEmpty() &&
@@ -2166,8 +2170,9 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
         // The native type-35 child rectangles and type-52 icon have only been measured on integral device bounds.
         if (raster.objects.at(index).type == QStringLiteral("message") || raster.objects.at(index).type == QStringLiteral("qrcode") ||
             raster.objects.at(index).type == QStringLiteral("time") || raster.objects.at(index).type == QStringLiteral("number") ||
-            raster.objects.at(index).type == QStringLiteral("ascii")) { //20261129-1 change
-            if (error) { *error = QStringLiteral("消息、二维码和数据显示设备图帧目前需要整数起点。"); }
+            raster.objects.at(index).type == QStringLiteral("ascii") ||
+            (raster.objects.at(index).type == QStringLiteral("chart") && raster.objects.at(index).chart.shape == 1)) { //20261129-11 change
+            if (error) { *error = QStringLiteral("消息、二维码、数据显示和仪表盘的设备图帧需要整数起点。"); }
             return false;
         }
         if (raster.objects.at(index).graphic.nativeDrawingDraft && raster.objects.at(index).graphic.points.size() == 2) //20261128-4 add

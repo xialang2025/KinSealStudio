@@ -87,12 +87,17 @@ static bool hasLocalDisplaySystemPage(const SourceDocument &document, bool dataD
         }
         addresses += {QStringLiteral("multi.address0"), QStringLiteral("multi.address1")};
     } else if (type == 11) { //20261129-8 add
-        // The witnessed common system profile applies only to the bar's local-address slots.
-        if (document.value(prefix + QStringLiteral("private.mode")).toInt() != 0) {
+        const int mode = document.value(prefix + QStringLiteral("private.mode")).toInt(); //20261129-11 add
+        if (mode == 0) {
+            addresses += {QStringLiteral("private.3"), QStringLiteral("private.4"), QStringLiteral("private.5"),
+                          QStringLiteral("private.58"), QStringLiteral("private.59")};
+        } else if (mode == 2) {
+            // The meter's four dormant address slots must be local as well as the active monitor.
+            addresses += {QStringLiteral("private.32"), QStringLiteral("private.33"), QStringLiteral("private.34"),
+                          QStringLiteral("private.35"), QStringLiteral("private.36")};
+        } else {
             return false;
         }
-        addresses += {QStringLiteral("private.3"), QStringLiteral("private.4"), QStringLiteral("private.5"),
-                      QStringLiteral("private.58"), QStringLiteral("private.59")};
     } else if (type == 12 || type == 16) {
         if (document.value(prefix + (type == 12 ? QStringLiteral("display.18") : QStringLiteral("display.16"))).toBool()) {
             return false;
