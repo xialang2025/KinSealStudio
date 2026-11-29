@@ -39,6 +39,9 @@ def control(exe, directory, raw, family, limit, reference=None, input_enabled=0)
         physical = struct.unpack_from("<I", record, monitor+8)[0]
         chars = struct.unpack_from("<H", record, 0x12a)[0]
         assert physical + (1 if family == "number" else (chars+1)//2) <= limit
+        if family == "number" and input_enabled:  # 20261129-6 add
+            assert record[0x10d] == 1 and record[0x11a] == 0 and record[0x11c:0x11e] == b"\xff\xff"
+            assert struct.unpack_from("<I", record, 0x258)[0] == physical
         if reference is not None:
             for name in NAMES:
                 assert (dest / name).read_bytes() == git_blob(reference, name), name
@@ -68,13 +71,8 @@ def exercise(exe, root, family):
     layout_map = layout(exe, root, amtsm)
     flag = f"object[0].display.{3 if family == 'number' else 4}"
     input_dir = root / (family+"-input")
-    input_routes = {}
-    if family == "number":
-        run(exe, root, "--compile-project", amtsm, input_dir, success=False)
-        assert not input_dir.exists()
-    else:
-        input_dir.mkdir()
-        input_routes = control(exe, input_dir, amtsm.read_bytes(), family, 4096, original, input_enabled=1)
+    input_dir.mkdir()  # 20261129-6 change
+    input_routes = control(exe, input_dir, amtsm.read_bytes(), family, 4096, original, input_enabled=1)
     amt = root / (family+"-amt")
     amt.mkdir()
     amt_routes = control(exe, amt, edit(amtsm.read_bytes(), layout_map, {flag:0}), family, 4096, original)
@@ -121,7 +119,45 @@ def exercise(exe, root, family):
     reply = json.loads(run(exe, folder, "--compile-project", failfile, faildir, success=False))
     assert not faildir.exists() and "LW" in reply["message"], reply
     return {"sourceSHA256":sha(raw), "amz":routes, "amt":amt_routes, "roundtrip":roundtrip,
-            "inputRejected":family == "number", "defaultInputRoutes":input_routes, "addressOverflowRejected":True}
+            "defaultInputRoutes":input_routes, "addressOverflowRejected":True}
+
+
+def exercise_numeric_input(exe, work):  # 20261129-6 add
+    """Round-trip constant input bounds and an independent inactive input address draft."""
+    input_source = FIXTURES / "number-amz-v51.sm"
+    initial, edited, restored = (work / name for name in ("initial.ksp", "edited.sm", "restored.ksp"))
+    run(exe, work, "--migrate-project", input_source, initial)
+    model = json.loads(initial.read_bytes())
+    obj, properties = current(model, "number")
+    obj["address"] = properties["monitorAddress"] = "LW37"
+    properties.update(allowInput=True, inputMinimum="-10", inputMaximum="140", inputAddress="LW25")
+    initial.write_text(json.dumps(model, ensure_ascii=False), "utf-8")
+    run(exe, work, "--export-native-project", initial, edited)
+    edited_raw = edited.read_bytes()
+    fields = layout(exe, work, edited)
+    prefix = "object[0].display."
+    assert [value(edited_raw, fields, prefix + k) for k in ("3", "25", "26", "31")] == [1, "140", "-10", 0]
+    run(exe, work, "--migrate-project", edited, restored)
+    assert current(json.loads(restored.read_bytes()), "number")[1] == properties
+    routes = control(exe, work, edited_raw, "number", 65536, input_enabled=1)
+    pkg = work / ROUTES[0]
+    controls = pkg / "ControlPara.dat"
+    record = controls.read_bytes()
+    assert struct.unpack_from("<2d", record, 0x168) == (140, -10)
+    assert struct.unpack_from("<I", record, 0x258)[0] == 37
+    manifest_path = pkg / "compiler-manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    negatives = {"customKeyboard": (0x11a, b"\x01"), "addressLimits": (0x134, b"\x01"),
+                 "inactiveDraftWrite": (0x258, b"\x19"), "reversedLimits": (0x170, struct.pack("<d", 141))}
+    for offset, item in negatives.values():
+        modified = record[:offset] + item + record[offset+len(item):]
+        controls.write_bytes(modified)
+        manifest["files"]["ControlPara.dat"]["sha256"] = sha(modified)
+        manifest_path.write_text(json.dumps(manifest), "utf-8")
+        reply = json.loads(run(exe, work, "--verify-compiled-package", pkg, success=False))
+        assert "I16" in reply["message"], reply
+    return {"routes": routes, "monitorAndWrite": "LW37", "inactiveInputDraft": "LW25", "bounds": [-10, 140],
+            "rejectedPayloadMutations": list(negatives)}
 
 
 def main():
@@ -133,10 +169,13 @@ def main():
     args = parser.parse_args()
     with TemporaryDirectory(dir=args.scratch.resolve()) as folder:
         stages = {family:exercise(args.exe.resolve(), Path(folder), family) for family in ("number","ascii")}
+        input_roundtrip = Path(folder) / "number-input-roundtrip"
+        input_roundtrip.mkdir()
+        stages["numericConstantInput"] = exercise_numeric_input(args.exe.resolve(), input_roundtrip)
     receipt = {"exeSHA256":sha(args.exe.read_bytes()), "stages":stages}
     if args.receipt:
         args.receipt.write_text(json.dumps(receipt, ensure_ascii=False, indent=2)+"\n","utf8")
-    print("14 normal compiler and media runs passed, including round trips, default ASCII input and address bounds")
+    print("18 compiler and media runs passed, including numeric and ASCII input, round trips and address bounds")
 
 
 if __name__ == "__main__":

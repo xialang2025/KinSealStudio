@@ -74,7 +74,7 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
     } else {
         allowed += {QStringLiteral("monitorAddress"), QStringLiteral("inputAddress"),
                     QStringLiteral("allowInput")}; //20261129-1 change
-        if (!value->sameMonitor || value->monitorAddress != value->inputAddress ||
+        if (!value->sameMonitor || (!numeric && value->monitorAddress != value->inputAddress) || //20261129-6 change
             (numeric && value->dataType != 0)) {
             *error = QStringLiteral("控件字段目前只核实了同一 LW 读写地址和默认有符号十六位数值格式。"); return false;
         }
@@ -84,6 +84,10 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
                         QStringLiteral("inputMinimum"), QStringLiteral("highColor"), QStringLiteral("lowColor")};
             if (value->displayRange && value->displayRangeSource == 0) { //20261129-3 add
                 allowed += {QStringLiteral("displayRange"), QStringLiteral("displayMaximum"), QStringLiteral("displayMinimum")};
+            }
+            if (value->allowInput && (value->inputRangeSource != 0 || value->decimalDigits != 0)) { //20261129-6 add
+                *error = QStringLiteral("数值输入需要常量上下限和零小数位。");
+                return false;
             }
         } else if (object->asciiDisplay.encoding != 0 || object->asciiDisplay.autoWrap ||
                    object->asciiDisplay.modifyInput) { //20261129-2 change
@@ -139,7 +143,8 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
         inputBase = numeric ? 0x250 : 0x1a4;
         for (int base : {addressBase, inputBase}) {
             const QString key = base == addressBase ? QStringLiteral("monitorAddress") : QStringLiteral("inputAddress");
-            const QString address = base == addressBase ? value->monitorAddress : value->inputAddress;
+            // A linked numeric control writes to its monitor LW. The source may retain a separate input draft.
+            const QString address = base == addressBase || numeric ? value->monitorAddress : value->inputAddress; //20261129-6 change
             reg = address.mid(2).toUInt(&ok);
             if (!ok || !address.startsWith(QStringLiteral("LW"))) {
                 *error = QStringLiteral("只核实了本地 LW 字地址。"); return false;
@@ -157,6 +162,16 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
             color(QStringLiteral("lowColor"), 0x144, value->lowColor);
             QMap<QString, int> numbers{{QStringLiteral("gain"), 0x148}, {QStringLiteral("offset"), 0x150},
                                       {QStringLiteral("inputMaximum"), 0x168}, {QStringLiteral("inputMinimum"), 0x170}};
+            if (value->allowInput) { //20261129-6 add
+                // Match the V122 default keypad header for a local signed integer with constant limits.
+                record[0x10d] = 1;
+                record[0x255] = 1;
+                field(QStringLiteral("sameMonitor"), 0x10d, 1);
+                field(QStringLiteral("customKeyboardDisabled"), 0x11a, 1);
+                word(QStringLiteral("keyboardPage"), 0x11c, 0xffff);
+                word(QStringLiteral("inputRangeSource"), 0x134, 0);
+                field(QStringLiteral("inputWriteOnly"), 0x255, 1);
+            }
             if (value->displayRange) { //20261129-3 add
                 record[0x10c] = 1;
                 field(QStringLiteral("displayRange"), 0x10c, 1);

@@ -241,6 +241,15 @@ static bool writeNativeDataDisplay(const HmiObject &o, const HmiObject *original
         }
         if (mode == 0) {
             allowed += QStringList{QStringLiteral("totalDigits"), QStringLiteral("decimalDigits")};
+            if (n0->inputMaximum != n1->inputMaximum || n0->inputMinimum != n1->inputMinimum) { //20261129-6 add
+                // The two QStrings store independent input limits; disabling input preserves both drafts.
+                if (!n1->allowInput || n1->inputRangeSource != 0 || n1->dataType != 0 || !n1->validate(error)) {
+                    return fail(error, QStringLiteral("只核实启用输入的有符号十六位数值常量上下限。"));
+                }
+                allowed += QStringList{QStringLiteral("inputMaximum"), QStringLiteral("inputMinimum")};
+                if (n0->inputMaximum != n1->inputMaximum) { u.set(field(25), n1->inputMaximum); }
+                if (n0->inputMinimum != n1->inputMinimum) { u.set(field(26), n1->inputMinimum); }
+            }
             allowed += QStringList{QStringLiteral("highColor"), QStringLiteral("lowColor"),
                                    QStringLiteral("displayRange")}; //20261129-3 add
             if (n0->displayRange != n1->displayRange) {

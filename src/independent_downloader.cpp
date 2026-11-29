@@ -1068,10 +1068,10 @@ static bool buildDeviceValueDisplayPayload(const HmiProject &project, QVector<QB
     if (record.at(0) == 17) {
         record[0x10b] = 1;
     } else if (record.at(0) == 12) {
-        record[0x10d] = 1; // The editor links the monitor and dormant input addresses.
+        record[0x10d] = 1; //20261129-6 change: Both numeric paths refer to the same local LW.
         record[0x10f] = 3;
         record[0x110] = 1; // Centered I16 display.
-        record[0x255] = 1; // The dormant input descriptor must not be polled.
+        record[0x255] = 1; //20261129-6 change: Writes use the input descriptor without polling it.
     } else {
         record[0x10c] = 1;
         record[0x10e] = 1; // Centered ASCII display.

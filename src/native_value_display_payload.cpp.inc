@@ -28,7 +28,7 @@ static bool nativeValueDisplaySourceProfile(const QByteArray &source, const QStr
         return false;
     }
     // Source colors, font sizes and the displayed value can change without selecting another frame layout.
-    editable = type == QStringLiteral("number") ? QList<int>{2,8,9,10,12,13,14,15,31,32,33,34} : //20261129-3 change
+    editable = type == QStringLiteral("number") ? QList<int>{2,8,9,10,12,13,14,15,25,26,31,32,33,34} : //20261129-6 change
                type == QStringLiteral("ascii") ? QList<int>{2,7,8,11,12} : QList<int>{4,8,9,10,11,12,14};
     for (const NativeSourceFieldSpan &field : fields) {
         if (field.path == QStringLiteral("page.tail.1") && source.at(field.start) != 0) {
@@ -70,8 +70,8 @@ static bool nativeValueDisplaySourceProfile(const QByteArray &source, const QStr
     signature = hash.result().toHex();
     // These identify only the remaining SM input fields. Device outputs are generated from the current model below.
     // The numeric range flag, mode and two constants are now validated through typed model fields.
-    if ((type == QStringLiteral("number") && (signature == "39c0f7f186c86442d091b60cadbb3bcd8b66bf704bbff94ad9a390c8f6f5e4e2" ||
-                                             signature == "92bcf63458a260beee3672a8934aae1577405b2426dfb5622bee417c9848f6aa")) || //20261129-3 change
+    if ((type == QStringLiteral("number") && (signature == "37c0e1498539e0d2beced797f7ee832530874d093aafc27a6158c09e2f2f97c6" ||
+                                             signature == "dccb3ba90aa24459c1a979c9ecf1c40d5a9ea07e667339867788f49077109866")) || //20261129-6 change
         (type == QStringLiteral("ascii") && (signature == "61f42f106190f0d1e34515ed0d61dde9ddce70e7dc8d534b663d43b4fb22cd4b" ||
                                             signature == "6b62c2d2af675156c72a155f40771e950b76968b08a249291c4039d7dcd5804a")) ||
         (type == QStringLiteral("time") && (signature == "907613014c94393d4f6083cd46b455a8880fe9418fac80ba5fadc81f31c714ac" ||

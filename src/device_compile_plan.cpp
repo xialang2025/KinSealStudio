@@ -369,9 +369,10 @@ bool prepareDeviceCompilePlan(const HmiProject &project, DeviceCompilePlan *plan
                 return compilationIssue(project, object, QStringLiteral("display.resources"), object.type,
                     QStringLiteral("数值、ASCII 和时间设备编译目前支持单控件画面。"), error, issue);
             }
-            if (object.type == QStringLiteral("number") && object.numberDisplay.allowInput) { //20261129-5 change
+            if (object.type == QStringLiteral("number") && object.numberDisplay.allowInput && //20261129-6 change
+                (object.numberDisplay.inputRangeSource != 0 || object.numberDisplay.decimalDigits != 0)) {
                 return compilationIssue(project, object, QStringLiteral("display.allowInput"), true,
-                    QStringLiteral("数值的设备编译目前支持本地只读显示，数值键盘和写入待验证。"), error, issue);
+                    QStringLiteral("数值输入需要常量上下限和零小数位。"), error, issue);
             }
             continue;
         }

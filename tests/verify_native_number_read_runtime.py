@@ -175,18 +175,18 @@ def check_display(firmware, initialized, record, register, font, active_range, t
     # the keyboard mode and the entire test word table untouched.
     words = bytes(emulator.mem_read(WORD_TABLE, 80))
     before = emulator.mem_read(KEYBOARD_MODE, 1)[0]
-    call(0x80022FEC)
+    call(0x800379C4)  # 20261129-6 change: Type 12 dispatches here, separate from ASCII.
     if emulator.mem_read(KEYBOARD_MODE, 1)[0] != before or bytes(emulator.mem_read(WORD_TABLE, 80)) != words:
         raise ValueError("the read-only path opened input or changed the local word table")
     # Prove the oracle can see the input-enabled branch without opening a keyboard.
     emulator.mem_write(BASE + 0x10A, b"\x01")
-    call(0x80022FEC, stop=0x80023044)
-    if emulator.mem_read(KEYBOARD_MODE, 1)[0] != 5:
-        raise ValueError("input-enabled positive control did not request keyboard mode 5")
+    call(0x800379C4, stop=0x80037D40)  # 20261129-6 change
+    if emulator.mem_read(KEYBOARD_MODE, 1)[0] != 2:
+        raise ValueError("input-enabled positive control did not request numeric keyboard mode 2")
     return dict(register=f"LW{register}", fontIndex=font, displayRange=bool(active_range),
                 constantBounds=list(limits) if active_range else None,
                 recordSHA256=sha(record), dataReads=intervals(p for p in active_reads if p < 640),
-                readSequence=results, keyboardModeWithReadOnly=before, keyboardModeWithInput=5)
+                readSequence=results, keyboardModeWithReadOnly=before, keyboardModeWithInput=2)
 
 
 def check_range_roundtrip(executable, work, firmware, initialized):  # 20261129-3 add

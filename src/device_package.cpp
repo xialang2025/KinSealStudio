@@ -83,6 +83,26 @@ static u32 packageU32(const QByteArray &bytes, qsizetype offset) //20261128-12 c
 }
 
 /******************************************************************************
+ * Function Name   : validPackageI16ConstantLimits
+ * Description     : Check two consecutive binary64 limits for the local signed integer control.
+ * Input Parameters: Validated 640-byte record, offset of maximum followed by minimum.
+ * Return Value    : True for representable, ordered integer limits.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool validPackageI16ConstantLimits(const QByteArray &record, qsizetype offset) //20261129-6 add
+{
+    const quint64 maxBits = qFromLittleEndian<quint64>(record.constData() + offset);
+    const quint64 minBits = qFromLittleEndian<quint64>(record.constData() + offset + 8);
+    double maximum, minimum;
+
+    static_assert(sizeof(maximum) == sizeof(maxBits), "Device limits use IEEE binary64.");
+    std::memcpy(&maximum, &maxBits, sizeof(maximum));
+    std::memcpy(&minimum, &minBits, sizeof(minimum));
+    return std::isfinite(maximum) && std::isfinite(minimum) && minimum >= -32768 && maximum <= 32767 &&
+           minimum <= maximum && std::trunc(minimum) == minimum && std::trunc(maximum) == maximum;
+}
+
+/******************************************************************************
  * Function Name   : validateMacroSchedulePayloads
  * Description     : Validate that schedule rows address the actual macro image and have safe local trigger offsets.
  * Input Parameters: payloads, staticMacros, error
@@ -419,7 +439,7 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
             const QByteArray inactive = record.mid(0x14, 0x108 - 0x14);
             if (payloads.size() != 12 || count != 1 || objectBytes / frameBytes != (numeric ? 3U : 1U) ||
                 record.at(3) != 0x0e || inactive.count(char(0)) != inactive.size() ||
-                u8(record.at(0x10a)) > (numeric ? 0 : 1) || record.at(monitor) != 0 || record.at(monitor + 1) != 'W' || //20261129-5 change
+                u8(record.at(0x10a)) > 1 || record.at(monitor) != 0 || record.at(monitor + 1) != 'W' || //20261129-6 change
                 record.at(input + 5) != 1 || quint64(packageU32(record, monitor + 8)) + words > 65536U ||
                 record.mid(4, 8) != record.mid(numeric ? 0x11e : 0x11c, 8) ||
                 qFromLittleEndian<u16>(record.constData() + 0x128) > 7 || digits < 1 ||
@@ -428,19 +448,22 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
                            (digits > 256 || u8(record.at(0x10d)) > 1))) {
                 return packageFailure(error, QStringLiteral("数值或 ASCII 控件的模式、LW 范围或图帧无效。"));
             }
-            if (numeric && record.at(0x10c) == 1) { //20261129-3 add
-                const quint64 maxBits = qFromLittleEndian<quint64>(record.constData() + 0x158);
-                const quint64 minBits = qFromLittleEndian<quint64>(record.constData() + 0x160);
-                double maximum, minimum;
-
-                static_assert(sizeof(maximum) == sizeof(maxBits), "Device limits use IEEE binary64.");
-                std::memcpy(&maximum, &maxBits, sizeof(maximum));
-                std::memcpy(&minimum, &minBits, sizeof(minimum));
-                if (qFromLittleEndian<u16>(record.constData() + 0x132) != 0 ||
-                    !std::isfinite(maximum) || !std::isfinite(minimum) ||
-                    minimum < -32768 || maximum > 32767 || minimum > maximum ||
-                    std::trunc(minimum) != minimum || std::trunc(maximum) != maximum) {
-                    return packageFailure(error, QStringLiteral("数值显示范围必须使用有效的常量 I16 上下限。"));
+            if (numeric && record.at(0x10c) == 1 && //20261129-6 change
+                (qFromLittleEndian<u16>(record.constData() + 0x132) != 0 ||
+                 !validPackageI16ConstantLimits(record, 0x158))) {
+                return packageFailure(error, QStringLiteral("数值显示范围必须使用有效的常量 I16 上下限。"));
+            }
+            if (numeric && record.at(0x10a) == 1) { //20261129-6 add
+                // The supported numerical path owns one local register and uses the ROM keypad.
+                if (record.at(0x10b) != 0 || record.at(0x10d) != 1 || record.at(0x10e) != 0 ||
+                    record.at(0x112) != 0 || record.at(0x11a) != 0 || record.at(0x274) != 0 ||
+                    qFromLittleEndian<u16>(record.constData() + 0x11c) != 0xffff ||
+                    qFromLittleEndian<u16>(record.constData() + 0x12c) != 0 ||
+                    qFromLittleEndian<u16>(record.constData() + 0x134) != 0 ||
+                    record.at(input) != 0 || record.at(input + 1) != 'W' ||
+                    packageU32(record, input + 8) != packageU32(record, monitor + 8) ||
+                    !validPackageI16ConstantLimits(record, 0x168)) {
+                    return packageFailure(error, QStringLiteral("数值输入需要内置键盘、同一个本地 LW 地址和有效的常量 I16 上下限。"));
                 }
             }
             if (!numeric && record.at(0x10a) == 1) { //20261129-5 add
