@@ -5585,17 +5585,28 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
         }
         if (project.objects.at(i).type == QStringLiteral("slider")) { //20261129-23 add
             const HmiObject &item = project.objects.at(i);
+            QByteArray record;
+            QDataStream stream(&record, QIODevice::WriteOnly);
             originalIndex = newProject ? -1 : originalIndices.value(item.id, -1);
             if (item.id.isEmpty() || ids.contains(item.id) || originalIndex < 0 ||
                 original.objects.at(originalIndex).type != item.type) {
                 return fail(error, QStringLiteral("滑动开关 SM 导出需要已有且未更换类型的原厂记录。"));
             }
             ids.insert(item.id);
+            prefix = document.objectPrefixes.at(originalIndex);
             if (!writeNativeSlider(original.objects.at(originalIndex), item, document,
-                                   document.objectPrefixes.at(originalIndex), &objectBytes, error)) {
+                                   prefix, &objectBytes, error)) {
                 return false;
             }
-            controlBlocks.append(objectBytes);
+            // This branch carries the outside Qt fields explicitly on the standalone source writer.
+            stream.setVersion(QDataStream::Qt_4_8); //20261129-23 change
+            stream << u8(document.value(prefix + QStringLiteral("movable")).toInt());
+            stream.writeRawData(objectBytes.constData(), objectBytes.size());
+            stream << item.layer;
+            if (stream.status() != QDataStream::Ok) {
+                return fail(error, QStringLiteral("滑动开关层级编码失败。"));
+            }
+            objectBlock.append(record);
             continue;
         }
         if (project.objects.at(i).type == QStringLiteral("message") || project.objects.at(i).type == QStringLiteral("scale") ||

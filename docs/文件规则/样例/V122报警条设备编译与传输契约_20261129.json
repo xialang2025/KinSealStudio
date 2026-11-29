@@ -86,5 +86,168 @@
     "wireBytes": 100,
     "sha256": "e9f6a6842e3340e37bf96dc4fc24a9bdddec15c028fea92d9299b333545a5b72"
   },
-  "amzPhysicalPending": true
+  "amzPhysicalPending": false,
+  "amzUSB": {
+    "outcome": "transport_complete",
+    "completedSteps": 14,
+    "commitAccepted": true,
+    "resetWritten": true,
+    "postResetReadCompleted": true,
+    "closed": true,
+    "startOptionsHex": "000000",
+    "writtenSegments": [
+      "SysPara.dat",
+      "ControlPara.dat",
+      "SheetPara.dat",
+      "AlarmPara.dat",
+      "AlarmMuti.dat",
+      "Collect.dat",
+      "AddrPara.dat",
+      "PicLenPara.dat",
+      "Curve.dat",
+      "upLoad.knr",
+      "ControlPixel.dat",
+      "SheetPixel.dat",
+      "Modbus_RTU_com1.bin"
+    ],
+    "exeSha256": "aaec2b87066a0822b27df10974e9a47077558aa5576a1a96b6823791ec02e9e8",
+    "sourceSha256": "54ab4901fe658fe547ffd1f13811767dee90a3beb809d80e44ccf0b101a7f6ea",
+    "firmwareVersion": "Version:122-2026.03.04",
+    "alarmTable": {
+      "command": 22,
+      "name": "AlarmMuti.dat",
+      "optionsHex": "",
+      "wireBytes": 100,
+      "wireSha256": "1e8a9ead43832ac4a6e644afb7f1e0a80b073112aac9b83ed0c87221c4c5fa6a"
+    }
+  },
+  "amzDisplay": {
+    "idleBarVisible": true,
+    "idleTextAbsent": true,
+    "widthWarning": false,
+    "triggeredScrollPending": true
+  },
+  "amzOriginalComparison": {
+    "source": "AMZ-ALARM-LB0.sm",
+    "sourceSha256": "54ab4901fe658fe547ffd1f13811767dee90a3beb809d80e44ccf0b101a7f6ea",
+    "originalHash": "3b6f7f1037165e49b5d021936cf4ca4d5065e772c323a687e0941a66e46b98a8",
+    "clock": "2026-11-29T19:10:27",
+    "exact": [
+      "AddrPara.dat",
+      "Collect.dat",
+      "ControlPixel.dat",
+      "Curve.dat",
+      "load.bin",
+      "MarcoVar.dat",
+      "Modbus_RTU_com1.bin",
+      "PicLenPara.dat",
+      "SheetPara.dat",
+      "SheetPixel.dat"
+    ],
+    "different": {
+      "AlarmMuti.dat": {
+        "originalLength": 100,
+        "liteLength": 100,
+        "differentSharedPositions": 36
+      },
+      "AlarmPara.dat": {
+        "originalLength": 47840,
+        "liteLength": 47840,
+        "differentSharedPositions": 3148
+      },
+      "ControlPara.dat": {
+        "originalLength": 640,
+        "liteLength": 640,
+        "differentSharedPositions": 137
+      },
+      "SysPara.dat": {
+        "originalLength": 4998,
+        "liteLength": 4998,
+        "differentSharedPositions": 169
+      },
+      "upLoad.knr": {
+        "originalLength": 1148,
+        "liteLength": 1145,
+        "differentSharedPositions": 1116
+      }
+    },
+    "unproduced": [
+      "AMZ070W01.bin",
+      "HZ.bin",
+      "Usbload.bin"
+    ],
+    "checkedControlBytes": 65,
+    "controlDifferences": {},
+    "AlarmPara.dat": {
+      "bytes": 47840,
+      "checkedBytes": 128,
+      "uncheckedBytes": 47712,
+      "changedAssignedBytes": 0,
+      "firstChangedOffset": null,
+      "sha256": "d9eb637fee83ef58c6dd7f6d63cd8931c17e1020bae3e5f9aef6eb3cb9fda258"
+    },
+    "AlarmMuti.dat": {
+      "bytes": 100,
+      "checkedBytes": 10,
+      "uncheckedBytes": 90,
+      "changedAssignedBytes": 0,
+      "firstChangedOffset": null,
+      "sha256": "a5b776c7baa502ef9b12bf05b03a4e8cdf4955889714d2c33a813575762d01f1"
+    }
+  },
+  "cleanIndependentRegression": {
+    "executable": "aaec2b87066a0822b27df10974e9a47077558aa5576a1a96b6823791ec02e9e8",
+    "originalSource": "6a036e0defa26debf2e34572143afeabdc11fcf6e1952d1e2f9d82a873a56ca1",
+    "identicalMembers": {
+      "SheetPara.dat": "7836019b4610ec507d70a0caef3a016b1ec8a1e80982be6a9633faad6cf33b1a",
+      "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697",
+      "ControlPixel.dat": "8b8e7202f721a80713e6d9751df043d766956b80404291c19cd748122dc83cd5",
+      "PicLenPara.dat": "6761a0bd9eba962c9ed165bcf2be35b915eee63cfa4b30669794749884ff0d93",
+      "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a"
+    },
+    "checkedControlBytes": 65,
+    "originalRegistration": {
+      "parameters": {
+        "bytes": 47840,
+        "checkedBytes": 128,
+        "uncheckedBytes": 47712,
+        "changedAssignedBytes": 0,
+        "firstChangedOffset": null,
+        "sha256": "828d4613fc8c3298b72d8971ec5715d60ac7f574f26842a2822ca579d392aa5b"
+      },
+      "messages": {
+        "bytes": 100,
+        "checkedBytes": 10,
+        "uncheckedBytes": 90,
+        "changedAssignedBytes": 0,
+        "firstChangedOffset": null,
+        "sha256": "1e8a9ead43832ac4a6e644afb7f1e0a80b073112aac9b83ed0c87221c4c5fa6a"
+      }
+    },
+    "editedRegistration": {
+      "parameters": {
+        "bytes": 47840,
+        "checkedBytes": 128,
+        "uncheckedBytes": 47712,
+        "changedAssignedBytes": 0,
+        "firstChangedOffset": null,
+        "sha256": "9df3dbff7827597b8cdac15b61febbee7a9da82d1cfff5cb34791621c2622e09"
+      },
+      "messages": {
+        "bytes": 100,
+        "checkedBytes": 12,
+        "uncheckedBytes": 88,
+        "changedAssignedBytes": 0,
+        "firstChangedOffset": null,
+        "sha256": "3743593913967775f47c24127dc7f9fb331673582e01ffcdcc341cd5f5d9e52a"
+      }
+    },
+    "transfer": {
+      "command": 22,
+      "name": "AlarmMuti.dat",
+      "optionsHex": "",
+      "wireBytes": 100,
+      "wireSha256": "1e8a9ead43832ac4a6e644afb7f1e0a80b073112aac9b83ed0c87221c4c5fa6a"
+    }
+  }
 }

@@ -784,5 +784,171 @@
     "source": "2565b13858865c283360023eb93b3a94c366d901e8781a993038a1c6e587019b",
     "firmware": "Version:122-2026.03.04"
   },
-  "physicalDragPending": true
+  "physicalDragPending": false,
+  "physical": {
+    "horizontal": {
+      "bothDirections": true,
+      "holdsOnRelease": true,
+      "widthWarning": false
+    },
+    "vertical": {
+      "bothDirections": true,
+      "holdsOnRelease": true,
+      "widthWarning": false
+    }
+  },
+  "verticalUsb": {
+    "outcome": "transport_complete",
+    "completedSteps": 14,
+    "commitAccepted": true,
+    "resetWritten": true,
+    "postResetReadCompleted": true,
+    "closed": true,
+    "startOptionsHex": "000000",
+    "writtenSegments": [
+      "SysPara.dat",
+      "ControlPara.dat",
+      "SheetPara.dat",
+      "AlarmPara.dat",
+      "Collect.dat",
+      "AddrPara.dat",
+      "PicLenPara.dat",
+      "Curve.dat",
+      "upLoad.knr",
+      "ControlPixel.dat",
+      "SheetPixel.dat",
+      "Modbus_RTU_com1.bin"
+    ],
+    "executable": "aaec2b87066a0822b27df10974e9a47077558aa5576a1a96b6823791ec02e9e8",
+    "source": "e49ff4bcc4dea661cf190c724d0d9016c1408cd34ef84d15030dbb5f650fd308",
+    "firmware": "Version:122-2026.03.04"
+  },
+  "amzOriginalComparisons": [
+    {
+      "source": "AMZ-SLIDER-DEFAULT.sm",
+      "sourceSha256": "2565b13858865c283360023eb93b3a94c366d901e8781a993038a1c6e587019b",
+      "originalHash": "f8fe42bbae78a0bfd99293b9dfdc63dd6899beece1d039285a80a2cb926514a8",
+      "clock": "2026-11-29T19:08:31",
+      "exact": [
+        "AddrPara.dat",
+        "AlarmMuti.dat",
+        "Collect.dat",
+        "ControlPixel.dat",
+        "Curve.dat",
+        "load.bin",
+        "MarcoVar.dat",
+        "Modbus_RTU_com1.bin",
+        "PicLenPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat"
+      ],
+      "different": {
+        "AlarmPara.dat": {
+          "originalLength": 47840,
+          "liteLength": 47840,
+          "differentSharedPositions": 2829
+        },
+        "ControlPara.dat": {
+          "originalLength": 640,
+          "liteLength": 640,
+          "differentSharedPositions": 229
+        },
+        "SysPara.dat": {
+          "originalLength": 4998,
+          "liteLength": 4998,
+          "differentSharedPositions": 167
+        },
+        "upLoad.knr": {
+          "originalLength": 1139,
+          "liteLength": 1145,
+          "differentSharedPositions": 1003
+        }
+      },
+      "unproduced": [
+        "AMZ070W01.bin",
+        "HZ.bin",
+        "Usbload.bin"
+      ],
+      "checkedControlBytes": 99,
+      "controlDifferences": {}
+    },
+    {
+      "source": "AMZ-SLIDER-LEFT.sm",
+      "sourceSha256": "e49ff4bcc4dea661cf190c724d0d9016c1408cd34ef84d15030dbb5f650fd308",
+      "originalHash": "bd91951698d30806ce5851c3076586a30e35b4f47810d38319b932cd765ad59d",
+      "clock": "2026-11-29T19:09:16",
+      "exact": [
+        "AddrPara.dat",
+        "AlarmMuti.dat",
+        "Collect.dat",
+        "ControlPixel.dat",
+        "Curve.dat",
+        "load.bin",
+        "MarcoVar.dat",
+        "Modbus_RTU_com1.bin",
+        "PicLenPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat"
+      ],
+      "different": {
+        "AlarmPara.dat": {
+          "originalLength": 47840,
+          "liteLength": 47840,
+          "differentSharedPositions": 2835
+        },
+        "ControlPara.dat": {
+          "originalLength": 640,
+          "liteLength": 640,
+          "differentSharedPositions": 228
+        },
+        "SysPara.dat": {
+          "originalLength": 4998,
+          "liteLength": 4998,
+          "differentSharedPositions": 169
+        },
+        "upLoad.knr": {
+          "originalLength": 1125,
+          "liteLength": 1123,
+          "differentSharedPositions": 776
+        }
+      },
+      "unproduced": [
+        "AMZ070W01.bin",
+        "HZ.bin",
+        "Usbload.bin"
+      ],
+      "checkedControlBytes": 99,
+      "controlDifferences": {}
+    }
+  ],
+  "cleanIndependentRegression": {
+    "cases": [
+      {
+        "mode": "default",
+        "source": "6a6308c51f76e842aa5c4b0223e568bd524c4482c65c867e294972d5a9e53f9b",
+        "exactMembers": [
+          "SheetPara.dat",
+          "SheetPixel.dat",
+          "ControlPixel.dat",
+          "PicLenPara.dat",
+          "AddrPara.dat",
+          "Collect.dat",
+          "Curve.dat"
+        ]
+      },
+      {
+        "mode": "left",
+        "source": "5a4d8d8b023e32ca7789c6e19e2ecc90f2a946500ded822a827cdc357c096ac7",
+        "exactMembers": [
+          "SheetPara.dat",
+          "SheetPixel.dat",
+          "ControlPixel.dat",
+          "PicLenPara.dat",
+          "AddrPara.dat",
+          "Collect.dat",
+          "Curve.dat"
+        ]
+      }
+    ]
+  }
 }

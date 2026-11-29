@@ -117,7 +117,7 @@ def main():
     parser.add_argument("--scratch", type=Path, default=ROOT / "build")
     args = parser.parse_args()
     exe = args.exe.resolve()
-    with TemporaryDirectory(prefix="v122-alarm-source-", dir=args.scratch) as temp:
+    with TemporaryDirectory(prefix="v122-alarm-source-", dir=args.scratch.resolve(strict=True)) as temp:
         work = Path(temp)
         for case in CASES:
             print(verify_case(exe, work, *case))
