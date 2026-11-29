@@ -7,6 +7,7 @@
 #include "device_address_compiler.h" //20261110-5 add
 
 #include <QJsonArray>
+#include <algorithm> //20261129-24 add
 
 /******************************************************************************
  * Function Name   : describeProjectCapabilities
@@ -44,7 +45,9 @@ QJsonObject describeProjectCapabilities(const HmiProject &project) //20261110-5 
     targetAllowed = deviceTargetIdentityByte(project.targetModel) >= 0 && //20261122-3 change
                     project.pageWidth == 800 && project.pageHeight == 480;
     if (project.pageCount() > 1 ||
-        (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("alarmbar"))) { //20261129-22 change
+        std::any_of(project.objects.cbegin(), project.objects.cend(), [](const HmiObject &item) {
+            return item.type == QStringLiteral("alarmbar");
+        })) { //20261129-24 change
         // Use the same whole-project gate for layouts with their own payload builder.
         deviceAllowed = buildProjectPayload(project, &wholeProjectPayloads, &deviceError, &compileIssue);
     } else {

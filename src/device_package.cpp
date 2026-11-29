@@ -449,7 +449,7 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
             ((type == 35 || type == 52) && (count != 1 || objectBytes != frameBytes))) { //20261129-22 change
             return packageFailure(error, QStringLiteral("消息或二维码记录与专用文件布局或单帧尺寸不符。"));
         }
-        if (type == 19 && (!localAlarm || projectPages != 1 || count != 1 || objectBytes != frameBytes ||
+        if (type == 19 && (!localAlarm || projectPages != 1 || count > 3 || objectBytes != frameBytes || //20261129-24 change
             qFromLittleEndian<u16>(record.constData() + 8) != 320 || qFromLittleEndian<u16>(record.constData() + 10) != 60 ||
             record.mid(0x14, 0x100 - 0x14).count(char(0)) != 0x100 - 0x14 ||
             packageU32(record, 0x100) != u32(qFromLittleEndian<u16>(record.constData() + 4)) + 13 ||
@@ -789,17 +789,53 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
     if (hasLocalAlarmPayloads(payloads)) { //20261129-22 add
         QByteArray parameters;
         QByteArray messages;
+        QByteArrayView record;
+        QRect geometry;
+        int alarmCount = 0;
 
         source = qUncompress(payloads.at(NativeDualPage::Archive));
         if (!nativeProjectUsesSupportedDeviceDefaults(source, error) ||
-            !importNativeProjectSource(source, &project, error) || project.objects.size() != 1 ||
-            project.objects.first().type != QStringLiteral("alarmbar") ||
+            !importNativeProjectSource(source, &project, error) ||
             !buildNativeLocalAlarmTables(project, source, &parameters, &messages, error)) {
             return false;
         }
         if (parameters != payloads.at(2) || messages != payloads.at(12) ||
             qFromLittleEndian<u16>(payloads.at(0).constData() + 2174) != 1) {
             return packageFailure(error, QStringLiteral("设备报警参数或语言表与完整原厂工程不一致。"));
+        }
+        if (project.objects.size() < 1 || project.objects.size() > 3 ||
+            payloads.at(10).size() != project.objects.size() * 640) {
+            return packageFailure(error, QStringLiteral("报警页控制记录数量与原厂工程不一致。"));
+        }
+        std::stable_sort(project.objects.begin(), project.objects.end(), [](const HmiObject &a, const HmiObject &b) {
+            return a.layer < b.layer;
+        });
+        std::reverse(project.objects.begin(), project.objects.end());
+        for (index = 0; index < project.objects.size(); ++index) { //20261129-24 add
+            const HmiObject &object = project.objects.at(index);
+            record = QByteArrayView(payloads.at(10)).sliced(index * 640, 640);
+            geometry = QRect(qFromLittleEndian<u16>(record.data() + 4), qFromLittleEndian<u16>(record.data() + 6),
+                             qFromLittleEndian<u16>(record.data() + 8), qFromLittleEndian<u16>(record.data() + 10));
+            if (!object.subpixelOffset.isNull() || object.geometry != geometry) {
+                return packageFailure(error, QStringLiteral("报警页控件坐标与原厂工程不一致。"));
+            }
+            if (object.type == QStringLiteral("alarmbar") && record.at(0) == 19) {
+                ++alarmCount;
+                continue;
+            }
+            if (object.type != QStringLiteral("switch") || !object.hasBitButtonProperties ||
+                object.hasLampProperties || object.hasWordButtonProperties || object.hasFunctionButtonProperties ||
+                record.at(0) != 10 || record.at(1) != 0 || qFromLittleEndian<u16>(record.data() + 0x106) != 0 ||
+                qFromLittleEndian<u32>(record.data() + 0x10) != u32(geometry.width() * geometry.height() * 2) ||
+                object.bitButton.operation < 0 || object.bitButton.operation > 1 ||
+                qFromLittleEndian<u32>(record.data() + 0x114) != u32(object.bitButton.operation) ||
+                record.at(0x118) != 0 || record.at(0x119) != 'B' || qFromLittleEndian<u32>(record.data() + 0x120) >= 4096 ||
+                QStringLiteral("LB") + QString::number(qFromLittleEndian<u32>(record.data() + 0x120)) != object.address) {
+                return packageFailure(error, QStringLiteral("报警页按钮的本地地址或操作与原厂工程不一致。"));
+            }
+        }
+        if (alarmCount != 1) {
+            return packageFailure(error, QStringLiteral("报警页必须包含一个报警条记录。"));
         }
     }
     return true;

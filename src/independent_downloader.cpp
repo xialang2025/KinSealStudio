@@ -2350,7 +2350,9 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
 {
     if (issue != nullptr) { *issue = {}; }
     if (payloads == nullptr) { return false; }
-    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("alarmbar")) { //20261129-22 add
+    if (std::any_of(project.objects.cbegin(), project.objects.cend(), [](const HmiObject &item) {
+            return item.type == QStringLiteral("alarmbar");
+        })) { //20261129-24 change
         return buildNativeAlarmBarProjectPayload(project, payloads, error);
     }
     if (project.pageCount() == 2) {

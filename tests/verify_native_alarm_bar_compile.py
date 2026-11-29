@@ -2,6 +2,7 @@
 # 20261129-22 add
 
 import argparse
+from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -9,7 +10,7 @@ import struct
 import sys
 from tempfile import TemporaryDirectory
 
-from verify_native_drawing_drafts import ROOT, git_blob, run
+from verify_native_drawing_drafts import ROOT, git_blob, objects, run
 
 sys.path.insert(0, str(ROOT / 'tools'))
 from native_alarm_fields import compare_alarm_fields, encode_alarm, read_fields
@@ -107,14 +108,62 @@ def exercise(exe, work):
                 originalRegistration=first, editedRegistration=second, transfer=transfer)
 
 
+def exercise_mixed(exe, work, field_source=None):  # 20261129-24 add
+    """Combine the original AMZ bar with local set/reset and verify their source-bound records."""
+    source = ROOT / 'tests/fixtures/native-source/data-display/alarmbar-lb0-amz-v51.sm'
+    model_path = work / 'mixed.ksp'
+    run(exe, work, '--migrate-project', source, model_path)
+    model = json.loads(model_path.read_bytes())
+    buttons = json.loads((ROOT / 'samples/stage10/bit-lamp-local.ksp').read_bytes())
+    language, = model['languages']
+    bar, = objects(model)
+    bar['layer'] = 2
+    for index, name in enumerate(('SET LB0', 'RESET LB0')):
+        button = deepcopy(next(obj for obj in objects(buttons) if obj['id'] == f'bit-{index+1}'))
+        button.update(address='LB0', name=name, x=90 + index * 180, y=260, layer=1)
+        properties = button['bitButton']
+        properties.update(indicator=False, dualMonitor=False, monitorBitAddress='LB0')
+        for state in properties['states']:
+            state['sharedText'] = name
+            state['text']['texts'] = {language: name}
+        objects(model).append(button)
+    model_path.write_text(json.dumps(model, ensure_ascii=False), encoding='utf-8')
+    mixed = field_source if field_source else work / 'AMZ-ALARM-ACTIVE.sm'
+    run(exe, work, '--export-native-project', model_path, mixed)
+    package, transfer = compile_project(exe, work, mixed)
+    baseline = work / 'baseline'
+    baseline.mkdir()
+    original, _ = compile_project(exe, baseline, source)
+    for name in ('AlarmPara.dat', 'AlarmMuti.dat', 'AddrPara.dat', 'SheetPixel.dat'):
+        assert (package / name).read_bytes() == (original / name).read_bytes(), name
+    control = (package / 'ControlPara.dat').read_bytes()
+    records = [control[i:i+640] for i in range(0, len(control), 640)]
+    assert [item[0] for item in records] == [19, 10, 10]
+    assert [struct.unpack_from('<I', item, 0x114)[0] for item in records[1:]] == [1, 0]
+    assert all(item[0x118:0x11a] == b'\0B' and struct.unpack_from('<I', item, 0x120)[0] == 0 for item in records[1:])
+    assert [struct.unpack_from('<I', item, 12)[0] for item in records] == [0, 38400, 38400 + 165 * 85 * 2]
+    assert (package / 'SheetPara.dat').read_bytes()[2] == 3
+    objects(model)[1]['x'] = bar['x']
+    objects(model)[1]['y'] = bar['y']
+    model_path.write_text(json.dumps(model, ensure_ascii=False), encoding='utf-8')
+    run(exe, work, '--compile-project', model_path, work / 'overlap', success=False)
+    return dict(source=sha(mixed.read_bytes()), controls=sha(control), unchangedAlarmTable=transfer)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--exe', type=Path, required=True)
     parser.add_argument('--scratch', type=Path, required=True)
     parser.add_argument('--receipt', type=Path)
+    parser.add_argument('--field-source', type=Path)
     args = parser.parse_args()
     with TemporaryDirectory(prefix='alarm-compile-', dir=args.scratch.resolve(strict=True)) as path:
-        result = exercise(args.exe.resolve(strict=True), Path(path))
+        exe = args.exe.resolve(strict=True)
+        work = Path(path)
+        result = exercise(exe, work)
+        mixed = work / 'mixed'
+        mixed.mkdir()
+        result['mixedPage'] = exercise_mixed(exe, mixed, args.field_source.resolve() if args.field_source else None)
     if args.receipt:
         args.receipt.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print('Original and edited alarm tables, five device members and USB payload 0x16 verified.')

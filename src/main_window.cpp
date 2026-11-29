@@ -1,4 +1,5 @@
 #include "main_window.h"
+#include <algorithm> //20261129-24 add
 #include "dialog_button_text.h" //20261124-8 add
 #include "simulation_window.h" //20261114-6 add
 #include "local_help.h" //20261114-10 add
@@ -1512,7 +1513,9 @@ void MainWindow::downloadToDevice() //20261114-5 add
     beginInformation(QStringLiteral("正在编译工程：%1").arg(snapshot.name)); //20261125-84 add
     // The worker validates specialized page layouts and their complete payloads before claiming USB.
     hasSpecializedLayout = snapshot.pageCount() != 1 ||
-        (snapshot.objects.size() == 1 && snapshot.objects.first().type == QStringLiteral("alarmbar"));
+        std::any_of(snapshot.objects.cbegin(), snapshot.objects.cend(), [](const HmiObject &item) {
+            return item.type == QStringLiteral("alarmbar");
+        }); //20261129-24 change
     if (!(hasSpecializedLayout ? snapshot.validateModel(&error) : snapshot.validateSinglePageBackend(&error))) //20261129-22 change
     {
         appendInformation(error, OutputKind::Error);

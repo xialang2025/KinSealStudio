@@ -4407,7 +4407,7 @@ static bool supportsNativeLocalNavigationProfile(const SourceDocument &document,
  * Function Name   : supportsNativeLocalAlarmProfile
  * Description     : Accept the witnessed unassigned COM profile after masking only the validated local alarm spans.
  * Input Parameters: parsed native source, language names, existing normalization and configuration boundaries
- * Return Value    : True for the single local alarm bar profile with every other configuration byte accounted for.
+ * Return Value    : True for the local alarm profile with every other configuration byte accounted for.
  * Date            : 2026.11.29
  ******************************************************************************/
 static bool supportsNativeLocalAlarmProfile(const SourceDocument &document, const QStringList &languages,
@@ -4421,15 +4421,24 @@ static bool supportsNativeLocalAlarmProfile(const SourceDocument &document, cons
     qsizetype messageEnd;
     qsizetype pageReferenceBegin;
     qsizetype pageReferenceEnd;
+    int type;
 
     if (document.value(QStringLiteral("header.1")).toInt() != 122 ||
-        document.objectPrefixes.size() != 1 || !hasLocalStaticSystemPage(document, {19}) ||
+        document.objectPrefixes.isEmpty() || document.objectPrefixes.size() > 3 ||
+        !hasLocalStaticSystemPage(document, {10, 19}) || //20261129-24 change
         document.value(QStringLiteral("history.1e4.count")).toInt() != 0) {
         return false;
     }
-    prefix = document.objectPrefixes.first();
+    for (const QString &item : document.objectPrefixes) {
+        type = document.value(item + QStringLiteral("type")).toInt();
+        if (type == 19 && prefix.isEmpty()) {
+            prefix = item;
+        } else if (type != 10 || document.value(item + QStringLiteral("switch.mode")).toInt() != 0) {
+            return false;
+        }
+    }
     registrationSource.languages = languages;
-    if (document.value(prefix + QStringLiteral("common.118.1")).toInt() ||
+    if (prefix.isEmpty() || document.value(prefix + QStringLiteral("common.118.1")).toInt() ||
         !sourceAlarmControl(document, prefix, 0, languages, &alarm, nullptr) ||
         !importSourceAlarmRegistration(document, &registrationSource, nullptr) ||
         registrationSource.configurationNodes.size() != 1) {

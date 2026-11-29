@@ -20,12 +20,29 @@ bool hasStaticMacroPayloads(const QVector<QByteArray> &payloads) //20261123-22 a
  * Function Name   : hasLocalAlarmPayloads
  * Description     : Distinguish the verified alarm-table extension from the message-table layout.
  * Input Parameters: payloads
- * Return Value    : True for the type-19 control and its thirteenth segment.
+ * Return Value    : True for one alarm bar, optional local bit records, and the alarm language segment.
  * Date            : 2026.11.29
  ******************************************************************************/
-bool hasLocalAlarmPayloads(const QVector<QByteArray> &payloads) //20261129-22 add
+bool hasLocalAlarmPayloads(const QVector<QByteArray> &payloads) //20261129-24 change
 {
-    return payloads.size() == 13 && payloads.at(10).size() == 640 && payloads.at(10).at(0) == 19;
+    int alarmCount = 0;
+    qsizetype position;
+
+    if (payloads.size() != 13) {
+        return false;
+    }
+    const QByteArray &records = payloads.at(10);
+    if (records.isEmpty() || records.size() > 1920 || records.size() % 640 != 0) {
+        return false;
+    }
+    for (position = 0; position < records.size(); position += 640) {
+        if (records.at(position) == 19) {
+            ++alarmCount;
+        } else if (records.at(position) != 10) {
+            return false;
+        }
+    }
+    return alarmCount == 1;
 }
 
 /******************************************************************************
