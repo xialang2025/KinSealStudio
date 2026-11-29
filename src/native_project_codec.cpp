@@ -483,6 +483,9 @@ static bool sourceNativeChart(const SourceDocument &, const QString &, int, HmiO
 static bool importSourceAlarmRegistration(const SourceDocument &, HmiProject *, QString *); //20261129-21 add
 static bool sourceAlarmControl(const SourceDocument &, const QString &, int, const QStringList &, HmiObject *, QString *);
 static bool sourceNativeSlider(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261129-23 add
+static bool sourceDataGroupControl(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261129-26 add
+static bool readNativeHistoryCollection(const SourceDocument &, HmiConfigurationNode *, QString *); //20261129-27 add
+static bool sourceNativeHistoryData(const SourceDocument &, const QString &, int, const HmiProject &, HmiObject *, QString *); //20261129-27 add
 static bool sourceNativeScale(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261128-28 add
 static bool sourceMessageDisplay(const SourceDocument &, const QString &, int, const QStringList &,
                                  HmiObject *, QStringList *, bool *, QString *); //20261128-23 add
@@ -2064,6 +2067,15 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
     if (!importSourceAlarmRegistration(document, &result, error)) { //20261129-21 add
         return false;
     }
+    if (std::any_of(document.objectPrefixes.cbegin(), document.objectPrefixes.cend(), [&document](const QString &item) {
+            return document.value(item + QStringLiteral("type")).toInt() == 32;
+        })) { //20261129-27 add
+        HmiConfigurationNode collection;
+        if (!readNativeHistoryCollection(document, &collection, error)) {
+            return false;
+        }
+        result.configurationNodes.append(collection);
+    }
     external = false;
     for (i = 0; i < document.objectPrefixes.size(); ++i) {
         prefix = document.objectPrefixes.at(i);
@@ -2091,6 +2103,22 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
             if (!sourceAlarmControl(document, prefix, i, result.languages, &object, error)) {
                 return false;
             }
+            result.objects.append(object);
+            continue;
+        }
+        if (nativeType == 14) { //20261129-26 add
+            if (!sourceDataGroupControl(document, prefix, i, &object, error)) {
+                return false;
+            }
+            object.layer = document.value(prefix + QStringLiteral("z")).toDouble();
+            result.objects.append(object);
+            continue;
+        }
+        if (nativeType == 32) { //20261129-27 add
+            if (!sourceNativeHistoryData(document, prefix, i, result, &object, error)) {
+                return false;
+            }
+            object.layer = document.value(prefix + QStringLiteral("z")).toDouble();
             result.objects.append(object);
             continue;
         }
@@ -3025,6 +3053,8 @@ bool patchState(QJsonObject before, QJsonObject after, const QString &prefix,
 #include "native_chart_source.cpp.inc" //20261128-32 add
 #include "native_slider_source.cpp.inc" //20261129-23 add
 #include "native_alarm_source.cpp.inc" //20261129-21 add
+#include "native_data_group_source.cpp.inc" //20261129-26 add
+#include "native_history_data_source.cpp.inc" //20261129-27 add
 #include "native_image_display_source.cpp.inc" //20261127-14 add
 
 /******************************************************************************
@@ -5483,7 +5513,8 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
     if (!patchSourcePictures(document, original, project, &updates, error)) { return false; } //20261127-14 change
     if (!patchSourceMacros(document, original, project, &updates, error) ||
         !patchSourceMacroSchedules(document, original, project, &updates, error) ||
-        !patchSourceAlarmRegistration(original, project, &updates, error)) { //20261129-21 change
+        !patchSourceAlarmRegistration(original, project, &updates, error) ||
+        !patchNativeHistoryCollection(original, project, &updates, error)) { //20261129-27 change
         return false;
     }
     before.remove(QStringLiteral("macros")); after.remove(QStringLiteral("macros"));
@@ -5614,6 +5645,34 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
             stream << item.layer;
             if (stream.status() != QDataStream::Ok) {
                 return fail(error, QStringLiteral("滑动开关层级编码失败。"));
+            }
+            objectBlock.append(record);
+            continue;
+        }
+        if (project.objects.at(i).type == QStringLiteral("datagroup") ||
+            project.objects.at(i).type == QStringLiteral("historydata")) { //20261129-27 change
+            const HmiObject &item = project.objects.at(i);
+            QByteArray record;
+            QDataStream stream(&record, QIODevice::WriteOnly);
+
+            originalIndex = newProject ? -1 : originalIndices.value(item.id, -1);
+            if (originalIndex < 0 || item.id.isEmpty() || !item.group.isEmpty() || ids.contains(item.id)) {
+                return fail(error, QStringLiteral("采样或历史控件 SM 导出需要保留原控件记录和唯一编号。"));
+            }
+            ids.insert(item.id);
+            prefix = document.objectPrefixes.at(originalIndex);
+            if (!(item.type == QStringLiteral("historydata")
+                    ? writeNativeHistoryData(original.objects.at(originalIndex), item, document, prefix, &objectBytes, error)
+                    : writeSourceDataGroupControl(original.objects.at(originalIndex), item, document, prefix, &objectBytes, error))) {
+                return false;
+            }
+            // Preserve the root Qt fields that surround the saved object body.
+            stream.setVersion(QDataStream::Qt_4_8);
+            stream << u8(document.value(prefix + QStringLiteral("movable")).toInt());
+            stream.writeRawData(objectBytes.constData(), objectBytes.size());
+            stream << double(item.layer);
+            if (stream.status() != QDataStream::Ok) {
+                return fail(error, QStringLiteral("采样或历史控件层级编码失败。"));
             }
             objectBlock.append(record);
             continue;
