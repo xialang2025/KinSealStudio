@@ -51,12 +51,12 @@ static bool nativeValueDisplaySourceProfile(const QByteArray &source, const QStr
         } else if (field.path.startsWith(QStringLiteral("object[0].display."))) {
             path = field.path.split(QLatin1Char('.'));
             index = path.at(2).toInt();
-            if ((type == QStringLiteral("number") && index == 3) ||
-                (type == QStringLiteral("ascii") && (index == 4 || index == 22))) { //20261129-2 add
+            if ((type == QStringLiteral("number") && (index == 3 || index == 27)) || //20261129-7 change
+                (type == QStringLiteral("ascii") && (index == 4 || index == 20 || index == 22))) {
                 // Hash the measured original flags so edits retain the structural signature of the same profile.
                 const char witnessed = index == 22 ? 0 : 1;
                 if (field.kind != 'b' || field.end - field.start != 1 || u8(source.at(field.start)) > 1) {
-                    *error = QStringLiteral("数据显示器的输入或字节顺序标志无效。");
+                    *error = QStringLiteral("数据显示器的输入、同址或字节顺序标志无效。");
                     return false;
                 }
                 hash.addData(QByteArrayView(&witnessed, 1));

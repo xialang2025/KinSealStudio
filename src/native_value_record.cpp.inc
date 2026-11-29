@@ -22,7 +22,7 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
     const HmiObject *object;
     const NumberDisplayProperties *value;
     const TimeDisplayProperties *clock;
-    bool time, numeric, ok;
+    bool time, numeric, separateInput, ok; //20261129-7 change
     int box, text, font, fontIndex, frames, addressBase, inputBase, offset;
     u32 reg;
     double real;
@@ -62,6 +62,7 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
     if (!nativeValueDisplaySourceProfile(project.nativeSourceSnapshot, object->type, sheet, error)) { return false; }
     value = numeric ? &object->numberDisplay : &object->asciiDisplay.common;
     clock = &object->timeDisplay;
+    separateInput = !time && value->allowInput && !value->sameMonitor; //20261129-7 add
     if (!(time ? clock->validate(error) : numeric ? value->validate(error) : object->asciiDisplay.validate(error))) {
         return false;
     }
@@ -73,10 +74,9 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
                     QStringLiteral("dateFormat"), QStringLiteral("timeFormat"), QStringLiteral("alignment")};
     } else {
         allowed += {QStringLiteral("monitorAddress"), QStringLiteral("inputAddress"),
-                    QStringLiteral("allowInput")}; //20261129-1 change
-        if (!value->sameMonitor || (!numeric && value->monitorAddress != value->inputAddress) || //20261129-6 change
-            (numeric && value->dataType != 0)) {
-            *error = QStringLiteral("控件字段目前只核实了同一 LW 读写地址和默认有符号十六位数值格式。"); return false;
+                    QStringLiteral("allowInput"), QStringLiteral("sameMonitor")}; //20261129-7 change
+        if (numeric && value->dataType != 0) {
+            *error = QStringLiteral("数值控件字段目前只核实了有符号十六位数值格式。"); return false;
         }
         if (numeric) {
             allowed += {QStringLiteral("totalDigits"), QStringLiteral("decimalDigits"), QStringLiteral("dataType"),
@@ -143,8 +143,8 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
         inputBase = numeric ? 0x250 : 0x1a4;
         for (int base : {addressBase, inputBase}) {
             const QString key = base == addressBase ? QStringLiteral("monitorAddress") : QStringLiteral("inputAddress");
-            // A linked numeric control writes to its monitor LW. The source may retain a separate input draft.
-            const QString address = base == addressBase || numeric ? value->monitorAddress : value->inputAddress; //20261129-6 change
+            // An active split write uses the independent LW. An inactive draft is retained solely in the source.
+            const QString address = base == inputBase && separateInput ? value->inputAddress : value->monitorAddress; //20261129-7 change
             reg = address.mid(2).toUInt(&ok);
             if (!ok || !address.startsWith(QStringLiteral("LW"))) {
                 *error = QStringLiteral("只核实了本地 LW 字地址。"); return false;
@@ -164,7 +164,7 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
                                       {QStringLiteral("inputMaximum"), 0x168}, {QStringLiteral("inputMinimum"), 0x170}};
             if (value->allowInput) { //20261129-6 add
                 // Match the V122 default keypad header for a local signed integer with constant limits.
-                record[0x10d] = 1;
+                record[0x10d] = char(value->sameMonitor); //20261129-7 change
                 record[0x255] = 1;
                 field(QStringLiteral("sameMonitor"), 0x10d, 1);
                 field(QStringLiteral("customKeyboardDisabled"), 0x11a, 1);
@@ -192,6 +192,10 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
         } else {
             record[0x10d] = char(object->asciiDisplay.swapBytes);
             field(QStringLiteral("swapBytes"), 0x10d, 1); //20261129-2 add
+            if (value->allowInput) { //20261129-7 add
+                record[0x10c] = char(value->sameMonitor);
+                field(QStringLiteral("sameMonitor"), 0x10c, 1);
+            }
             word(QStringLiteral("characterCount"), 0x12a, object->asciiDisplay.characterCount);
         }
     }

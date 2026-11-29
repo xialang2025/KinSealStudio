@@ -434,6 +434,7 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
             const bool numeric = type == 12;
             const int monitor = numeric ? 0x178 : 0x138;
             const int input = numeric ? 0x250 : 0x1a4;
+            const u8 linked = u8(record.at(numeric ? 0x10d : 0x10c)); //20261129-7 add
             const int digits = qFromLittleEndian<u16>(record.constData() + 0x12a);
             const unsigned words = numeric ? 1U : (digits + 1U) / 2U;
             const QByteArray inactive = record.mid(0x14, 0x108 - 0x14);
@@ -453,27 +454,27 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
                  !validPackageI16ConstantLimits(record, 0x158))) {
                 return packageFailure(error, QStringLiteral("数值显示范围必须使用有效的常量 I16 上下限。"));
             }
+            if (record.at(0x10a) == 1 && //20261129-7 add
+                (linked > 1 || record.at(input) != 0 || record.at(input + 1) != 'W' ||
+                 quint64(packageU32(record, input + 8)) + words > 65536U ||
+                 (linked == 1 && packageU32(record, input + 8) != packageU32(record, monitor + 8)))) {
+                return packageFailure(error, QStringLiteral("输入 LW 地址超限或与同址输入模式不一致。"));
+            }
             if (numeric && record.at(0x10a) == 1) { //20261129-6 add
-                // The supported numerical path owns one local register and uses the ROM keypad.
-                if (record.at(0x10b) != 0 || record.at(0x10d) != 1 || record.at(0x10e) != 0 ||
+                if (record.at(0x10b) != 0 || record.at(0x10e) != 0 || //20261129-7 change
                     record.at(0x112) != 0 || record.at(0x11a) != 0 || record.at(0x274) != 0 ||
                     qFromLittleEndian<u16>(record.constData() + 0x11c) != 0xffff ||
                     qFromLittleEndian<u16>(record.constData() + 0x12c) != 0 ||
                     qFromLittleEndian<u16>(record.constData() + 0x134) != 0 ||
-                    record.at(input) != 0 || record.at(input + 1) != 'W' ||
-                    packageU32(record, input + 8) != packageU32(record, monitor + 8) ||
                     !validPackageI16ConstantLimits(record, 0x168)) {
-                    return packageFailure(error, QStringLiteral("数值输入需要内置键盘、同一个本地 LW 地址和有效的常量 I16 上下限。"));
+                    return packageFailure(error, QStringLiteral("数值输入需要内置键盘和有效的常量 I16 上下限。"));
                 }
             }
             if (!numeric && record.at(0x10a) == 1) { //20261129-5 add
-                // Local monitoring and keyboard writes share the same bounded LW span without a custom page.
-                if (record.at(0x10c) != 1 || record.at(0x110) != 0 || record.at(0x111) != 0 ||
+                if (record.at(0x110) != 0 || record.at(0x111) != 0 || //20261129-7 change
                     record.at(0x118) != 0 || qFromLittleEndian<u16>(record.constData() + 0x11a) != 0xffff ||
-                    qFromLittleEndian<u16>(record.constData() + 0x12c) != 0 || record.at(0x274) != 0 ||
-                    record.at(input) != 0 || record.at(input + 1) != 'W' ||
-                    packageU32(record, input + 8) != packageU32(record, monitor + 8)) {
-                    return packageFailure(error, QStringLiteral("ASCII 输入仅支持内置键盘及同一个本地监视和写入 LW 地址。"));
+                    qFromLittleEndian<u16>(record.constData() + 0x12c) != 0 || record.at(0x274) != 0) {
+                    return packageFailure(error, QStringLiteral("ASCII 输入需要内置键盘及默认的本地写入模式。"));
                 }
             }
         }

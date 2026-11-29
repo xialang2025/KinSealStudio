@@ -235,9 +235,13 @@ static bool writeNativeDataDisplay(const HmiObject &o, const HmiObject *original
         a = n0->toJson(); z = n1->toJson();
         allowed = QStringList{QStringLiteral("fontSize"), QStringLiteral("textColor"), QStringLiteral("backgroundColor"),
                               QStringLiteral("monitorAddress"), QStringLiteral("inputAddress"),
-                              QStringLiteral("allowInput")}; //20261129-1 change
+                              QStringLiteral("allowInput"), QStringLiteral("sameMonitor")}; //20261129-7 change
         if (n0->allowInput != n1->allowInput) {
             u.set(field(mode == 0 ? 3 : 4), n1->allowInput);
+        }
+        if (n0->sameMonitor != n1->sameMonitor) { //20261129-7 add
+            // Pairing is independent of the saved input address and can be changed without moving either address.
+            u.set(field(mode == 0 ? 27 : 20), n1->sameMonitor);
         }
         if (mode == 0) {
             allowed += QStringList{QStringLiteral("totalDigits"), QStringLiteral("decimalDigits")};

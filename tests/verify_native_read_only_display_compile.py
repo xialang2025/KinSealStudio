@@ -149,15 +149,77 @@ def exercise_numeric_input(exe, work):  # 20261129-6 add
     manifest = json.loads(manifest_path.read_bytes())
     negatives = {"customKeyboard": (0x11a, b"\x01"), "addressLimits": (0x134, b"\x01"),
                  "inactiveDraftWrite": (0x258, b"\x19"), "reversedLimits": (0x170, struct.pack("<d", 141))}
-    for offset, item in negatives.values():
+    for kind, (offset, item) in negatives.items():  # 20261129-7 change
         modified = record[:offset] + item + record[offset+len(item):]
         controls.write_bytes(modified)
         manifest["files"]["ControlPara.dat"]["sha256"] = sha(modified)
         manifest_path.write_text(json.dumps(manifest), "utf-8")
         reply = json.loads(run(exe, work, "--verify-compiled-package", pkg, success=False))
-        assert "I16" in reply["message"], reply
+        assert ("LW" if kind == "inactiveDraftWrite" else "I16") in reply["message"], reply
     return {"routes": routes, "monitorAndWrite": "LW37", "inactiveInputDraft": "LW25", "bounds": [-10, 140],
             "rejectedPayloadMutations": list(negatives)}
+
+
+def exercise_split_input(exe, work, family):  # 20261129-7 add
+    """Use the normal KSP editor model to set an independent local LW and round-trip the SM."""
+    ascii_control = family == "ascii"
+    monitor = 321 if ascii_control else 0
+    monitor_descriptor = 0x138 if ascii_control else 0x178
+    input_descriptor = 0x1a4 if ascii_control else 0x250
+    linked_byte = 0x10c if ascii_control else 0x10d
+    source = FIXTURES / ("ascii-input-amz-v51.sm" if ascii_control else "number-input-limits-amz-v51.sm")
+    current_ksp, saved, reopened = (work / name for name in ("current.ksp", "saved.sm", "reopened.ksp"))
+    run(exe, work, "--migrate-project", source, current_ksp)
+    model = json.loads(current_ksp.read_bytes())
+    _, props = current(model, family)
+    assert props["allowInput"] and props["sameMonitor"]
+    props.update(sameMonitor=False, inputAddress="LW37")
+    current_ksp.write_text(json.dumps(model, ensure_ascii=False), "utf-8")
+    run(exe, work, "--export-native-project", current_ksp, saved)
+    prefix = "object[0].display."
+    lock, address = ("20", "21") if ascii_control else ("27", "28")
+    expected = edit(source.read_bytes(), layout(exe, work, source),
+                    {prefix+lock: 0, prefix+address+".0": "LW37", prefix+address+".4": "37"})
+    assert saved.read_bytes() == expected
+    run(exe, work, "--migrate-project", saved, reopened)
+    assert current(json.loads(reopened.read_bytes()), family)[1] == props
+    routes = {}
+    for cli in ROUTES:
+        part_dir = work / cli
+        run(exe, work, cli, saved, part_dir)
+        record = (part_dir / "ControlPara.dat").read_bytes()
+        assert record[0x10a] == 1 and record[linked_byte] == 0
+        assert struct.unpack_from("<I", record, monitor_descriptor+8)[0] == monitor
+        assert struct.unpack_from("<I", record, input_descriptor+8)[0] == 37
+        assert record[input_descriptor+5] == 1
+        routes[cli] = {p: sha((part_dir/p).read_bytes()) for p in ("ControlPara.dat", *NAMES)}
+        if cli == "--compile-project":
+            manifest = json.loads(run(exe, work, "--verify-compiled-package", part_dir))
+            assert manifest["complete"] and not manifest.get("offlineOnly", False)
+    assert routes[ROUTES[0]] == routes[ROUTES[1]]
+
+    # The same linked property can re-enable monitoring while preserving the independent draft.
+    _, live = current(model, family)
+    live["sameMonitor"] = True
+    linked_sm = work / "linked.sm"
+    current_ksp.write_text(json.dumps(model, ensure_ascii=False), "utf-8")
+    run(exe, work, "--export-native-project", current_ksp, linked_sm)
+    assert linked_sm.read_bytes() == edit(expected, layout(exe, work, saved), {prefix+lock: 1})
+    linked_dir = work / "linked-payload"
+    run(exe, work, "--compile-project", linked_sm, linked_dir)
+    linked = (linked_dir / "ControlPara.dat").read_bytes()
+    assert linked[linked_byte] == 1 and struct.unpack_from("<I", linked, input_descriptor+8)[0] == monitor
+
+    # The monitor still fits the AMT SRAM. The independent active input crosses its upper boundary.
+    live.update(sameMonitor=False, inputAddress="LW4094" if ascii_control else "LW4096")
+    model["targetModel"] = "AMT070W124-L800X480R"
+    model.pop("nativeSourceSnapshot", None)
+    current_ksp.write_text(json.dumps(model, ensure_ascii=False), "utf-8")
+    rejected = work / "input-overflow"
+    reply = json.loads(run(exe, work, "--compile-project", current_ksp, rejected, success=False))
+    assert not rejected.exists() and "LW" in reply["message"], reply
+    return {"source": sha(expected), "routes": routes, "monitor": f"LW{monitor}", "input": "LW37",
+            "linkedDraftRetained": True, "olderModelInputOverflowRejected": True}
 
 
 def main():
@@ -172,10 +234,14 @@ def main():
         input_roundtrip = Path(folder) / "number-input-roundtrip"
         input_roundtrip.mkdir()
         stages["numericConstantInput"] = exercise_numeric_input(args.exe.resolve(), input_roundtrip)
+        for family in ("number", "ascii"):
+            split = Path(folder) / (family + "-split-input")
+            split.mkdir()
+            stages[family + "SplitInput"] = exercise_split_input(args.exe.resolve(), split, family)
     receipt = {"exeSHA256":sha(args.exe.read_bytes()), "stages":stages}
     if args.receipt:
         args.receipt.write_text(json.dumps(receipt, ensure_ascii=False, indent=2)+"\n","utf8")
-    print("18 compiler and media runs passed, including numeric and ASCII input, round trips and address bounds")
+    print("24 compiler and media runs passed, including numeric and ASCII split input and address bounds")
 
 
 if __name__ == "__main__":

@@ -1052,7 +1052,7 @@ static bool buildDeviceValueDisplayPayload(const HmiProject &project, QVector<QB
     QMap<QString, QByteArray> parts;
     QByteArray record;
     QString diagnostic;
-    u32 registerIndex, registerWords, registerLimit;
+    u32 registerIndex, inputIndex, registerWords, registerLimit; //20261129-7 change
     u16 initialLanguage;
     int knownBytes;
 
@@ -1068,12 +1068,12 @@ static bool buildDeviceValueDisplayPayload(const HmiProject &project, QVector<QB
     if (record.at(0) == 17) {
         record[0x10b] = 1;
     } else if (record.at(0) == 12) {
-        record[0x10d] = 1; //20261129-6 change: Both numeric paths refer to the same local LW.
+        if (record.at(0x10a) == 0) { record[0x10d] = 1; } //20261129-7 change: Normalize the dormant input mode.
         record[0x10f] = 3;
         record[0x110] = 1; // Centered I16 display.
         record[0x255] = 1; //20261129-6 change: Writes use the input descriptor without polling it.
     } else {
-        record[0x10c] = 1;
+        if (record.at(0x10a) == 0) { record[0x10c] = 1; } //20261129-7 change: Normalize the dormant input mode.
         record[0x10e] = 1; // Centered ASCII display.
         record[0x1a9] = 1; // The input descriptor is a write target only, including when the keyboard is enabled.
         if (record.at(0x10a) == 1) { //20261129-5 add
@@ -1083,9 +1083,11 @@ static bool buildDeviceValueDisplayPayload(const HmiProject &project, QVector<QB
     if (record.at(0) != 17) {
         registerLimit = isAmz070Target(project.targetModel) ? 65536U : 4096U;
         registerIndex = qFromLittleEndian<u32>(record.constData() + (record.at(0) == 12 ? 0x180 : 0x140));
+        inputIndex = qFromLittleEndian<u32>(record.constData() + (record.at(0) == 12 ? 0x258 : 0x1ac)); //20261129-7 add
         registerWords = record.at(0) == 12 ? 1U :
                         (qFromLittleEndian<u16>(record.constData() + 0x12a) + 1U) / 2U;
-        if (quint64(registerIndex) + registerWords > registerLimit) {
+        if (quint64(registerIndex) + registerWords > registerLimit || //20261129-7 change
+            (record.at(0x10a) == 1 && quint64(inputIndex) + registerWords > registerLimit)) {
             *error = QStringLiteral("显示器使用的 LW 字区超过该型号的本地寄存器范围。"); //20261129-5 change
             return false;
         }
