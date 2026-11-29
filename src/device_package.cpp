@@ -435,7 +435,7 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
         record = payloads[10].mid(index*640,640);
         type = static_cast<unsigned char>(record.at(0)); subtype = qFromLittleEndian<u16>(record.constData()+0x106); // The following byte is a macro flag, not the high byte of a u32 type.
         if ((type != 10 && type != 11 && type != 12 && type != 15 && type != 16 && type != 17 && //20261129-8 change
-             type != 19 && type != 28 && type != 33 && type != 34 && type != 35 && type != 52) || //20261129-22 change
+             type != 18 && type != 19 && type != 20 && type != 28 && type != 33 && type != 34 && type != 35 && type != 52) || //20261129-25 change
             (type == 10 && subtype > 5) || //20261129-18 change
             u32(qFromLittleEndian<u16>(record.constData()+4))+qFromLittleEndian<u16>(record.constData()+8) > 800 ||
             u32(qFromLittleEndian<u16>(record.constData()+6))+qFromLittleEndian<u16>(record.constData()+10) > 480)
@@ -458,6 +458,16 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
             packageU32(record, 0x128) > 30 || packageU32(record, 0x12c) < 1 || packageU32(record, 0x12c) > 2 ||
             packageU32(record, 0x130) < 1 || packageU32(record, 0x130) > 2)) { //20261129-22 add
             return packageFailure(error, QStringLiteral("本地报警条记录的帧、文字矩形或滚动参数无效。"));
+        }
+        if ((type == 18 || type == 20) && //20261129-25 add
+            (!localAlarm || projectPages != 1 || count > 3 || objectBytes != frameBytes ||
+             qFromLittleEndian<u16>(record.constData() + 8) != 324 || qFromLittleEndian<u16>(record.constData() + 10) != 164 ||
+             packageU32(record, 0x100) != qFromLittleEndian<u16>(record.constData() + 4) ||
+             packageU32(record, 0x104) != u32(qFromLittleEndian<u16>(record.constData() + 6)) + 27 ||
+             packageU32(record, 0x108) != 324 || packageU32(record, 0x10c) != 137 ||
+             record.at(0x110) != 1 || record.at(0x111) != 1 || record.at(0x15) != 0 ||
+             packageU32(record, 0x118) != 16 || packageU32(record, 0x120) != 5)) {
+            return packageFailure(error, QStringLiteral("本地报警表记录的帧、数据区或行列无效。"));
         }
         if (type == 33 && !validLocalSliderRecord(record, payloads, projectPages, count, objectBytes, frameBytes)) { //20261129-23 add
             return packageFailure(error, QStringLiteral("滑动开关记录必须为已核实的本地 U16 单帧和固定范围。"));
@@ -791,6 +801,8 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
         QByteArray messages;
         QByteArrayView record;
         QRect geometry;
+        QRect expected;
+        int alarmType;
         int alarmCount = 0;
 
         source = qUncompress(payloads.at(NativeDualPage::Archive));
@@ -816,10 +828,14 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
             record = QByteArrayView(payloads.at(10)).sliced(index * 640, 640);
             geometry = QRect(qFromLittleEndian<u16>(record.data() + 4), qFromLittleEndian<u16>(record.data() + 6),
                              qFromLittleEndian<u16>(record.data() + 8), qFromLittleEndian<u16>(record.data() + 10));
-            if (!object.subpixelOffset.isNull() || object.geometry != geometry) {
+            alarmType = object.type == QStringLiteral("alarmdisplay") ? 18 :
+                        object.type == QStringLiteral("historyalarm") ? 20 :
+                        object.type == QStringLiteral("alarmbar") ? 19 : 0;
+            expected = alarmType == 18 || alarmType == 20 ? object.geometry.adjusted(-2, -2, 2, 2) : object.geometry;
+            if (!object.subpixelOffset.isNull() || expected != geometry) {
                 return packageFailure(error, QStringLiteral("报警页控件坐标与原厂工程不一致。"));
             }
-            if (object.type == QStringLiteral("alarmbar") && record.at(0) == 19) {
+            if (alarmType != 0 && record.at(0) == alarmType) { //20261129-25 change
                 ++alarmCount;
                 continue;
             }
@@ -835,7 +851,7 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
             }
         }
         if (alarmCount != 1) {
-            return packageFailure(error, QStringLiteral("报警页必须包含一个报警条记录。"));
+            return packageFailure(error, QStringLiteral("报警页必须包含一个报警控件记录。"));
         }
     }
     return true;

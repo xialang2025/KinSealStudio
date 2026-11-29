@@ -1514,8 +1514,9 @@ void MainWindow::downloadToDevice() //20261114-5 add
     // The worker validates specialized page layouts and their complete payloads before claiming USB.
     hasSpecializedLayout = snapshot.pageCount() != 1 ||
         std::any_of(snapshot.objects.cbegin(), snapshot.objects.cend(), [](const HmiObject &item) {
-            return item.type == QStringLiteral("alarmbar");
-        }); //20261129-24 change
+            return item.type == QStringLiteral("alarmbar") || item.type == QStringLiteral("alarmdisplay") ||
+                   item.type == QStringLiteral("historyalarm");
+        }); //20261129-25 change
     if (!(hasSpecializedLayout ? snapshot.validateModel(&error) : snapshot.validateSinglePageBackend(&error))) //20261129-22 change
     {
         appendInformation(error, OutputKind::Error);

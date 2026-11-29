@@ -1,0 +1,583 @@
+{
+  "executableSha256": "12fd78ceb16fa4039a34ee473275c6b2b2ce88dfefe7ee112f82aa28013fe102",
+  "revision": "e3b72657",
+  "frozenCorpus": {
+    "sources": 248,
+    "compiled": 237,
+    "equal": 2337,
+    "common": 2960,
+    "regressed": 0,
+    "allFilesExact": 0,
+    "different": 623,
+    "missing": 462,
+    "referenceFilesForCompiled": 3422,
+    "extra": 12
+  },
+  "newlyCompiled": [
+    {
+      "source": "183b821250b18450dd25e523eb52b3ef0049fa63068af9fa125dfb2b4fe7570e",
+      "reference": "docs/stage4-evidence/alarm-display/physical/alarm-display-baseline-r1/compiled/physical-native-reference",
+      "fullReference": true,
+      "compiled": true,
+      "identical": [
+        "AddrPara.dat",
+        "Collect.dat",
+        "ControlPixel.dat",
+        "Curve.dat",
+        "MarcoVar.dat",
+        "PicLenPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "load.bin",
+        "upLoad.knr"
+      ],
+      "differences": {
+        "AlarmMuti.dat": 6,
+        "AlarmPara.dat": 11,
+        "ControlPara.dat": 76,
+        "SysPara.dat": 168
+      },
+      "missing": [
+        "Usbload.bin",
+        "load.kns"
+      ],
+      "mediaCom1Driver": "omitted",
+      "openedProjectLog": "docs/stage4-evidence/alarm-display/physical/alarm-display-baseline-r1/native-probe-alarm-display-baseline-r1.json",
+      "extra": [],
+      "lostOutputs": [],
+      "regressed": false,
+      "allExact": false
+    },
+    {
+      "source": "f6bea40885204f6726612129e049b90534e1d83786e13a308ded3c74484ee0fa",
+      "reference": "docs/stage4-evidence/history-alarm/physical/history-alarm-baseline-r1/compiled/physical-native-reference",
+      "fullReference": true,
+      "compiled": true,
+      "identical": [
+        "AddrPara.dat",
+        "Collect.dat",
+        "ControlPixel.dat",
+        "Curve.dat",
+        "MarcoVar.dat",
+        "PicLenPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "load.bin"
+      ],
+      "differences": {
+        "AlarmMuti.dat": 6,
+        "AlarmPara.dat": 11,
+        "ControlPara.dat": 76,
+        "SysPara.dat": 168,
+        "upLoad.knr": 8
+      },
+      "missing": [
+        "Usbload.bin",
+        "load.kns"
+      ],
+      "mediaCom1Driver": "omitted",
+      "openedProjectLog": "docs/stage4-evidence/history-alarm/physical/history-alarm-baseline-r1/native-probe-history-alarm-baseline-r1.json",
+      "extra": [],
+      "lostOutputs": [],
+      "regressed": false,
+      "allExact": false
+    }
+  ],
+  "originalDefault": {
+    "alarm-display": {
+      "source": "183b821250b18450dd25e523eb52b3ef0049fa63068af9fa125dfb2b4fe7570e",
+      "original": {
+        "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+        "ControlPixel.dat": "617c00d470cab1a790c009bab1c26d376873455823d5e782c45a8f9fbcc0cb1d",
+        "PicLenPara.dat": "2dd5c23fd595b2e8cf9dce46d87dcd390ad5dd7e8d60ad8907f10a8e99b306ee",
+        "SheetPara.dat": "6173bdb7acfc1b26a6965af906cc21d062864fe6f76f8c911d78671e468feaae",
+        "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+      },
+      "recordType": 18,
+      "assignedControlBytes": 102,
+      "alarm": {
+        "parameters": {
+          "bytes": 47840,
+          "checkedBytes": 128,
+          "uncheckedBytes": 47712,
+          "changedAssignedBytes": 0,
+          "firstChangedOffset": null,
+          "sha256": "828d4613fc8c3298b72d8971ec5715d60ac7f574f26842a2822ca579d392aa5b"
+        },
+        "messages": {
+          "bytes": 100,
+          "checkedBytes": 10,
+          "uncheckedBytes": 90,
+          "changedAssignedBytes": 0,
+          "firstChangedOffset": null,
+          "sha256": "1e8a9ead43832ac4a6e644afb7f1e0a80b073112aac9b83ed0c87221c4c5fa6a"
+        }
+      },
+      "transfer": {
+        "command": 22,
+        "name": "AlarmMuti.dat",
+        "optionsHex": "",
+        "wireBytes": 100,
+        "wireSha256": "1e8a9ead43832ac4a6e644afb7f1e0a80b073112aac9b83ed0c87221c4c5fa6a"
+      }
+    },
+    "history-alarm": {
+      "source": "f6bea40885204f6726612129e049b90534e1d83786e13a308ded3c74484ee0fa",
+      "original": {
+        "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+        "ControlPixel.dat": "617c00d470cab1a790c009bab1c26d376873455823d5e782c45a8f9fbcc0cb1d",
+        "PicLenPara.dat": "2dd5c23fd595b2e8cf9dce46d87dcd390ad5dd7e8d60ad8907f10a8e99b306ee",
+        "SheetPara.dat": "6173bdb7acfc1b26a6965af906cc21d062864fe6f76f8c911d78671e468feaae",
+        "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+      },
+      "recordType": 20,
+      "assignedControlBytes": 102,
+      "alarm": {
+        "parameters": {
+          "bytes": 47840,
+          "checkedBytes": 128,
+          "uncheckedBytes": 47712,
+          "changedAssignedBytes": 0,
+          "firstChangedOffset": null,
+          "sha256": "828d4613fc8c3298b72d8971ec5715d60ac7f574f26842a2822ca579d392aa5b"
+        },
+        "messages": {
+          "bytes": 100,
+          "checkedBytes": 10,
+          "uncheckedBytes": 90,
+          "changedAssignedBytes": 0,
+          "firstChangedOffset": null,
+          "sha256": "1e8a9ead43832ac4a6e644afb7f1e0a80b073112aac9b83ed0c87221c4c5fa6a"
+        }
+      },
+      "transfer": {
+        "command": 22,
+        "name": "AlarmMuti.dat",
+        "optionsHex": "",
+        "wireBytes": 100,
+        "wireSha256": "1e8a9ead43832ac4a6e644afb7f1e0a80b073112aac9b83ed0c87221c4c5fa6a"
+      }
+    }
+  },
+  "current": {
+    "source": "d8030e497faa3f5b5dda8f19ce12622c0353db1d391df558311caeedddc616ce",
+    "nativeKns": "077f7afab8c66dfbc9ab3ce74ff43346a041238cf3150dc139b17a806d39bd84",
+    "members": {
+      "AddrPara.dat": {
+        "nativeSha": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+        "liteSha": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+        "len": [
+          200,
+          200
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "AlarmMuti.dat": {
+        "nativeSha": "375698113fb1db8b2c63c41f2deac0a0af23c36110e756b480f3960f33670d8a",
+        "liteSha": "f2b347be7ccfa4c135c0d71ed09ca21ac8c4950323ce2fb8b832e92da10151ab",
+        "len": [
+          100,
+          100
+        ],
+        "equal": false,
+        "changed": 42
+      },
+      "AlarmPara.dat": {
+        "nativeSha": "798795197f6963b2f38edc763382e4c8751f430edc87811f11e2e71a623c3a18",
+        "liteSha": "e9ac62ad5aecec8b650f20776e2f566c9629d9551ed99d3cad5243bcd3a57fa0",
+        "len": [
+          47840,
+          47840
+        ],
+        "equal": false,
+        "changed": 3146
+      },
+      "Collect.dat": {
+        "nativeSha": "5e796fbf009f80334fea0839be003bfbcc320f4dcacdfa2f53c6ca00c7d99e8c",
+        "liteSha": "5e796fbf009f80334fea0839be003bfbcc320f4dcacdfa2f53c6ca00c7d99e8c",
+        "len": [
+          1424,
+          1424
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "ControlPara.dat": {
+        "nativeSha": "90e289c7a22858b3b47b9fc9e91003ebc498ee551ad632336d53849457812280",
+        "liteSha": "32e64613315c73a45f217750ebd2b08532b526b2f6c95a5f67a8c9ba231c8e9c",
+        "len": [
+          1920,
+          1920
+        ],
+        "equal": false,
+        "changed": 644
+      },
+      "ControlPixel.dat": {
+        "nativeSha": "3ffb68d7d57ef039b88803ff31a74e9efa30a92aa3a3ff479d2102b9f17861ad",
+        "liteSha": "3ffb68d7d57ef039b88803ff31a74e9efa30a92aa3a3ff479d2102b9f17861ad",
+        "len": [
+          3648,
+          3648
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "Curve.dat": {
+        "nativeSha": "01064fb25c62c76b1f0b7b12de7a44b021b320a735eb9361639500029cb11586",
+        "liteSha": "01064fb25c62c76b1f0b7b12de7a44b021b320a735eb9361639500029cb11586",
+        "len": [
+          501,
+          501
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "load.bin": {
+        "nativeSha": "90a58fc03c3baf687624a031c404bb0633dedf0b2d64089335386731f8c4ce31",
+        "liteSha": "90a58fc03c3baf687624a031c404bb0633dedf0b2d64089335386731f8c4ce31",
+        "len": [
+          231,
+          231
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "MarcoVar.dat": {
+        "nativeSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "liteSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "len": [
+          0,
+          0
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "Modbus_RTU_com1.bin": {
+        "nativeSha": "fddf11ab2cfec2b06fcdb408de1bb82fbe26707a97a9c2b2b4b0be382bc0290c",
+        "liteSha": "fddf11ab2cfec2b06fcdb408de1bb82fbe26707a97a9c2b2b4b0be382bc0290c",
+        "len": [
+          12496,
+          12496
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "PicLenPara.dat": {
+        "nativeSha": "8fbd346273941956e5207bdaa3bb7b940c78dd75a3ce2c2ed4484270d4f372f0",
+        "liteSha": "8fbd346273941956e5207bdaa3bb7b940c78dd75a3ce2c2ed4484270d4f372f0",
+        "len": [
+          2436,
+          2436
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "SheetPara.dat": {
+        "nativeSha": "75a095a0910019db82618f18c556a27cf76c83b6a0f8f6ff02575fd2e37c80be",
+        "liteSha": "75a095a0910019db82618f18c556a27cf76c83b6a0f8f6ff02575fd2e37c80be",
+        "len": [
+          72,
+          72
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "SheetPixel.dat": {
+        "nativeSha": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697",
+        "liteSha": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697",
+        "len": [
+          3655,
+          3655
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "SysPara.dat": {
+        "nativeSha": "cf01fd42ca8cc1ee9ea68b6a856835340de5c0a2636c6c4129bd3e0c7ad0363a",
+        "liteSha": "b22f00a160e3dec23d54fdf9e595f6e0b842dee494f95cc9d43ca104c687a01f",
+        "len": [
+          4998,
+          4998
+        ],
+        "equal": false,
+        "changed": 173
+      },
+      "upLoad.knr": {
+        "nativeSha": "ce131a133c4dff8b121a7e61d7c17dd9d05be5b073b8b886ff9c468fdfb3fb15",
+        "liteSha": "ece71f35858128036408bfee1fc8ece5b6798729cb351a444b2139d98767fcb2",
+        "len": [
+          1566,
+          1588
+        ],
+        "equal": false,
+        "changed": 1545
+      }
+    },
+    "usb": {
+      "outcome": "transport_complete",
+      "modelReplyHex": "460103000102030432303135303731330000004100000000",
+      "startOptionsHex": "000000",
+      "plannedSteps": 14,
+      "completedSteps": 14,
+      "acknowledgedSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "AlarmMuti.dat",
+        "Collect.dat",
+        "0x19",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "writtenSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "AlarmMuti.dat",
+        "Collect.dat",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "commitAccepted": true,
+      "resetWritten": true,
+      "postResetReadCompleted": true
+    },
+    "tableFrameCompressedAndPadExact": true,
+    "physical": {
+      "headers": "readable",
+      "afterReset": "empty",
+      "afterSet": "CUR-LB0",
+      "afterSecondReset": "empty",
+      "widthWarning": false
+    }
+  },
+  "history": {
+    "source": "ab48490cfc53fb83dbe66398bc2e91d861865026eabeda105511dbce106e1550",
+    "nativeKns": "be8a49292c2f7dd7cbcec6802dcfc0f2a321c67ff1652d46ae8ef2d0eb880aec",
+    "members": {
+      "AddrPara.dat": {
+        "nativeSha": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+        "liteSha": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+        "len": [
+          200,
+          200
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "AlarmMuti.dat": {
+        "nativeSha": "91d0d7e736c3690caaa8fdc9a5ec37ad8c1fc0f9b7e50509b18d36f34a808cd6",
+        "liteSha": "0eed70b7bbe72afa3a0ac875994ecf308f137ed2cf8620a0fe18eb8183badd20",
+        "len": [
+          100,
+          100
+        ],
+        "equal": false,
+        "changed": 42
+      },
+      "AlarmPara.dat": {
+        "nativeSha": "755fe16594873d6fb95669d4fab9d1a55afd2e9896c0dbc0ff1ba1b602732b9a",
+        "liteSha": "626ccb4f31d20f9bcfa9948fe60aba8c4dddb0104e96bfde09bd517f2c521a50",
+        "len": [
+          47840,
+          47840
+        ],
+        "equal": false,
+        "changed": 3152
+      },
+      "Collect.dat": {
+        "nativeSha": "5e796fbf009f80334fea0839be003bfbcc320f4dcacdfa2f53c6ca00c7d99e8c",
+        "liteSha": "5e796fbf009f80334fea0839be003bfbcc320f4dcacdfa2f53c6ca00c7d99e8c",
+        "len": [
+          1424,
+          1424
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "ControlPara.dat": {
+        "nativeSha": "08cb6f7a8dba4b4087db36ce0040a6176170479a082194fe79f1cc7431be204f",
+        "liteSha": "8e17175db7fcb4aed3a98567583fa06389ce1e6c5ed82e3a128d48ead6188660",
+        "len": [
+          1920,
+          1920
+        ],
+        "equal": false,
+        "changed": 650
+      },
+      "ControlPixel.dat": {
+        "nativeSha": "792514a44441c88a089e01202ba15d45693bc7e723ea0761f819f7ddb601990b",
+        "liteSha": "0ca83ca389175266e3fa9e7d3e96facdcb133042eaafe536adc9db1b017f2119",
+        "len": [
+          3680,
+          3616
+        ],
+        "equal": false,
+        "changed": 1538
+      },
+      "Curve.dat": {
+        "nativeSha": "01064fb25c62c76b1f0b7b12de7a44b021b320a735eb9361639500029cb11586",
+        "liteSha": "01064fb25c62c76b1f0b7b12de7a44b021b320a735eb9361639500029cb11586",
+        "len": [
+          501,
+          501
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "load.bin": {
+        "nativeSha": "90a58fc03c3baf687624a031c404bb0633dedf0b2d64089335386731f8c4ce31",
+        "liteSha": "90a58fc03c3baf687624a031c404bb0633dedf0b2d64089335386731f8c4ce31",
+        "len": [
+          231,
+          231
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "MarcoVar.dat": {
+        "nativeSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "liteSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "len": [
+          0,
+          0
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "Modbus_RTU_com1.bin": {
+        "nativeSha": "fddf11ab2cfec2b06fcdb408de1bb82fbe26707a97a9c2b2b4b0be382bc0290c",
+        "liteSha": "fddf11ab2cfec2b06fcdb408de1bb82fbe26707a97a9c2b2b4b0be382bc0290c",
+        "len": [
+          12496,
+          12496
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "PicLenPara.dat": {
+        "nativeSha": "6a726096c9f932a671974b9bc3c63849c1d75f5c405a2dcd5fbd4b1591c3f960",
+        "liteSha": "ec53a5ced1100608c9549d260911bf273ba2713ea3c7e7e9f3b91de11b2c0db8",
+        "len": [
+          2436,
+          2436
+        ],
+        "equal": false,
+        "changed": 5
+      },
+      "SheetPara.dat": {
+        "nativeSha": "75a095a0910019db82618f18c556a27cf76c83b6a0f8f6ff02575fd2e37c80be",
+        "liteSha": "75a095a0910019db82618f18c556a27cf76c83b6a0f8f6ff02575fd2e37c80be",
+        "len": [
+          72,
+          72
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "SheetPixel.dat": {
+        "nativeSha": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697",
+        "liteSha": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697",
+        "len": [
+          3655,
+          3655
+        ],
+        "equal": true,
+        "changed": 0
+      },
+      "SysPara.dat": {
+        "nativeSha": "1d075d2ae96f898cce2751fce99fb477b5e92276697554a78a390cf9ca907b65",
+        "liteSha": "b22f00a160e3dec23d54fdf9e595f6e0b842dee494f95cc9d43ca104c687a01f",
+        "len": [
+          4998,
+          4998
+        ],
+        "equal": false,
+        "changed": 173
+      },
+      "upLoad.knr": {
+        "nativeSha": "40d99a88f8d35a05b407da8bc05a88f0e5be04b603a5d7ae7a536d2ff883d1d2",
+        "liteSha": "ef027895e1bf2162bea4174d72ee60383761a2d9638cda20d2639a5698c891e2",
+        "len": [
+          1567,
+          1590
+        ],
+        "equal": false,
+        "changed": 1552
+      }
+    },
+    "usb": {
+      "outcome": "transport_complete",
+      "modelReplyHex": "460103000102030432303135303731330000004100000000",
+      "startOptionsHex": "000000",
+      "plannedSteps": 14,
+      "completedSteps": 14,
+      "acknowledgedSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "AlarmMuti.dat",
+        "Collect.dat",
+        "0x19",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "writtenSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "AlarmMuti.dat",
+        "Collect.dat",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "commitAccepted": true,
+      "resetWritten": true,
+      "postResetReadCompleted": true
+    },
+    "tableFrameCompressedAndPadExact": true,
+    "physical": {
+      "headers": "readable",
+      "body": "five rows of gibberish",
+      "buttonTest": "no visible change in first five rows",
+      "newRecordVerified": false
+    },
+    "buttonPixelDiff": [
+      {
+        "nativeActual": 961,
+        "liteActual": 949,
+        "changedPixels": 266
+      },
+      {
+        "nativeActual": 836,
+        "liteActual": 826,
+        "changedPixels": 122
+      }
+    ]
+  }
+}

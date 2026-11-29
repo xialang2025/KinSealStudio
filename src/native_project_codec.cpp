@@ -4425,13 +4425,13 @@ static bool supportsNativeLocalAlarmProfile(const SourceDocument &document, cons
 
     if (document.value(QStringLiteral("header.1")).toInt() != 122 ||
         document.objectPrefixes.isEmpty() || document.objectPrefixes.size() > 3 ||
-        !hasLocalStaticSystemPage(document, {10, 19}) || //20261129-24 change
+        !hasLocalStaticSystemPage(document, {10, 18, 19, 20}) || //20261129-25 change
         document.value(QStringLiteral("history.1e4.count")).toInt() != 0) {
         return false;
     }
     for (const QString &item : document.objectPrefixes) {
         type = document.value(item + QStringLiteral("type")).toInt();
-        if (type == 19 && prefix.isEmpty()) {
+        if ((type == 18 || type == 19 || type == 20) && prefix.isEmpty()) { //20261129-25 change
             prefix = item;
         } else if (type != 10 || document.value(item + QStringLiteral("switch.mode")).toInt() != 0) {
             return false;

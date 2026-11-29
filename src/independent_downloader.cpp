@@ -2351,9 +2351,10 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
     if (issue != nullptr) { *issue = {}; }
     if (payloads == nullptr) { return false; }
     if (std::any_of(project.objects.cbegin(), project.objects.cend(), [](const HmiObject &item) {
-            return item.type == QStringLiteral("alarmbar");
-        })) { //20261129-24 change
-        return buildNativeAlarmBarProjectPayload(project, payloads, error);
+            return item.type == QStringLiteral("alarmbar") || item.type == QStringLiteral("alarmdisplay") ||
+                   item.type == QStringLiteral("historyalarm");
+        })) { //20261129-25 change
+        return buildNativeLocalAlarmProjectPayload(project, payloads, error);
     }
     if (project.pageCount() == 2) {
         if (createdDrawing) {

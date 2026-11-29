@@ -46,8 +46,9 @@ QJsonObject describeProjectCapabilities(const HmiProject &project) //20261110-5 
                     project.pageWidth == 800 && project.pageHeight == 480;
     if (project.pageCount() > 1 ||
         std::any_of(project.objects.cbegin(), project.objects.cend(), [](const HmiObject &item) {
-            return item.type == QStringLiteral("alarmbar");
-        })) { //20261129-24 change
+            return item.type == QStringLiteral("alarmbar") || item.type == QStringLiteral("alarmdisplay") ||
+                   item.type == QStringLiteral("historyalarm");
+        })) { //20261129-25 change
         // Use the same whole-project gate for layouts with their own payload builder.
         deviceAllowed = buildProjectPayload(project, &wholeProjectPayloads, &deviceError, &compileIssue);
     } else {
