@@ -204,19 +204,86 @@ static bool packageSnapshotKind(const QByteArray &compressed, QString *kind, QSt
 /******************************************************************************
  * Function Name   : decodePackageFrame
  * Description     : Verify one independently compressed RGB565 block against its bounded raw length.
- * Input Parameters: compressed, rawLength
+ * Input Parameters: compressed, rawLength, optional decoded frame
  * Return Value    : True for a complete LZO frame of the declared size.
  * Date            : 2026.11.13
  ******************************************************************************/
-static bool decodePackageFrame(const QByteArray &compressed, u32 rawLength) //20261113-11 add
+static bool decodePackageFrame(const QByteArray &compressed, u32 rawLength,
+                               QByteArray *frame = nullptr) //20261129-23 change
 {
     QByteArray decoded;
     std::size_t actual = 0;
 
     if (compressed.isEmpty() || rawLength == 0 || rawLength > 768000 || rawLength % 2 != 0) { return false; }
     decoded.resize(rawLength);
-    return lzokay::decompress(reinterpret_cast<const unsigned char *>(compressed.constData()),std::size_t(compressed.size()),
-        reinterpret_cast<unsigned char *>(decoded.data()),std::size_t(decoded.size()),actual) == lzokay::EResult::Success && actual == rawLength;
+    if (lzokay::decompress(reinterpret_cast<const unsigned char *>(compressed.constData()),std::size_t(compressed.size()),
+        reinterpret_cast<unsigned char *>(decoded.data()),std::size_t(decoded.size()),actual) != lzokay::EResult::Success ||
+        actual != rawLength) {
+        return false;
+    }
+    if (frame != nullptr) { *frame = std::move(decoded); }
+    return true;
+}
+
+/******************************************************************************
+ * Function Name   : validLocalSliderRecord
+ * Description     : Validate the known local slider contract before using its offsets or frame.
+ * Input Parameters: serialized record, device package, page/control/frame counts
+ * Return Value    : True for the verified one-page, one-frame profile.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool validLocalSliderRecord(const QByteArray &record, const QVector<QByteArray> &payloads,
+                                    int projectPages, int count, u32 objectBytes, u32 frameBytes) //20261129-23 add
+{
+    const char *data = record.constData();
+    const bool vertical = record.at(0x177) == 2 && record.at(0x178) == 0;
+    const u16 x = qFromLittleEndian<u16>(data + 4), y = qFromLittleEndian<u16>(data + 6);
+
+    return payloads.size() == 12 && projectPages == 1 && count == 1 && objectBytes == frameBytes &&
+        record.left(4) == QByteArray("\x21\0\0\0", 4) &&
+        record.mid(0x14, 0xec) == QByteArray(0xec, char(0)) &&
+        qFromLittleEndian<u16>(payloads[0].constData() + 2174) == 1 &&
+        payloads[4] == QByteArray(200, char(0)) &&
+        qFromLittleEndian<u16>(data + 8) == (vertical ? 55 : 201) && qFromLittleEndian<u16>(data + 10) == 55 &&
+        record.mid(0x100, 4) == QByteArray("\0W\0\0", 4) && qFromLittleEndian<u32>(data + 0x108) <= 4095 &&
+        record.at(0x148) == 0 && record.at(0x14b) == 1 && qFromLittleEndian<u16>(data + 0x14c) == 0 &&
+        qFromLittleEndian<u16>(data + 0x14e) == x + (vertical ? 22 : 5) &&
+        qFromLittleEndian<u16>(data + 0x150) == y + (vertical ? 5 : 22) &&
+        qFromLittleEndian<u16>(data + 0x152) == (vertical ? 44 : 10) &&
+        qFromLittleEndian<u16>(data + 0x154) == (vertical ? 10 : 190) &&
+        qFromLittleEndian<u32>(data + 0x158) == 0x0000ff00U &&
+        qFromLittleEndian<u32>(data + 0x15c) == 0x00f0f000U &&
+        qFromLittleEndian<u32>(data + 0x160) == 0x00f0f000U &&
+        record.at(0x164) == 1 && qFromLittleEndian<u32>(data + 0x168) == 0x00dcd2c8U &&
+        qFromLittleEndian<u32>(data + 0x16c) == 0U &&
+        qFromLittleEndian<u16>(data + 0x170) == 10 && qFromLittleEndian<u16>(data + 0x172) == 50 &&
+        (vertical || (record.at(0x177) == 0 && record.at(0x178) == 1)) && record.at(0x194) == 0 &&
+        qFromLittleEndian<quint64>(data + 0x198) == 0 &&
+        qFromLittleEndian<quint64>(data + 0x1a0) == 0x4059000000000000ULL;
+}
+
+/******************************************************************************
+ * Function Name   : validLocalSliderFrame
+ * Description     : Confirm the decoded one-pixel frame border and opaque fill.
+ * Input Parameters: expanded RGB565 bytes, verified device width and height
+ * Return Value    : True for the original frame palette and rectangle.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool validLocalSliderFrame(const QByteArray &pixels, int width, int height) //20261129-23 add
+{
+    const char *data = pixels.constData();
+    int x, y;
+    u16 expected;
+
+    for (y = 0; y < height; ++y) {
+        for (x = 0; x < width; ++x) {
+            expected = (x == 0 || y == 0 || x == width - 1 || y == height - 1) ? 0 : 0xf79e;
+            if (qFromLittleEndian<u16>(data + 2 * (y * width + x)) != expected) {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 /******************************************************************************
@@ -298,7 +365,7 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
     const bool staticMacros = hasStaticMacroPayloads(payloads); //20261123-22 add
     QVector<HmiDownloadStep> steps;
     QByteArray record;
-    QByteArray chunk;
+    QByteArray chunk, sliderFrame; //20261129-23 change
     const QByteArray *lengths;
     u32 pictureCount;
     u32 pictureIndex = 0;
@@ -366,7 +433,7 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
         record = payloads[10].mid(index*640,640);
         type = static_cast<unsigned char>(record.at(0)); subtype = qFromLittleEndian<u16>(record.constData()+0x106); // The following byte is a macro flag, not the high byte of a u32 type.
         if ((type != 10 && type != 11 && type != 12 && type != 15 && type != 16 && type != 17 && //20261129-8 change
-             type != 28 && type != 34 && type != 35 && type != 52) ||
+             type != 28 && type != 33 && type != 34 && type != 35 && type != 52) ||
             (type == 10 && subtype > 5) || //20261129-18 change
             u32(qFromLittleEndian<u16>(record.constData()+4))+qFromLittleEndian<u16>(record.constData()+8) > 800 ||
             u32(qFromLittleEndian<u16>(record.constData()+6))+qFromLittleEndian<u16>(record.constData()+10) > 480)
@@ -378,6 +445,9 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
         // A type-35 record and its language-major text table must be present together.
         if ((type == 35) != (payloads.size() == 13) || ((type == 35 || type == 52) && (count != 1 || objectBytes != frameBytes))) {
             return packageFailure(error, QStringLiteral("消息或二维码记录与专用文件布局或单帧尺寸不符。"));
+        }
+        if (type == 33 && !validLocalSliderRecord(record, payloads, projectPages, count, objectBytes, frameBytes)) { //20261129-23 add
+            return packageFailure(error, QStringLiteral("滑动开关记录必须为已核实的本地 U16 单帧和固定范围。"));
         }
         if (type == 10 && subtype == 2) { //20261129-18 add
             if (payloads.size() != 12 || objectBytes != frameBytes || record.at(1) != 0 ||
@@ -584,8 +654,12 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
             if (packageU32(*lengths,slot) != 0 || actual == 0 || padded%32 != 0 || padded != ((quint64(actual)+31)&~quint64(31)) || quint64(compressedOffset)+padded > quint64(payloads[11].size()))
             { return packageFailure(error,QStringLiteral("控件图块长度、编码或32字节补齐错误。")); }
             chunk = payloads[11].mid(compressedOffset,actual);
-            if (!decodePackageFrame(chunk,frameBytes)) { //20261128-12 change
+            if (!decodePackageFrame(chunk, frameBytes, type == 33 ? &sliderFrame : nullptr)) { //20261129-23 change
                 return packageFailure(error,QStringLiteral("控件图块解压失败。"));
+            }
+            if (type == 33 && !validLocalSliderFrame(sliderFrame, qFromLittleEndian<u16>(record.constData() + 8),
+                                                               qFromLittleEndian<u16>(record.constData() + 10))) { //20261129-23 add
+                return packageFailure(error, QStringLiteral("滑动开关图块的边框或填充颜色无效。"));
             }
             observedTail = payloads[11].mid(compressedOffset + actual, padded - actual); //20261128-12 change
             nativeTail = nativeControlFrameTail(&spriteWorkspace, chunk, padded);

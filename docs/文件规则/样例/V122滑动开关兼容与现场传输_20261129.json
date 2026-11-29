@@ -1,0 +1,788 @@
+{
+  "targetImages": [
+    "AMT070W124-L800X480R",
+    "AMZ070W01"
+  ],
+  "originalReferencesRev": "7b525fea",
+  "candidateExecutableSha256": "c55e2dd35456452c258625cdf03137dafb18b129cf8ea437cd223a75a12eedc4",
+  "samples": {
+    "AMT-SLIDER-DEFAULT": {
+      "smSha256": "6a6308c51f76e842aa5c4b0223e568bd524c4482c65c867e294972d5a9e53f9b",
+      "segmentCount": 12,
+      "transferContractSha256": "2ccae83add2a553fd0356fbc28388284502566ec98ec12bf9fd961f39f2f93e8",
+      "exactOriginalMembers": [
+        "AddrPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "ControlPixel.dat",
+        "PicLenPara.dat",
+        "Collect.dat",
+        "Curve.dat"
+      ],
+      "memberDiffCount": {
+        "SysPara.dat": 158,
+        "AlarmPara.dat": 3224,
+        "ControlPara.dat": 230
+      },
+      "memberSha256": {
+        "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+        "AlarmPara.dat": "12d43ec809fb64507247b520958c99813143fb4c12e63a872d50a7a0aa5c7b10",
+        "Collect.dat": "5e796fbf009f80334fea0839be003bfbcc320f4dcacdfa2f53c6ca00c7d99e8c",
+        "ControlPara.dat": "484ceac4ae8c63c5489789d17046d7b93e8f165d437ea7fe494a40ef389c376f",
+        "ControlPixel.dat": "1baaec6f1e80233f22c9892dd909379c1626047f652a18a2057ef1f1230b35d7",
+        "Curve.dat": "01064fb25c62c76b1f0b7b12de7a44b021b320a735eb9361639500029cb11586",
+        "PicLenPara.dat": "f98f743e839ac1a07c8e9019e96df8cb813ac70133dc4bb045c219269e6231cd",
+        "SheetPara.dat": "78984b1767104a6d97e00cee20a2ac04d05e26198eeaec775b668341230e6194",
+        "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697",
+        "SysPara.dat": "b22f00a160e3dec23d54fdf9e595f6e0b842dee494f95cc9d43ca104c687a01f"
+      },
+      "activeRecordSpans": {
+        "0x0": "21000000a0007800c9003700000000005e560000",
+        "0x100": "00570000",
+        "0x108": "00000000",
+        "0x148": "000000010000a5008e000a00be00",
+        "0x158": "00ff000000f0f00000f0f00001",
+        "0x168": "c8d2dc00000000000a003200",
+        "0x177": "00010005000a00",
+        "0x184": "01000500",
+        "0x190": "1000050000",
+        "0x198": "00000000000000000000000000005940"
+      },
+      "smRoundTripIdentical": true,
+      "compiledRoutesSame": true,
+      "factoryAndGeneratedRuntimeIdentical": true,
+      "runtime": {
+        "frame": {
+          "width": 201,
+          "height": 55,
+          "compressed": 139,
+          "padded": 160,
+          "sha256": "bccb84b122919166a7b1503073c876fa4208f3e777fbf9d93289c25cf999ca95"
+        },
+        "panels": {
+          "AMZ070W01": [
+            {
+              "event": "press",
+              "xy": [
+                212,
+                147
+              ],
+              "liveLW": 42,
+              "candidate": 24.736842105263158,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "drag",
+              "xy": [
+                307,
+                147
+              ],
+              "liveLW": 42,
+              "candidate": 74.73684210526315,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "release-outside",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 74,
+              "candidate": 74.73684210526315,
+              "active": 0,
+              "stores": [
+                [
+                  "0x80082d28",
+                  2150727976,
+                  2,
+                  74
+                ]
+              ],
+              "error": null
+            },
+            {
+              "event": "idle",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 74,
+              "candidate": 74.73684210526315,
+              "active": 0,
+              "stores": [
+                [
+                  "0x80082d28",
+                  2150727976,
+                  2,
+                  74
+                ]
+              ],
+              "error": null
+            }
+          ],
+          "AMT070W124-L800X480R": [
+            {
+              "event": "press",
+              "xy": [
+                212,
+                147
+              ],
+              "liveLW": 42,
+              "candidate": 24.736842105263158,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "drag",
+              "xy": [
+                307,
+                147
+              ],
+              "liveLW": 42,
+              "candidate": 74.73684210526315,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "release-outside",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 74,
+              "candidate": 74.73684210526315,
+              "active": 0,
+              "stores": [
+                [
+                  "0x8007bf00",
+                  2149662312,
+                  2,
+                  74
+                ]
+              ],
+              "error": null
+            },
+            {
+              "event": "idle",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 74,
+              "candidate": 74.73684210526315,
+              "active": 0,
+              "stores": [
+                [
+                  "0x8007bf00",
+                  2149662312,
+                  2,
+                  74
+                ]
+              ],
+              "error": null
+            }
+          ]
+        }
+      }
+    },
+    "AMZ-SLIDER-DEFAULT": {
+      "smSha256": "2565b13858865c283360023eb93b3a94c366d901e8781a993038a1c6e587019b",
+      "segmentCount": 12,
+      "transferContractSha256": "ceec52dee961d0b06830b270ebaf4ff0e1a409c9c951314f9caadada4bc52d5e",
+      "exactOriginalMembers": [
+        "AddrPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "ControlPixel.dat",
+        "PicLenPara.dat",
+        "Collect.dat",
+        "Curve.dat"
+      ],
+      "memberDiffCount": {
+        "SysPara.dat": 158,
+        "AlarmPara.dat": 3224,
+        "ControlPara.dat": 230
+      },
+      "memberSha256": {
+        "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+        "AlarmPara.dat": "12d43ec809fb64507247b520958c99813143fb4c12e63a872d50a7a0aa5c7b10",
+        "Collect.dat": "5e796fbf009f80334fea0839be003bfbcc320f4dcacdfa2f53c6ca00c7d99e8c",
+        "ControlPara.dat": "484ceac4ae8c63c5489789d17046d7b93e8f165d437ea7fe494a40ef389c376f",
+        "ControlPixel.dat": "1baaec6f1e80233f22c9892dd909379c1626047f652a18a2057ef1f1230b35d7",
+        "Curve.dat": "01064fb25c62c76b1f0b7b12de7a44b021b320a735eb9361639500029cb11586",
+        "PicLenPara.dat": "f98f743e839ac1a07c8e9019e96df8cb813ac70133dc4bb045c219269e6231cd",
+        "SheetPara.dat": "78984b1767104a6d97e00cee20a2ac04d05e26198eeaec775b668341230e6194",
+        "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697",
+        "SysPara.dat": "b22f00a160e3dec23d54fdf9e595f6e0b842dee494f95cc9d43ca104c687a01f"
+      },
+      "activeRecordSpans": {
+        "0x0": "21000000a0007800c9003700000000005e560000",
+        "0x100": "00570000",
+        "0x108": "00000000",
+        "0x148": "000000010000a5008e000a00be00",
+        "0x158": "00ff000000f0f00000f0f00001",
+        "0x168": "c8d2dc00000000000a003200",
+        "0x177": "00010005000a00",
+        "0x184": "01000500",
+        "0x190": "1000050000",
+        "0x198": "00000000000000000000000000005940"
+      },
+      "smRoundTripIdentical": true,
+      "compiledRoutesSame": true,
+      "factoryAndGeneratedRuntimeIdentical": true,
+      "runtime": {
+        "frame": {
+          "width": 201,
+          "height": 55,
+          "compressed": 139,
+          "padded": 160,
+          "sha256": "bccb84b122919166a7b1503073c876fa4208f3e777fbf9d93289c25cf999ca95"
+        },
+        "panels": {
+          "AMZ070W01": [
+            {
+              "event": "press",
+              "xy": [
+                212,
+                147
+              ],
+              "liveLW": 42,
+              "candidate": 24.736842105263158,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "drag",
+              "xy": [
+                307,
+                147
+              ],
+              "liveLW": 42,
+              "candidate": 74.73684210526315,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "release-outside",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 74,
+              "candidate": 74.73684210526315,
+              "active": 0,
+              "stores": [
+                [
+                  "0x80082d28",
+                  2150727976,
+                  2,
+                  74
+                ]
+              ],
+              "error": null
+            },
+            {
+              "event": "idle",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 74,
+              "candidate": 74.73684210526315,
+              "active": 0,
+              "stores": [
+                [
+                  "0x80082d28",
+                  2150727976,
+                  2,
+                  74
+                ]
+              ],
+              "error": null
+            }
+          ],
+          "AMT070W124-L800X480R": [
+            {
+              "event": "press",
+              "xy": [
+                212,
+                147
+              ],
+              "liveLW": 42,
+              "candidate": 24.736842105263158,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "drag",
+              "xy": [
+                307,
+                147
+              ],
+              "liveLW": 42,
+              "candidate": 74.73684210526315,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "release-outside",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 74,
+              "candidate": 74.73684210526315,
+              "active": 0,
+              "stores": [
+                [
+                  "0x8007bf00",
+                  2149662312,
+                  2,
+                  74
+                ]
+              ],
+              "error": null
+            },
+            {
+              "event": "idle",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 74,
+              "candidate": 74.73684210526315,
+              "active": 0,
+              "stores": [
+                [
+                  "0x8007bf00",
+                  2149662312,
+                  2,
+                  74
+                ]
+              ],
+              "error": null
+            }
+          ]
+        }
+      }
+    },
+    "AMT-SLIDER-LEFT": {
+      "smSha256": "5a4d8d8b023e32ca7789c6e19e2ecc90f2a946500ded822a827cdc357c096ac7",
+      "segmentCount": 12,
+      "transferContractSha256": "4b34bde238d1400e780c134de1238ff10ad227ad4cc09867c69b5ea8f302065f",
+      "exactOriginalMembers": [
+        "AddrPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "ControlPixel.dat",
+        "PicLenPara.dat",
+        "Collect.dat",
+        "Curve.dat"
+      ],
+      "memberDiffCount": {
+        "SysPara.dat": 161,
+        "AlarmPara.dat": 3238,
+        "ControlPara.dat": 227
+      },
+      "memberSha256": {
+        "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+        "AlarmPara.dat": "12d43ec809fb64507247b520958c99813143fb4c12e63a872d50a7a0aa5c7b10",
+        "Collect.dat": "5e796fbf009f80334fea0839be003bfbcc320f4dcacdfa2f53c6ca00c7d99e8c",
+        "ControlPara.dat": "5a76bdeb94f16e914056c60ba87600b6292eff687a81a1fab98cbeab53f8d10d",
+        "ControlPixel.dat": "31fe23c2350eaa2000fdf7d9903a8f33f4f2a5462e941c44a433dce97297fd48",
+        "Curve.dat": "01064fb25c62c76b1f0b7b12de7a44b021b320a735eb9361639500029cb11586",
+        "PicLenPara.dat": "8a708dbb7e954fbcfa8997387bdeaae0ccec90ddbf36f83bb9329d5e481f93c8",
+        "SheetPara.dat": "568a00da072ee8801a3ff8f29be15cbd794ed2b9bf6f56ffbbcda79363642dd2",
+        "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697",
+        "SysPara.dat": "b22f00a160e3dec23d54fdf9e595f6e0b842dee494f95cc9d43ca104c687a01f"
+      },
+      "activeRecordSpans": {
+        "0x0": "21000000a00078003700370000000000a2170000",
+        "0x100": "00570000",
+        "0x108": "00000000",
+        "0x148": "000000010000b6007d002c000a00",
+        "0x158": "00ff000000f0f00000f0f00001",
+        "0x168": "c8d2dc00000000000a003200",
+        "0x177": "02000005000a00",
+        "0x184": "01000500",
+        "0x190": "1000050000",
+        "0x198": "00000000000000000000000000005940"
+      },
+      "smRoundTripIdentical": true,
+      "compiledRoutesSame": true,
+      "factoryAndGeneratedRuntimeIdentical": true,
+      "runtime": {
+        "frame": {
+          "width": 55,
+          "height": 55,
+          "compressed": 81,
+          "padded": 96,
+          "sha256": "5cc4facdc945a345e63d66917706ca2d9c892326c0e95f9e870583d464bbc787"
+        },
+        "panels": {
+          "AMZ070W01": [
+            {
+              "event": "press",
+              "xy": [
+                187,
+                158
+              ],
+              "liveLW": 42,
+              "candidate": 25.0,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "drag",
+              "xy": [
+                187,
+                136
+              ],
+              "liveLW": 42,
+              "candidate": 75.0,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "release-outside",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 75,
+              "candidate": 75.0,
+              "active": 0,
+              "stores": [
+                [
+                  "0x80082d28",
+                  2150727976,
+                  2,
+                  75
+                ]
+              ],
+              "error": null
+            },
+            {
+              "event": "idle",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 75,
+              "candidate": 75.0,
+              "active": 0,
+              "stores": [
+                [
+                  "0x80082d28",
+                  2150727976,
+                  2,
+                  75
+                ]
+              ],
+              "error": null
+            }
+          ],
+          "AMT070W124-L800X480R": [
+            {
+              "event": "press",
+              "xy": [
+                187,
+                158
+              ],
+              "liveLW": 42,
+              "candidate": 25.0,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "drag",
+              "xy": [
+                187,
+                136
+              ],
+              "liveLW": 42,
+              "candidate": 75.0,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "release-outside",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 75,
+              "candidate": 75.0,
+              "active": 0,
+              "stores": [
+                [
+                  "0x8007bf00",
+                  2149662312,
+                  2,
+                  75
+                ]
+              ],
+              "error": null
+            },
+            {
+              "event": "idle",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 75,
+              "candidate": 75.0,
+              "active": 0,
+              "stores": [
+                [
+                  "0x8007bf00",
+                  2149662312,
+                  2,
+                  75
+                ]
+              ],
+              "error": null
+            }
+          ]
+        }
+      }
+    },
+    "AMZ-SLIDER-LEFT": {
+      "smSha256": "e49ff4bcc4dea661cf190c724d0d9016c1408cd34ef84d15030dbb5f650fd308",
+      "segmentCount": 12,
+      "transferContractSha256": "828a99e54026474ad7516fe10177d1581b4d0cbf564805c5b7e7fd9c3b2774a1",
+      "exactOriginalMembers": [
+        "AddrPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "ControlPixel.dat",
+        "PicLenPara.dat",
+        "Collect.dat",
+        "Curve.dat"
+      ],
+      "memberDiffCount": {
+        "SysPara.dat": 161,
+        "AlarmPara.dat": 3238,
+        "ControlPara.dat": 227
+      },
+      "memberSha256": {
+        "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+        "AlarmPara.dat": "12d43ec809fb64507247b520958c99813143fb4c12e63a872d50a7a0aa5c7b10",
+        "Collect.dat": "5e796fbf009f80334fea0839be003bfbcc320f4dcacdfa2f53c6ca00c7d99e8c",
+        "ControlPara.dat": "5a76bdeb94f16e914056c60ba87600b6292eff687a81a1fab98cbeab53f8d10d",
+        "ControlPixel.dat": "31fe23c2350eaa2000fdf7d9903a8f33f4f2a5462e941c44a433dce97297fd48",
+        "Curve.dat": "01064fb25c62c76b1f0b7b12de7a44b021b320a735eb9361639500029cb11586",
+        "PicLenPara.dat": "8a708dbb7e954fbcfa8997387bdeaae0ccec90ddbf36f83bb9329d5e481f93c8",
+        "SheetPara.dat": "568a00da072ee8801a3ff8f29be15cbd794ed2b9bf6f56ffbbcda79363642dd2",
+        "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697",
+        "SysPara.dat": "b22f00a160e3dec23d54fdf9e595f6e0b842dee494f95cc9d43ca104c687a01f"
+      },
+      "activeRecordSpans": {
+        "0x0": "21000000a00078003700370000000000a2170000",
+        "0x100": "00570000",
+        "0x108": "00000000",
+        "0x148": "000000010000b6007d002c000a00",
+        "0x158": "00ff000000f0f00000f0f00001",
+        "0x168": "c8d2dc00000000000a003200",
+        "0x177": "02000005000a00",
+        "0x184": "01000500",
+        "0x190": "1000050000",
+        "0x198": "00000000000000000000000000005940"
+      },
+      "smRoundTripIdentical": true,
+      "compiledRoutesSame": true,
+      "factoryAndGeneratedRuntimeIdentical": true,
+      "runtime": {
+        "frame": {
+          "width": 55,
+          "height": 55,
+          "compressed": 81,
+          "padded": 96,
+          "sha256": "5cc4facdc945a345e63d66917706ca2d9c892326c0e95f9e870583d464bbc787"
+        },
+        "panels": {
+          "AMZ070W01": [
+            {
+              "event": "press",
+              "xy": [
+                187,
+                158
+              ],
+              "liveLW": 42,
+              "candidate": 25.0,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "drag",
+              "xy": [
+                187,
+                136
+              ],
+              "liveLW": 42,
+              "candidate": 75.0,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "release-outside",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 75,
+              "candidate": 75.0,
+              "active": 0,
+              "stores": [
+                [
+                  "0x80082d28",
+                  2150727976,
+                  2,
+                  75
+                ]
+              ],
+              "error": null
+            },
+            {
+              "event": "idle",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 75,
+              "candidate": 75.0,
+              "active": 0,
+              "stores": [
+                [
+                  "0x80082d28",
+                  2150727976,
+                  2,
+                  75
+                ]
+              ],
+              "error": null
+            }
+          ],
+          "AMT070W124-L800X480R": [
+            {
+              "event": "press",
+              "xy": [
+                187,
+                158
+              ],
+              "liveLW": 42,
+              "candidate": 25.0,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "drag",
+              "xy": [
+                187,
+                136
+              ],
+              "liveLW": 42,
+              "candidate": 75.0,
+              "active": 1,
+              "stores": [],
+              "error": null
+            },
+            {
+              "event": "release-outside",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 75,
+              "candidate": 75.0,
+              "active": 0,
+              "stores": [
+                [
+                  "0x8007bf00",
+                  2149662312,
+                  2,
+                  75
+                ]
+              ],
+              "error": null
+            },
+            {
+              "event": "idle",
+              "xy": [
+                0,
+                0
+              ],
+              "liveLW": 75,
+              "candidate": 75.0,
+              "active": 0,
+              "stores": [
+                [
+                  "0x8007bf00",
+                  2149662312,
+                  2,
+                  75
+                ]
+              ],
+              "error": null
+            }
+          ]
+        }
+      }
+    },
+    "edited": {
+      "address": "LW37",
+      "geometry": [
+        170,
+        131,
+        200,
+        54
+      ],
+      "rejectedRailHeight": 12
+    }
+  },
+  "physicalUsbAccessedByHarness": false,
+  "usb": {
+    "outcome": "transport_complete",
+    "completedSteps": 14,
+    "commitAccepted": true,
+    "resetWritten": true,
+    "postResetReadCompleted": true,
+    "closed": true,
+    "startOptionsHex": "000000",
+    "writtenSegments": [
+      "SysPara.dat",
+      "ControlPara.dat",
+      "SheetPara.dat",
+      "AlarmPara.dat",
+      "Collect.dat",
+      "AddrPara.dat",
+      "PicLenPara.dat",
+      "Curve.dat",
+      "upLoad.knr",
+      "ControlPixel.dat",
+      "SheetPixel.dat",
+      "Modbus_RTU_com1.bin"
+    ],
+    "exe": "c55e2dd35456452c258625cdf03137dafb18b129cf8ea437cd223a75a12eedc4",
+    "source": "2565b13858865c283360023eb93b3a94c366d901e8781a993038a1c6e587019b",
+    "firmware": "Version:122-2026.03.04"
+  },
+  "physicalDragPending": true
+}

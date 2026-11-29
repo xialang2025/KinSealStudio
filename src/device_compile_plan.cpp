@@ -386,6 +386,14 @@ bool prepareDeviceCompilePlan(const HmiProject &project, DeviceCompilePlan *plan
             }
             continue;
         }
+        if (object.type == QStringLiteral("slider")) { //20261129-23 add
+            if (prepared.objects.size() != 1 || project.languages.size() != 1 ||
+                !project.connections.isEmpty() || !project.macros.isEmpty()) {
+                return compilationIssue(project, object, QStringLiteral("slider"), object.slider.address,
+                    QStringLiteral("滑动开关设备编译需要单页、单语言和一个内部 LW 控件。"), error, issue);
+            }
+            continue;
+        }
         if (object.type == QStringLiteral("chart")) { //20261129-8 add
             if (prepared.objects.size() != 1 || object.chart.shape < 0 || object.chart.shape > 2) { //20261129-20 change
                 return compilationIssue(project, object, QStringLiteral("chart.shape"), object.chart.shape,

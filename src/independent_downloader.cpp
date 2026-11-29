@@ -998,6 +998,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_bar_chart_payload.cpp.inc" //20261129-8 add
 #include "native_meter_chart_payload.cpp.inc" //20261129-11 add
 #include "native_donut_chart_payload.cpp.inc" //20261129-20 add
+#include "native_slider_payload.cpp.inc" //20261129-23 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_screen_button_control.cpp.inc" //20261129-18 add
 #include "native_dual_page_payload.cpp.inc" //20261129-18 add
@@ -1210,6 +1211,11 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
     if (project.objects.size() == 1 && (project.objects.first().type == QStringLiteral("time") ||
         project.objects.first().type == QStringLiteral("number") || project.objects.first().type == QStringLiteral("ascii"))) {
         return buildDeviceValueDisplayPayload(project, payloads, error); //20261129-1 change
+    }
+    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("slider")) { //20261129-23 add
+        QMap<QString, QByteArray> parts;
+        if (!buildNativeSliderParts(project, parts, error)) { return false; }
+        return assembleNativeSingleDisplayPayload(project, parts, parts.value(QStringLiteral("ControlPara.dat")), payloads, error);
     }
     if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("chart")) { //20261129-8 add
         QMap<QString, QByteArray> parts;

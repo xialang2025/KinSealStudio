@@ -482,6 +482,7 @@ static bool sourceDataDisplay(const SourceDocument &document, const QString &pre
 static bool sourceNativeChart(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261128-32 add
 static bool importSourceAlarmRegistration(const SourceDocument &, HmiProject *, QString *); //20261129-21 add
 static bool sourceAlarmControl(const SourceDocument &, const QString &, int, const QStringList &, HmiObject *, QString *);
+static bool sourceNativeSlider(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261129-23 add
 static bool sourceNativeScale(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261128-28 add
 static bool sourceMessageDisplay(const SourceDocument &, const QString &, int, const QStringList &,
                                  HmiObject *, QStringList *, bool *, QString *); //20261128-23 add
@@ -2073,11 +2074,13 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
         }
 
         const int nativeType = document.value(prefix + QStringLiteral("type")).toInt();
-        if (nativeType == 11 || nativeType == 31 || nativeType == 35) { //20261128-32 change
+        if (nativeType == 11 || nativeType == 31 || nativeType == 33 || nativeType == 35) { //20261129-23 change
             if (nativeType == 11) {
                 if (!sourceNativeChart(document, prefix, i, &object, error)) { return false; }
             } else if (nativeType == 31) {
                 if (!sourceNativeScale(document, prefix, i, &object, error)) { return false; }
+            } else if (nativeType == 33) { //20261129-23 add
+                if (!sourceNativeSlider(document, prefix, i, &object, error)) { return false; }
             } else if (!sourceMessageDisplay(document, prefix, i, result.languages, &object, &result.nativeSourceWarnings,
                                              &external, error)) { return false; }
             object.layer = document.value(prefix + QStringLiteral("z")).toDouble();
@@ -3020,6 +3023,7 @@ bool patchState(QJsonObject before, QJsonObject after, const QString &prefix,
 #include "native_scale_source.cpp.inc" //20261128-28 add
 #include "native_scale_draft.cpp.inc" //20261128-35 add
 #include "native_chart_source.cpp.inc" //20261128-32 add
+#include "native_slider_source.cpp.inc" //20261129-23 add
 #include "native_alarm_source.cpp.inc" //20261129-21 add
 #include "native_image_display_source.cpp.inc" //20261127-14 add
 
@@ -4449,6 +4453,27 @@ static bool supportsNativeLocalAlarmProfile(const SourceDocument &document, cons
 }
 
 /******************************************************************************
+ * Function Name   : supportsNativeLocalSliderProfile
+ * Description     : Bind the two original slider sources to their unassigned serial profile.
+ * Input Parameters: parsed source and normalized configuration digest
+ * Return Value    : True when the only consumer is the verified local slider.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool supportsNativeLocalSliderProfile(const SourceDocument &document,
+                                             const QByteArray &digest) //20261129-23 add
+{
+    HmiObject slider;
+    QString prefix;
+
+    if (digest != QByteArrayLiteral("d44eb75f7476affc81162f95f805302932771ed3b716b225c0ae3c39fd692ae9") ||
+        document.objectPrefixes.size() != 1 || !hasLocalStaticSystemPage(document, {33})) {
+        return false;
+    }
+    prefix = document.objectPrefixes.first();
+    return sourceNativeSlider(document, prefix, 0, &slider, nullptr);
+}
+
+/******************************************************************************
  * Function Name   : validateNativeDeviceSystem
  * Description     : Restrict device compilation to independently verified native configuration bytes.
  * Input Parameters: parsed native document, optional output system segment, error
@@ -4631,6 +4656,7 @@ static bool validateNativeDeviceSystem(const SourceDocument &document, QByteArra
          !supportsNativeSystemDialogProfile(document, configHash) &&
          !supportsNativeLocalNavigationProfile(document, configHash) && //20261129-18 add
          !supportsNativeLocalAlarmProfile(document, languageNames, updates, configStart, configEnd) && //20261129-21 add
+         !supportsNativeLocalSliderProfile(document, configHash) && //20261129-23 add
          !supportsReopenedStaticDrawing(document, updates, configStart, configEnd) && //20261128-40 add
          !applyNativeLocalPageIoProfile(document, updates, configStart, configEnd, systemSegment))) { //20261128-17 change
         return fail(error, QStringLiteral("该原生工程的系统、通信、语言或工程配置与已验证设备默认配置不同；可保留原始快照，但不能用默认系统段覆盖后下载。"));
@@ -5555,6 +5581,21 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
                 return fail(error, QStringLiteral("报警控件层级编码失败。"));
             }
             objectBlock.append(record);
+            continue;
+        }
+        if (project.objects.at(i).type == QStringLiteral("slider")) { //20261129-23 add
+            const HmiObject &item = project.objects.at(i);
+            originalIndex = newProject ? -1 : originalIndices.value(item.id, -1);
+            if (item.id.isEmpty() || ids.contains(item.id) || originalIndex < 0 ||
+                original.objects.at(originalIndex).type != item.type) {
+                return fail(error, QStringLiteral("滑动开关 SM 导出需要已有且未更换类型的原厂记录。"));
+            }
+            ids.insert(item.id);
+            if (!writeNativeSlider(original.objects.at(originalIndex), item, document,
+                                   document.objectPrefixes.at(originalIndex), &objectBytes, error)) {
+                return false;
+            }
+            controlBlocks.append(objectBytes);
             continue;
         }
         if (project.objects.at(i).type == QStringLiteral("message") || project.objects.at(i).type == QStringLiteral("scale") ||
