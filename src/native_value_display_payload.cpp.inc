@@ -72,20 +72,17 @@ static bool nativeValueDisplaySourceProfile(const QByteArray &source, const QStr
 }
 
 /******************************************************************************
- * Function Name   : exportNativeValueDisplayParts
+ * Function Name   : buildNativeValueDisplayParts
  * Description     : Compile the page image, local scan index, control sprites and frame table for a solid value display.
- * Input Parameters: loaded SM or KSP, new destination directory, error
- * Return Value    : True after all five independent vendor-format files have been published together.
- * Date            : 2026.11.28
+ * Input Parameters: loaded SM or KSP, generated file map, error
+ * Return Value    : True with five complete, independently built members.
+ * Date            : 2026.11.29
  ******************************************************************************/
-bool exportNativeValueDisplayParts(const HmiProject &project, const QString &destination, QString *error) //20261128-25 add
+static bool buildNativeValueDisplayParts(const HmiProject &project, QMap<QString, QByteArray> &parts, QString *error) //20261129-0 change
 {
-    const QFileInfo target(destination);
-    QDir parent(target.absolutePath());
     const QRect screen(0, 0, 800, 480);
     QByteArray page(800 * 480 * 2, char(0)), compressedPage, pixels, frame, compressed, lengths(2400, char(0));
     QByteArray sheet(72, char(0));
-    QMap<QString, QByteArray> parts;
     QList<QColor> fills;
     u32 alignment;
     u16 color;
@@ -166,6 +163,25 @@ bool exportNativeValueDisplayParts(const HmiProject &project, const QString &des
     parts.insert(QStringLiteral("ControlPixel.dat"), pixels);
     parts.insert(QStringLiteral("PicLenPara.dat"), lengths);
     parts.insert(QStringLiteral("AddrPara.dat"), QByteArray(200, char(0))); // No external PLC scan rows in a local display.
+    return true;
+}
+
+/******************************************************************************
+ * Function Name   : exportNativeValueDisplayParts
+ * Description     : Publish the five independently compiled display members in one new directory.
+ * Input Parameters: loaded SM or KSP, new destination directory, error
+ * Return Value    : True after the target directory was published atomically.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool exportNativeValueDisplayParts(const HmiProject &project, const QString &destination, QString *error) //20261129-0 change
+{
+    const QFileInfo target(destination);
+    QDir parent(target.absolutePath());
+    QMap<QString, QByteArray> parts;
+    QString diagnostic;
+
+    if (!error) { error = &diagnostic; }
+    if (!buildNativeValueDisplayParts(project, parts, error)) { return false; }
     if (destination.trimmed().isEmpty() || target.fileName().isEmpty() || target.exists() || target.isSymLink() ||
         !QDir().mkpath(parent.absolutePath())) {
         *error = QStringLiteral("显示器散件须生成到新目录。");

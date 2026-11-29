@@ -1,0 +1,314 @@
+{
+  "oldRejects": [
+    {
+      "family": "time",
+      "variant": "default",
+      "route": "--compile-project",
+      "message": "页面page-1，控件native-data-0，type：该类型尚未恢复独立设备编码。"
+    },
+    {
+      "family": "time",
+      "variant": "default",
+      "route": "--compile-native-media-parts",
+      "message": "页面page-1，控件native-data-0，type：该类型尚未恢复独立设备编码。"
+    },
+    {
+      "family": "time",
+      "variant": "bilingual-style24",
+      "route": "--compile-project",
+      "message": "页面page-1，控件native-data-0，type：该类型尚未恢复独立设备编码。"
+    },
+    {
+      "family": "time",
+      "variant": "bilingual-style24",
+      "route": "--compile-native-media-parts",
+      "message": "页面page-1，控件native-data-0，type：该类型尚未恢复独立设备编码。"
+    }
+  ],
+  "production": {
+    "stats": {
+      "sources": 248,
+      "compiled": 224,
+      "equal": 2213,
+      "common": 2786,
+      "regressed": 0,
+      "allFilesExact": 0,
+      "different": 573,
+      "missing": 444,
+      "referenceFilesForCompiled": 3230,
+      "extra": 4
+    },
+    "exeSha256": "21b5e7837d7a468fb42636f1a90d260522bec126120580070c3e64b9d41d2dd3",
+    "caseCompare": [
+      {
+        "source": "c6f243f1ab5e586c1bc9bfc5f0d4e64d1ff2bcc846cd1ffe18f5feab79a607de",
+        "model": "default",
+        "entry": "--compile-project",
+        "exactOriginalMembers": [
+          "AddrPara.dat",
+          "ControlPixel.dat",
+          "PicLenPara.dat",
+          "SheetPara.dat",
+          "SheetPixel.dat"
+        ],
+        "recordSHA256": "c93d00d4b6d6f252c88d95dfe3bd57839ef9d2b4421a287a1afaf023622effff",
+        "controlDifferences": 300,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      },
+      {
+        "source": "c6f243f1ab5e586c1bc9bfc5f0d4e64d1ff2bcc846cd1ffe18f5feab79a607de",
+        "model": "default",
+        "entry": "--compile-native-media-parts",
+        "exactOriginalMembers": [
+          "AddrPara.dat",
+          "ControlPixel.dat",
+          "PicLenPara.dat",
+          "SheetPara.dat",
+          "SheetPixel.dat"
+        ],
+        "recordSHA256": "c93d00d4b6d6f252c88d95dfe3bd57839ef9d2b4421a287a1afaf023622effff",
+        "controlDifferences": 300,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      },
+      {
+        "source": "3beb642134ddb8b0c875f2aa99b34e79645909d294544010c41506b9695956a0",
+        "model": "bilingual-style24",
+        "entry": "--compile-project",
+        "exactOriginalMembers": [
+          "AddrPara.dat",
+          "ControlPixel.dat",
+          "PicLenPara.dat",
+          "SheetPara.dat",
+          "SheetPixel.dat"
+        ],
+        "recordSHA256": "fdab13190fafc7f38eaffc93fa389e4d29a07123b0606ca0c384fa1b035b52fb",
+        "controlDifferences": 307,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      },
+      {
+        "source": "3beb642134ddb8b0c875f2aa99b34e79645909d294544010c41506b9695956a0",
+        "model": "bilingual-style24",
+        "entry": "--compile-native-media-parts",
+        "exactOriginalMembers": [
+          "AddrPara.dat",
+          "ControlPixel.dat",
+          "PicLenPara.dat",
+          "SheetPara.dat",
+          "SheetPixel.dat"
+        ],
+        "recordSHA256": "fdab13190fafc7f38eaffc93fa389e4d29a07123b0606ca0c384fa1b035b52fb",
+        "controlDifferences": 307,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      },
+      {
+        "source": "f09fa3d615bae1fa7529aaac41ea782874a2682b2b122bde810c8ed2690a9bd4",
+        "model": "AMZ-TIME-RTC",
+        "entry": "--compile-project",
+        "exactOriginalMembers": [],
+        "recordSHA256": "c93d00d4b6d6f252c88d95dfe3bd57839ef9d2b4421a287a1afaf023622effff",
+        "controlDifferences": null,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      },
+      {
+        "source": "f09fa3d615bae1fa7529aaac41ea782874a2682b2b122bde810c8ed2690a9bd4",
+        "model": "AMZ-TIME-RTC",
+        "entry": "--compile-native-media-parts",
+        "exactOriginalMembers": [],
+        "recordSHA256": "c93d00d4b6d6f252c88d95dfe3bd57839ef9d2b4421a287a1afaf023622effff",
+        "controlDifferences": null,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      }
+    ],
+    "qpa": {
+      "offscreen": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": false,
+        "timedOut": false
+      },
+      "windows": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": false,
+        "timedOut": false
+      },
+      "editor": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": true,
+        "timedOut": false
+      }
+    }
+  },
+  "cleanBuild": {
+    "stats": {
+      "sources": 248,
+      "compiled": 224,
+      "equal": 2213,
+      "common": 2786,
+      "regressed": 0,
+      "allFilesExact": 0,
+      "different": 573,
+      "missing": 444,
+      "referenceFilesForCompiled": 3230,
+      "extra": 4
+    },
+    "exeSha256": "8df6340ea2e165fa7ca8868aaa79865eae80e398cba7270145e7a584bd768576",
+    "caseCompare": [
+      {
+        "source": "c6f243f1ab5e586c1bc9bfc5f0d4e64d1ff2bcc846cd1ffe18f5feab79a607de",
+        "model": "default",
+        "entry": "--compile-project",
+        "exactOriginalMembers": [
+          "AddrPara.dat",
+          "ControlPixel.dat",
+          "PicLenPara.dat",
+          "SheetPara.dat",
+          "SheetPixel.dat"
+        ],
+        "recordSHA256": "c93d00d4b6d6f252c88d95dfe3bd57839ef9d2b4421a287a1afaf023622effff",
+        "controlDifferences": 300,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      },
+      {
+        "source": "c6f243f1ab5e586c1bc9bfc5f0d4e64d1ff2bcc846cd1ffe18f5feab79a607de",
+        "model": "default",
+        "entry": "--compile-native-media-parts",
+        "exactOriginalMembers": [
+          "AddrPara.dat",
+          "ControlPixel.dat",
+          "PicLenPara.dat",
+          "SheetPara.dat",
+          "SheetPixel.dat"
+        ],
+        "recordSHA256": "c93d00d4b6d6f252c88d95dfe3bd57839ef9d2b4421a287a1afaf023622effff",
+        "controlDifferences": 300,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      },
+      {
+        "source": "3beb642134ddb8b0c875f2aa99b34e79645909d294544010c41506b9695956a0",
+        "model": "bilingual-style24",
+        "entry": "--compile-project",
+        "exactOriginalMembers": [
+          "AddrPara.dat",
+          "ControlPixel.dat",
+          "PicLenPara.dat",
+          "SheetPara.dat",
+          "SheetPixel.dat"
+        ],
+        "recordSHA256": "fdab13190fafc7f38eaffc93fa389e4d29a07123b0606ca0c384fa1b035b52fb",
+        "controlDifferences": 307,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      },
+      {
+        "source": "3beb642134ddb8b0c875f2aa99b34e79645909d294544010c41506b9695956a0",
+        "model": "bilingual-style24",
+        "entry": "--compile-native-media-parts",
+        "exactOriginalMembers": [
+          "AddrPara.dat",
+          "ControlPixel.dat",
+          "PicLenPara.dat",
+          "SheetPara.dat",
+          "SheetPixel.dat"
+        ],
+        "recordSHA256": "fdab13190fafc7f38eaffc93fa389e4d29a07123b0606ca0c384fa1b035b52fb",
+        "controlDifferences": 307,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      },
+      {
+        "source": "f09fa3d615bae1fa7529aaac41ea782874a2682b2b122bde810c8ed2690a9bd4",
+        "model": "AMZ-TIME-RTC",
+        "entry": "--compile-project",
+        "exactOriginalMembers": [],
+        "recordSHA256": "c93d00d4b6d6f252c88d95dfe3bd57839ef9d2b4421a287a1afaf023622effff",
+        "controlDifferences": null,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      },
+      {
+        "source": "f09fa3d615bae1fa7529aaac41ea782874a2682b2b122bde810c8ed2690a9bd4",
+        "model": "AMZ-TIME-RTC",
+        "entry": "--compile-native-media-parts",
+        "exactOriginalMembers": [],
+        "recordSHA256": "c93d00d4b6d6f252c88d95dfe3bd57839ef9d2b4421a287a1afaf023622effff",
+        "controlDifferences": null,
+        "firmwareText": "2026/11/20 ",
+        "diagnosticFields": 45
+      }
+    ],
+    "qpa": {
+      "offscreen": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": false,
+        "timedOut": false
+      },
+      "windows": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": false,
+        "timedOut": false
+      },
+      "editor": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": true,
+        "timedOut": false
+      }
+    }
+  },
+  "portable": {
+    "exe": "21b5e7837d7a468fb42636f1a90d260522bec126120580070c3e64b9d41d2dd3",
+    "commands": 155,
+    "profiles": 139,
+    "runtimeFiles": 36,
+    "sourceRestore": true,
+    "qtSdkInPath": false,
+    "file": "KinSealStudioLite.exe",
+    "bytes": 52372176
+  },
+  "publishedQpa": {
+    "offscreen": {
+      "exit": 0,
+      "dialogs": [],
+      "editorWindow": false,
+      "timedOut": false
+    },
+    "windows": {
+      "exit": 0,
+      "dialogs": [],
+      "editorWindow": false,
+      "timedOut": false
+    },
+    "editor": {
+      "exit": 0,
+      "dialogs": [],
+      "editorWindow": true,
+      "timedOut": false
+    }
+  },
+  "testModel": {
+    "file": "AMZ-TIME-RTC-V51.sm",
+    "SHA256": "69101fdf3ff35888b0e81059bd6404d52c0d090a847e7e5be7f27b6366304952",
+    "device": "AMZ070W01",
+    "identityFieldsChanged": [
+      "system.identity.1",
+      "system.identity.6",
+      "system.identity.7",
+      "trailer.settings.2"
+    ],
+    "timeCompilationBothRoutes": true
+  },
+  "originalEditor": "用户在原厂 V5.1 打开早期仅改系统型号的样例，得到此工程型号不正确。修订样例使用已原厂验证的 AMZ 工程的全部身份/型号字段，Lite 两路通过，原厂重开仍待验证。",
+  "physical": "Windows 未枚举到 7365:616C，未执行本轮 USB 写入。"
+}

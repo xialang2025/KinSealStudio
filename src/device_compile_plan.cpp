@@ -363,6 +363,13 @@ bool prepareDeviceCompilePlan(const HmiProject &project, DeviceCompilePlan *plan
             }
             continue;
         }
+        if (object.type == QStringLiteral("time")) { //20261129-0 add
+            if (project.objects.size() != 1 || !object.timeDisplay.validate(&diagnostic)) {
+                return compilationIssue(project, object, QStringLiteral("timeDisplay"), object.type,
+                    diagnostic.isEmpty() ? QStringLiteral("时间设备编译目前支持单控件画面。") : diagnostic, error, issue);
+            }
+            continue;
+        }
         if (object.type == QStringLiteral("message") || object.type == QStringLiteral("qrcode")) { //20261128-27 add
             // A single on-screen control has its own independently measured resource table and drawing order.
             if (prepared.objects.size() != 1 || !project.macros.isEmpty() || !project.pictures.isEmpty() || !project.animations.isEmpty()) {

@@ -4,29 +4,26 @@
 #include <cstring>
 
 /******************************************************************************
- * Function Name   : exportNativeValueRecordFields
+ * Function Name   : buildNativeValueRecordFields
  * Description     : Encode verified V122 value-display fields at their device offsets without filling unknown bytes.
- * Input Parameters: single local display project, new JSON path, optional diagnostic
- * Return Value    : True after the complete field map was published without replacing an existing file.
- * Date            : 2026.11.28
+ * Input Parameters: single local display project, record, field map, known byte count, diagnostic
+ * Return Value    : True for a verified input profile and an encoded field map.
+ * Date            : 2026.11.29
  ******************************************************************************/
-bool exportNativeValueRecordFields(const HmiProject &project, const QString &destination, QString *error) //20261128-31 add
+static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &record, QJsonArray &fields,
+                                         int &count, QString *error) //20261129-0 change
 {
-    const QFileInfo target(destination);
-    QTemporaryFile output(target.absolutePath() + QStringLiteral("/.kinseal-record-XXXXXX"));
     const QList<int> numberSizes{16, 24, 32, 40, 48, 64, 96, 192};
     const QList<int> clockSizes{12, 16, 24, 48, 64, 96, 192};
     const QList<int> clockAlignments{1, 2, 0}; // The AMZ draws middle, left and right using flags 0x0e, 0x0c and 0x0d.
-    QByteArray sheet(72, char(0)), record(640, char(0)), known(640, char(0)), data;
-    QJsonArray fields;
+    QByteArray sheet(72, char(0)), known(640, char(0));
     QJsonObject edited, defaults;
-    QString diagnostic;
     QStringList allowed;
     const HmiObject *object;
     const NumberDisplayProperties *value;
     const TimeDisplayProperties *clock;
     bool time, numeric, ok;
-    int box, text, font, fontIndex, frames, addressBase, inputBase, offset, count;
+    int box, text, font, fontIndex, frames, addressBase, inputBase, offset;
     u32 reg;
     double real;
     quint64 bits;
@@ -47,12 +44,12 @@ bool exportNativeValueRecordFields(const HmiProject &project, const QString &des
         // AMZ loads the RTC pen as a 32-bit word. V5.1 writes zero above the three editable RGB bytes.
         field(property, pos, (time && pos == 0x120) ? 4 : 3);
     };
-    if (!error) { error = &diagnostic; }
-    if (target.suffix().compare(QStringLiteral("json"), Qt::CaseInsensitive) || target.exists() || target.isSymLink() ||
-        project.objects.size() != 1 || !project.connections.isEmpty() || !project.macros.isEmpty() ||
+    if (project.objects.size() != 1 || !project.connections.isEmpty() || !project.macros.isEmpty() ||
         !project.configurationNodes.isEmpty() || !project.pictures.isEmpty() || !project.animations.isEmpty()) {
-        *error = QStringLiteral("控件字段导出需要单个本地显示器和新的 JSON 文件名。"); return false;
+        *error = QStringLiteral("控件字段导出需要单个本地显示器。"); return false;
     }
+    record = QByteArray(640, char(0));
+    fields = {};
     if (!project.validateSinglePageBackend(error)) { return false; }
     object = &project.objects.first();
     time = object->type == QStringLiteral("time");
@@ -168,8 +165,32 @@ bool exportNativeValueRecordFields(const HmiProject &project, const QString &des
         }
     }
     count = known.count(char(1));
+    return true;
+}
+
+/******************************************************************************
+ * Function Name   : exportNativeValueRecordFields
+ * Description     : Publish the sparse device field map separately from physical payload files.
+ * Input Parameters: single local display project, new JSON path, optional diagnostic
+ * Return Value    : True after the JSON was published without replacing an existing file.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool exportNativeValueRecordFields(const HmiProject &project, const QString &destination, QString *error) //20261129-0 change
+{
+    const QFileInfo target(destination);
+    QTemporaryFile output(target.absolutePath() + QStringLiteral("/.kinseal-record-XXXXXX"));
+    QByteArray record, data;
+    QJsonArray fields;
+    QString diagnostic;
+    int count;
+
+    if (!error) { error = &diagnostic; }
+    if (target.suffix().compare(QStringLiteral("json"), Qt::CaseInsensitive) || target.exists() || target.isSymLink()) {
+        *error = QStringLiteral("控件字段导出需要新的 JSON 文件名。"); return false;
+    }
+    if (!buildNativeValueRecordFields(project, record, fields, count, error)) { return false; }
     data = QJsonDocument(QJsonObject{{QStringLiteral("format"), QStringLiteral("V122.ControlPara.fields")},
-                                     {QStringLiteral("controlType"), object->type}, {QStringLiteral("recordBytes"), 640},
+                                     {QStringLiteral("controlType"), project.objects.first().type}, {QStringLiteral("recordBytes"), 640},
                                      {QStringLiteral("knownBytes"), count}, {QStringLiteral("completeRecord"), false},
                                      {QStringLiteral("fields"), fields}}).toJson(QJsonDocument::Indented);
     if (!output.open() || output.write(data) != data.size() || !output.flush() || !output.rename(target.absoluteFilePath())) {

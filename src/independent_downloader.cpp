@@ -1038,6 +1038,49 @@ static QSet<QString> retainedContinuousDeviceCurves(const HmiProject &project) /
 
 
 /******************************************************************************
+ * Function Name   : buildDeviceTimeDisplayPayload
+ * Description     : Assemble one normal RTC display using the verified standalone page and frame writers.
+ * Input Parameters: project, payload destination, diagnostic
+ * Return Value    : True after all twelve segments satisfy the normal package checks.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool buildDeviceTimeDisplayPayload(const HmiProject &project, QVector<QByteArray> *payloads,
+                                         QString *error) //20261129-0 add
+{
+    QVector<QByteArray> generated;
+    QJsonArray fields;
+    QMap<QString, QByteArray> parts;
+    QByteArray record;
+    QString diagnostic;
+    u16 initialLanguage;
+    int knownBytes;
+
+    if (!error) { error = &diagnostic; }
+    if (!buildNativeValueRecordFields(project, record, fields, knownBytes, error) ||
+        !buildNativeValueDisplayParts(project, parts, error) || !loadPayloads(&generated, error) ||
+        !applyNativeDeviceSystemSettings(project.nativeSourceSnapshot, &generated[0], error) ||
+        !nativeProjectInitialLanguageIndex(project, &initialLanguage, error)) {
+        return false;
+    }
+    // The ordinary RTC object has no touch, visibility or registered address dependencies.
+    // Keep the native RTC layout flags while initializing inactive descriptors and runtime caches to zero.
+    record[3] = char(0x0e);
+    record[0x10b] = 1;
+    qToLittleEndian<u16>(initialLanguage, generated[0].data() + 2172);
+    qToLittleEndian<u16>(u16(project.languages.size()), generated[0].data() + 2174);
+    generated[1] = parts.value(QStringLiteral("SheetPara.dat"));
+    generated[4] = parts.value(QStringLiteral("AddrPara.dat"));
+    generated[5] = parts.value(QStringLiteral("PicLenPara.dat"));
+    generated[7] = deviceProjectArchive(project);
+    generated[8] = parts.value(QStringLiteral("SheetPixel.dat"));
+    generated.append(record);
+    generated.append(parts.value(QStringLiteral("ControlPixel.dat")));
+    if (!validateDevicePayloadStructure(generated, error)) { return false; }
+    *payloads = std::move(generated);
+    return true;
+}
+
+/******************************************************************************
  * Function Name   : buildIntegerProjectPayload
  * Description     : Generate control records, RGB565 sprites and a recoverable Lite project snapshot.
  * Input Parameters: project, payloads, error
@@ -1111,6 +1154,9 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
             if (error) { *error = QStringLiteral("刚绘制状态仅核实单个静态表格或非微小的两点实线。"); }
             return false;
         }
+    }
+    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("time")) {
+        return buildDeviceTimeDisplayPayload(project, payloads, error); //20261129-0 add
     }
     if (!project.nativeSourceSnapshot.isEmpty() &&
         !nativeProjectUsesSupportedDeviceDefaults(project.nativeSourceSnapshot, error)) //20261109-0 add
@@ -2048,8 +2094,9 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
     {
         if (raster.objects.at(index).subpixelOffset.isNull()) { continue; }
         // The native type-35 child rectangles and type-52 icon have only been measured on integral device bounds.
-        if (raster.objects.at(index).type == QStringLiteral("message") || raster.objects.at(index).type == QStringLiteral("qrcode")) { //20261128-27 add
-            if (error) { *error = QStringLiteral("消息和二维码设备图帧目前需要整数起点。"); }
+        if (raster.objects.at(index).type == QStringLiteral("message") || raster.objects.at(index).type == QStringLiteral("qrcode") ||
+            raster.objects.at(index).type == QStringLiteral("time")) { //20261129-0 change
+            if (error) { *error = QStringLiteral("消息、二维码和时间设备图帧目前需要整数起点。"); }
             return false;
         }
         if (raster.objects.at(index).graphic.nativeDrawingDraft && raster.objects.at(index).graphic.points.size() == 2) //20261128-4 add
