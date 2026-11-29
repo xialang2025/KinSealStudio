@@ -95,6 +95,8 @@ static bool hasLocalDisplaySystemPage(const SourceDocument &document, bool dataD
             // The meter's four dormant address slots must be local as well as the active monitor.
             addresses += {QStringLiteral("private.32"), QStringLiteral("private.33"), QStringLiteral("private.34"),
                           QStringLiteral("private.35"), QStringLiteral("private.36")};
+        } else if (mode == 3) { //20261129-20 add
+            addresses.append(QStringLiteral("private.10"));
         } else {
             return false;
         }

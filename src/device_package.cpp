@@ -407,7 +407,7 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
             const QByteArray commonGates = record.mid(0x14, 0x104 - 0x14);
             const u32 mode = packageU32(record, 0x100); //20261129-11 add
             if (payloads.size() != 12 || count != 1 || record.at(3) != 0x0e ||
-                record.mid(0x14, 0x100 - 0x14).count(char(0)) != 0x100 - 0x14 || (mode != 0 && mode != 2)) {
+                record.mid(0x14, 0x100 - 0x14).count(char(0)) != 0x100 - 0x14 || (mode != 0 && mode != 2 && mode != 3)) { //20261129-20 change
                 return packageFailure(error, QStringLiteral("图表设备包需要单页单个已核实的本地控件。"));
             }
             if (mode == 0 && (objectBytes / frameBytes != 2 || commonGates.count(char(0)) != commonGates.size() ||
@@ -440,6 +440,34 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
                     qFromLittleEndian<quint64>(record.constData() + 0x140) != yBits ||
                     record.at(0x148) != 0 || record.at(0x149) != 'W' || packageU32(record, 0x150) > 4095) {
                     return packageFailure(error, QStringLiteral("仪表盘需要默认 200×200 单帧、本地 I16 和常量 0 至 100。"));
+                }
+            }
+            if (mode == 3) { //20261129-20 add
+                const u16 spriteX = qFromLittleEndian<u16>(record.constData() + 4);
+                const u16 spriteY = qFromLittleEndian<u16>(record.constData() + 6);
+                const double centerX = spriteX + 101.0;
+                const double centerY = spriteY + 101.0;
+                quint64 xBits, yBits;
+
+                std::memcpy(&xBits, &centerX, sizeof(xBits));
+                std::memcpy(&yBits, &centerY, sizeof(yBits));
+                if (objectBytes != frameBytes || spriteX == 0 || spriteY == 0 ||
+                    qFromLittleEndian<u16>(record.constData() + 8) != 202 ||
+                    qFromLittleEndian<u16>(record.constData() + 10) != 202 ||
+                    qFromLittleEndian<u16>(payloads[0].constData() + 2174) != 1 ||
+                    packageU32(record, 0x104) != 0 || packageU32(record, 0x108) != 0xff ||
+                    packageU32(record, 0x10c) != 0 || packageU32(record, 0x110) != 1 ||
+                    packageU32(record, 0x114) != 0 || packageU32(record, 0x118) != 360 ||
+                    packageU32(record, 0x11c) != 0xff || packageU32(record, 0x120) != 0 ||
+                    packageU32(record, 0x124) != 1 ||
+                    qFromLittleEndian<quint64>(record.constData() + 0x128) != 0 ||
+                    qFromLittleEndian<quint64>(record.constData() + 0x130) != 0x4059000000000000ULL ||
+                    qFromLittleEndian<quint64>(record.constData() + 0x138) != 0x4059000000000000ULL ||
+                    qFromLittleEndian<quint64>(record.constData() + 0x140) != xBits ||
+                    qFromLittleEndian<quint64>(record.constData() + 0x148) != yBits ||
+                    record.at(0x150) != 0 || record.at(0x151) != 'W' || record.at(0x152) != 0 ||
+                    packageU32(record, 0x158) > 4095) {
+                    return packageFailure(error, QStringLiteral("圆环需要默认不透明红色整圆、本地 U16 和单个 202×202 设备帧。"));
                 }
             }
         }

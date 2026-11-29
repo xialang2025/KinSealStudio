@@ -997,6 +997,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_value_display_payload.cpp.inc" //20261128-25 add
 #include "native_bar_chart_payload.cpp.inc" //20261129-8 add
 #include "native_meter_chart_payload.cpp.inc" //20261129-11 add
+#include "native_donut_chart_payload.cpp.inc" //20261129-20 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_screen_button_control.cpp.inc" //20261129-18 add
 #include "native_dual_page_payload.cpp.inc" //20261129-18 add
@@ -1212,9 +1213,20 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
     }
     if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("chart")) { //20261129-8 add
         QMap<QString, QByteArray> parts;
-        const bool meter = project.objects.first().chart.shape == 1; //20261129-11 add
-        if (!(meter ? buildNativeMeterChartParts(project, parts, error, createdDrawing) :
-                      buildNativeBarChartParts(project, parts, error))) { return false; }
+        const int shape = project.objects.first().chart.shape; //20261129-20 change
+        bool compiled;
+        switch (shape) {
+        case 2:
+            compiled = buildNativeDonutChartParts(project, parts, error);
+            break;
+        case 1:
+            compiled = buildNativeMeterChartParts(project, parts, error, createdDrawing);
+            break;
+        default:
+            compiled = buildNativeBarChartParts(project, parts, error);
+            break;
+        }
+        if (!compiled) { return false; }
         return assembleNativeSingleDisplayPayload(project, parts, parts.value(QStringLiteral("ControlPara.dat")), payloads, error);
     }
     if (!project.nativeSourceSnapshot.isEmpty() &&
@@ -2212,8 +2224,9 @@ static bool buildSinglePageProjectPayload(const HmiProject &project, QVector<QBy
         if (raster.objects.at(index).type == QStringLiteral("message") || raster.objects.at(index).type == QStringLiteral("qrcode") ||
             raster.objects.at(index).type == QStringLiteral("time") || raster.objects.at(index).type == QStringLiteral("number") ||
             raster.objects.at(index).type == QStringLiteral("ascii") ||
-            (raster.objects.at(index).type == QStringLiteral("chart") && raster.objects.at(index).chart.shape == 1)) { //20261129-11 change
-            if (error) { *error = QStringLiteral("消息、二维码、数据显示和仪表盘的设备图帧需要整数起点。"); }
+            (raster.objects.at(index).type == QStringLiteral("chart") &&
+             (raster.objects.at(index).chart.shape == 1 || raster.objects.at(index).chart.shape == 2))) { //20261129-20 change
+            if (error) { *error = QStringLiteral("消息、二维码、数据显示、仪表盘和圆环的设备图帧需要整数起点。"); }
             return false;
         }
         if (raster.objects.at(index).graphic.nativeDrawingDraft && raster.objects.at(index).graphic.points.size() == 2) //20261128-4 add

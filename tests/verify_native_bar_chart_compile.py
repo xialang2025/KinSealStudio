@@ -105,8 +105,8 @@ def modified(exe, scratch):
 
 
 def unsupported(exe, scratch, model):
-    """Reject chart families and runtime options that have no verified production compiler."""
-    inputs = [ROOT / "resources/native-chart-donut.sm"]  # 20261129-11 change
+    """Reject bar options that have no verified production compiler."""
+    inputs = []  # 20261129-20 change
     for key, value in (("direction", 1), ("dynamicRange", True), ("dataType", 3),
                        ("maximum", "200"), ("pattern", 2), ("address", "LW4096")):
         changed = json.loads(json.dumps(model))

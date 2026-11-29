@@ -385,9 +385,9 @@ bool prepareDeviceCompilePlan(const HmiProject &project, DeviceCompilePlan *plan
             continue;
         }
         if (object.type == QStringLiteral("chart")) { //20261129-8 add
-            if (prepared.objects.size() != 1 || (object.chart.shape != 0 && object.chart.shape != 1)) { //20261129-11 change
+            if (prepared.objects.size() != 1 || object.chart.shape < 0 || object.chart.shape > 2) { //20261129-20 change
                 return compilationIssue(project, object, QStringLiteral("chart.shape"), object.chart.shape,
-                    QStringLiteral("普通设备编译目前支持单页单个本地柱状图或仪表盘。"), error, issue);
+                    QStringLiteral("普通设备编译目前支持单页单个本地柱状图、仪表盘或圆环。"), error, issue);
             }
             continue;
         }
