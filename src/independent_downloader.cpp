@@ -1000,6 +1000,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_donut_chart_payload.cpp.inc" //20261129-20 add
 #include "native_slider_payload.cpp.inc" //20261129-23 add
 #include "native_alarm_bar_payload.cpp.inc" //20261129-22 add
+#include "native_history_data_payload.cpp.inc" //20261129-30 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_screen_button_control.cpp.inc" //20261129-18 add
 #include "native_dual_page_payload.cpp.inc" //20261129-18 add
@@ -2355,6 +2356,9 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
                    item.type == QStringLiteral("historyalarm");
         })) { //20261129-25 change
         return buildNativeLocalAlarmProjectPayload(project, payloads, error);
+    }
+    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("historydata")) {
+        return buildNativeHistoryDataPayload(project, payloads, error); //20261129-30 add
     }
     if (project.pageCount() == 2) {
         if (createdDrawing) {

@@ -96,37 +96,35 @@ static bool nativeAlarmTableTitleMask(const QString &caption, QImage *mask) //20
 }
 
 /******************************************************************************
- * Function Name   : buildNativeAlarmTableFrame
- * Description     : Produce the reopened native 324x164 RGB565 backdrop from the default table model.
- * Input Parameters: current or historical alarm object, language, output frame, diagnostic
- * Return Value    : True after drawing the complete backdrop and its three Chinese headings.
+ * Function Name   : buildNativeTableFrame
+ * Description     : Draw the verified three-column table grid and its measured headings.
+ * Input Parameters: editor geometry, grid palette and endpoint style, captions, output frame, diagnostic
+ * Return Value    : True after drawing a complete padded RGB565 frame.
  * Date            : 2026.11.29
  ******************************************************************************/
-static bool buildNativeAlarmTableFrame(const HmiObject &object, const QString &language,
-                                       QByteArray *frame, QString *error) //20261129-25 add
+static bool buildNativeTableFrame(const QRect &geometry, u16 gridColor, bool preserveBorder,
+                                  const QString (&captions)[3], QByteArray *frame,
+                                  QString *error) //20261129-30 change
 {
     constexpr int inset = 2;
     constexpr int columns = 3;
-    constexpr int editorWidth = 320;
-    constexpr int editorHeight = 160;
-    constexpr int pixelWidth = editorWidth + 2 * inset;
-    constexpr int pixelHeight = editorHeight + 2 * inset;
-    constexpr int right = inset + editorWidth;
-    constexpr int bottom = inset + editorHeight;
+    constexpr int rows = 5;
+    const int editorWidth = geometry.width();
+    const int editorHeight = geometry.height();
+    const int pixelWidth = editorWidth + 2 * inset;
+    const int pixelHeight = editorHeight + 2 * inset;
+    const int right = inset + editorWidth;
+    const int bottom = inset + editorHeight;
     constexpr u16 pageColor = 0xc6ff;
-    constexpr u16 gridColor = 0xc618;
     constexpr u16 lineColor = 0;
     constexpr u16 headerColor = 0xffe0;
     constexpr u16 bodyColor = 0xe71c;
-    const AlarmDisplayProperties &table = object.alarmDisplay;
-    const AlarmDisplayCaptions title = table.captionsFor(language);
-    const AlarmDisplayCaptions defaultTitle;
-    const QString captions[columns] = {title.time, title.date, title.message};
     const QRect screen(1, 1, 799, 479);
-    const QRect rasterGeometry = object.geometry.adjusted(-inset, -inset, inset, inset);
+    const QRect rasterGeometry = geometry.adjusted(-inset, -inset, inset, inset);
     const double columnWidth = double(editorWidth) / columns;
-    const double rowHeight = double(editorHeight) / 6;
+    const double rowHeight = double(editorHeight) / (rows + 1);
     const int firstGridRow = inset + qRound(rowHeight);
+    const int gridStart = inset + int(preserveBorder);
     QByteArray pixels;
     QImage mask;
     u16 pixel;
@@ -135,20 +133,11 @@ static bool buildNativeAlarmTableFrame(const HmiObject &object, const QString &l
         qToLittleEndian<u16>(value, pixels.data() + 2 * (py * pixelWidth + px));
     };
 
-    if (frame == nullptr ||
-        (object.type != QStringLiteral("alarmdisplay") && object.type != QStringLiteral("historyalarm")) ||
-        object.geometry.size() != QSize(editorWidth, editorHeight) || !screen.contains(rasterGeometry) ||
-        !object.subpixelOffset.isNull() || object.hasAppearanceFlip() ||
-        !table.showDate || !table.showTime || table.rows != 5 || table.fontSize != 16 ||
-        table.visibility.visibilityEnabled || table.captions.size() != 1 || !table.captions.contains(language) ||
-        title.toJson() != defaultTitle.toJson() ||
-        QColor(table.frameColor) != Qt::black || QColor(table.textColor) != Qt::black ||
-        QColor(table.titleColor) != Qt::black || QColor(table.titleBackground) != Qt::yellow ||
-        QColor(table.backgroundColor) != QColor(224, 224, 224))
+    if (frame == nullptr || !screen.contains(rasterGeometry))
     {
         if (error != nullptr)
         {
-            *error = QStringLiteral("报警表格底图需要默认 320×160 的单语言样式、16 像素宋体、5 行及日期和时间两列。");
+            *error = QStringLiteral("表格外框及边距需要完整位于画面可绘制区域。");
         }
         return false;
     }
@@ -172,11 +161,11 @@ static bool buildNativeAlarmTableFrame(const HmiObject &object, const QString &l
             writePixel(x, y, pixel);
         }
     }
-    // The original reopened cosmetic strokes include the first endpoint and exclude the last.
-    for (row = 1; row <= table.rows; ++row)
+    // History data draws its border last. Reopened alarm tables overwrite the first grid endpoint.
+    for (row = 1; row <= rows; ++row)
     {
         y = inset + qRound(row * rowHeight);
-        for (x = inset; x < right; ++x)
+        for (x = gridStart; x < right; ++x)
         {
             writePixel(x, y, gridColor);
         }
@@ -184,7 +173,7 @@ static bool buildNativeAlarmTableFrame(const HmiObject &object, const QString &l
     for (column = 1; column < columns; ++column)
     {
         x = inset + qRound(column * columnWidth);
-        for (y = inset; y < bottom; ++y)
+        for (y = gridStart; y < bottom; ++y)
         {
             writePixel(x, y, gridColor);
         }
@@ -195,7 +184,7 @@ static bool buildNativeAlarmTableFrame(const HmiObject &object, const QString &l
         {
             if (error != nullptr)
             {
-                *error = QStringLiteral("当前系统无法生成原厂 16 像素宋体报警表头。");
+                *error = QStringLiteral("当前系统无法生成原厂 16 像素宋体表头。");
             }
             return false;
         }
@@ -215,4 +204,35 @@ static bool buildNativeAlarmTableFrame(const HmiObject &object, const QString &l
     }
     *frame = std::move(pixels);
     return true;
+}
+
+/******************************************************************************
+ * Function Name   : buildNativeAlarmTableFrame
+ * Description     : Verify the default alarm table appearance and render its native backdrop.
+ * Input Parameters: alarm object, language, output frame, diagnostic
+ * Return Value    : True after rendering the reopened 324x164 frame.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool buildNativeAlarmTableFrame(const HmiObject &object, const QString &language,
+                                       QByteArray *frame, QString *error) //20261129-30 change
+{
+    const AlarmDisplayProperties &table = object.alarmDisplay;
+    const AlarmDisplayCaptions title = table.captionsFor(language);
+    const AlarmDisplayCaptions defaultTitle;
+    const QString captions[] = {title.time, title.date, title.message};
+
+    if ((object.type != QStringLiteral("alarmdisplay") && object.type != QStringLiteral("historyalarm")) ||
+        object.geometry.size() != QSize(320, 160) || !object.subpixelOffset.isNull() || object.hasAppearanceFlip() ||
+        !table.showDate || !table.showTime || table.rows != 5 || table.fontSize != 16 ||
+        table.visibility.visibilityEnabled || table.captions.size() != 1 || !table.captions.contains(language) ||
+        title.toJson() != defaultTitle.toJson() ||
+        QColor(table.frameColor) != Qt::black || QColor(table.textColor) != Qt::black ||
+        QColor(table.titleColor) != Qt::black || QColor(table.titleBackground) != Qt::yellow ||
+        QColor(table.backgroundColor) != QColor(224, 224, 224)) {
+        if (error != nullptr) {
+            *error = QStringLiteral("报警表格底图需要默认 320×160 的单语言样式、16 像素宋体、5 行及日期和时间两列。");
+        }
+        return false;
+    }
+    return buildNativeTableFrame(object.geometry, 0xc618, false, captions, frame, error);
 }

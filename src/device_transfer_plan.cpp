@@ -48,6 +48,18 @@ bool hasLocalAlarmPayloads(const QVector<QByteArray> &payloads) //20261129-25 ch
 }
 
 /******************************************************************************
+ * Function Name   : hasLocalHistoryDataPayloads
+ * Description     : Recognize the supported single local collector table package.
+ * Input Parameters: payloads
+ * Return Value    : True for the twelve-part layout with one type-32 record.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool hasLocalHistoryDataPayloads(const QVector<QByteArray> &payloads) //20261129-30 add
+{
+    return payloads.size() == 12 && payloads.at(10).size() == 640 && payloads.at(10).at(0) == 32;
+}
+
+/******************************************************************************
  * Function Name   : hasOfflineDisplayPayloads
  * Description     : Detect disk-only display layouts before constructing any USB commands.
  * Input Parameters: generated or reloaded package segments
@@ -99,6 +111,8 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
     int index;
     int byteIndex;
     const bool localAlarm = hasLocalAlarmPayloads(payloads); //20261129-22 add
+    const bool localHistoryData = hasLocalHistoryDataPayloads(payloads); //20261129-30 add
+    const bool emptyCom1 = localAlarm || localHistoryData;
 
     if (hasOfflineDisplayPayloads(payloads)) { //20261128-27 add
         if (error) { *error = QStringLiteral("该显示控件包已支持离线编译，直连下载仍待现场验证。"); }
@@ -132,16 +146,17 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
             return false;
         }
     }
-    if (localAlarm && (payloads.at(4) != QByteArray(200, char(0)) || payloads.at(8).size() < 3002 ||
+    if (emptyCom1 && (payloads.at(4) != QByteArray(200, char(0)) || payloads.at(8).size() < 3002 ||
                       payloads.at(8).at(3000) != 0 || payloads.at(8).at(3001) != 0)) { //20261129-29 add
         if (error != nullptr) {
-            *error = QStringLiteral("本地报警包需要空地址扫描表和已核实的默认画面数据，未生成USB传输计划。");
+            *error = QStringLiteral("本地报警或采集包需要空地址扫描表和已核实的默认画面数据，未生成USB传输计划。");
         }
         return false;
     }
     for (index = 0; index < int(sizeof(specs) / sizeof(specs[0])); ++index)
     {
         if (localAlarm && (specs[index].command == 0x36 || specs[index].command == 0x1d)) { continue; } //20261129-22 add
+        if (localHistoryData && specs[index].command == 0x19) { continue; } //20261129-30 add: Match the captured history-data sequence.
         if (specs[index].payloadIndex >= payloads.size())
         {
             continue;
@@ -169,7 +184,7 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
         }
         if (step.command == 0x11)
         {
-            if (localAlarm) { //20261129-29 add
+            if (emptyCom1) { //20261129-30 change
                 // With no PLC consumer, match the observed zero-length native driver slot.
                 // Leave the verified sheet readback in the receive workspace through commit.
                 step.bytes.clear();

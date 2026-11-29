@@ -1515,7 +1515,7 @@ void MainWindow::downloadToDevice() //20261114-5 add
     hasSpecializedLayout = snapshot.pageCount() != 1 ||
         std::any_of(snapshot.objects.cbegin(), snapshot.objects.cend(), [](const HmiObject &item) {
             return item.type == QStringLiteral("alarmbar") || item.type == QStringLiteral("alarmdisplay") ||
-                   item.type == QStringLiteral("historyalarm");
+                   item.type == QStringLiteral("historyalarm") || item.type == QStringLiteral("historydata"); //20261129-30 change
         }); //20261129-25 change
     if (!(hasSpecializedLayout ? snapshot.validateModel(&error) : snapshot.validateSinglePageBackend(&error))) //20261129-22 change
     {

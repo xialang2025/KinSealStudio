@@ -4513,6 +4513,35 @@ static bool supportsNativeLocalSliderProfile(const SourceDocument &document,
 }
 
 /******************************************************************************
+ * Function Name   : supportsNativeHistoryDataProfile
+ * Description     : Match default device settings after excluding the verified local collector.
+ * Input Parameters: parsed source, existing settings normalization, configuration boundaries
+ * Return Value    : True if the remaining settings match the witnessed serial defaults.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool supportsNativeHistoryDataProfile(const SourceDocument &document, const SourceUpdates &base,
+                                             qsizetype begin, qsizetype end) //20261129-30 add
+{
+    HmiConfigurationNode collector;
+    SourceUpdates normalized = base;
+    qsizetype groupBegin, groupEnd, flagsBegin, flagsEnd;
+
+    if (document.objectPrefixes.size() != 1 || !hasLocalStaticSystemPage(document, {32}) ||
+        !readNativeHistoryCollection(document, &collector, nullptr)) {
+        return false;
+    }
+    groupBegin = document.values.value(QStringLiteral("config.cc.count")).start;
+    groupEnd = document.values.value(QStringLiteral("config.d0")).start;
+    flagsBegin = document.values.value(QStringLiteral("config.cc-again.count")).start;
+    flagsEnd = document.values.value(QStringLiteral("config.29c")).start;
+    normalized.replacements.insert(groupBegin, qMakePair(groupEnd, QByteArray(4, char(0))));
+    normalized.replacements.insert(flagsBegin, qMakePair(flagsEnd, QByteArray(4, char(0))));
+    return normalized.error.isEmpty() &&
+        QCryptographicHash::hash(normalized.render(begin, end), QCryptographicHash::Sha256).toHex() ==
+            QByteArrayLiteral("d44eb75f7476affc81162f95f805302932771ed3b716b225c0ae3c39fd692ae9");
+}
+
+/******************************************************************************
  * Function Name   : validateNativeDeviceSystem
  * Description     : Restrict device compilation to independently verified native configuration bytes.
  * Input Parameters: parsed native document, optional output system segment, error
@@ -4696,6 +4725,7 @@ static bool validateNativeDeviceSystem(const SourceDocument &document, QByteArra
          !supportsNativeLocalNavigationProfile(document, configHash) && //20261129-18 add
          !supportsNativeLocalAlarmProfile(document, languageNames, updates, configStart, configEnd) && //20261129-21 add
          !supportsNativeLocalSliderProfile(document, configHash) && //20261129-23 add
+         !supportsNativeHistoryDataProfile(document, updates, configStart, configEnd) && //20261129-30 add
          !supportsReopenedStaticDrawing(document, updates, configStart, configEnd) && //20261128-40 add
          !applyNativeLocalPageIoProfile(document, updates, configStart, configEnd, systemSegment))) { //20261128-17 change
         return fail(error, QStringLiteral("该原生工程的系统、通信、语言或工程配置与已验证设备默认配置不同；可保留原始快照，但不能用默认系统段覆盖后下载。"));

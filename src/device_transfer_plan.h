@@ -19,6 +19,7 @@ struct HmiDownloadStep
 bool hasOfflineDisplayPayloads(const QVector<QByteArray> &payloads); //20261128-27 add
 bool hasStaticMacroPayloads(const QVector<QByteArray> &payloads); //20261123-22 add
 bool hasLocalAlarmPayloads(const QVector<QByteArray> &payloads); //20261129-22 add
+bool hasLocalHistoryDataPayloads(const QVector<QByteArray> &payloads); //20261129-30 add
 
 /******************************************************************************
  * Function Name   : buildDeviceTransferPlan
