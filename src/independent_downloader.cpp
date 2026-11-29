@@ -1075,7 +1075,10 @@ static bool buildDeviceValueDisplayPayload(const HmiProject &project, QVector<QB
     } else {
         record[0x10c] = 1;
         record[0x10e] = 1; // Centered ASCII display.
-        record[0x1a9] = 1; // The dormant input descriptor must not be polled.
+        record[0x1a9] = 1; // The input descriptor is a write target only, including when the keyboard is enabled.
+        if (record.at(0x10a) == 1) { //20261129-5 add
+            qToLittleEndian<u16>(0xffff, record.data() + 0x11a); // The firmware selects its built-in ASCII keyboard.
+        }
     }
     if (record.at(0) != 17) {
         registerLimit = isAmz070Target(project.targetModel) ? 65536U : 4096U;
@@ -1083,7 +1086,7 @@ static bool buildDeviceValueDisplayPayload(const HmiProject &project, QVector<QB
         registerWords = record.at(0) == 12 ? 1U :
                         (qFromLittleEndian<u16>(record.constData() + 0x12a) + 1U) / 2U;
         if (quint64(registerIndex) + registerWords > registerLimit) {
-            *error = QStringLiteral("只读显示使用的 LW 字区超过该型号的本地寄存器范围。");
+            *error = QStringLiteral("显示器使用的 LW 字区超过该型号的本地寄存器范围。"); //20261129-5 change
             return false;
         }
     }

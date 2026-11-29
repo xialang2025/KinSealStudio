@@ -419,14 +419,14 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
             const QByteArray inactive = record.mid(0x14, 0x108 - 0x14);
             if (payloads.size() != 12 || count != 1 || objectBytes / frameBytes != (numeric ? 3U : 1U) ||
                 record.at(3) != 0x0e || inactive.count(char(0)) != inactive.size() ||
-                record.at(0x10a) != 0 || record.at(monitor) != 0 || record.at(monitor + 1) != 'W' ||
+                u8(record.at(0x10a)) > (numeric ? 0 : 1) || record.at(monitor) != 0 || record.at(monitor + 1) != 'W' || //20261129-5 change
                 record.at(input + 5) != 1 || quint64(packageU32(record, monitor + 8)) + words > 65536U ||
                 record.mid(4, 8) != record.mid(numeric ? 0x11e : 0x11c, 8) ||
                 qFromLittleEndian<u16>(record.constData() + 0x128) > 7 || digits < 1 ||
                 (numeric ? (digits > NumberDisplayProperties::maximumDigits(0) || u8(record.at(0x10c)) > 1 ||
                             qFromLittleEndian<u16>(record.constData() + 0x12e) != 0) :
                            (digits > 256 || u8(record.at(0x10d)) > 1))) {
-                return packageFailure(error, QStringLiteral("只读数值或 ASCII 控件的模式、LW 范围或图帧无效。"));
+                return packageFailure(error, QStringLiteral("数值或 ASCII 控件的模式、LW 范围或图帧无效。"));
             }
             if (numeric && record.at(0x10c) == 1) { //20261129-3 add
                 const quint64 maxBits = qFromLittleEndian<quint64>(record.constData() + 0x158);
@@ -441,6 +441,16 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
                     minimum < -32768 || maximum > 32767 || minimum > maximum ||
                     std::trunc(minimum) != minimum || std::trunc(maximum) != maximum) {
                     return packageFailure(error, QStringLiteral("数值显示范围必须使用有效的常量 I16 上下限。"));
+                }
+            }
+            if (!numeric && record.at(0x10a) == 1) { //20261129-5 add
+                // Local monitoring and keyboard writes share the same bounded LW span without a custom page.
+                if (record.at(0x10c) != 1 || record.at(0x110) != 0 || record.at(0x111) != 0 ||
+                    record.at(0x118) != 0 || qFromLittleEndian<u16>(record.constData() + 0x11a) != 0xffff ||
+                    qFromLittleEndian<u16>(record.constData() + 0x12c) != 0 || record.at(0x274) != 0 ||
+                    record.at(input) != 0 || record.at(input + 1) != 'W' ||
+                    packageU32(record, input + 8) != packageU32(record, monitor + 8)) {
+                    return packageFailure(error, QStringLiteral("ASCII 输入仅支持内置键盘及同一个本地监视和写入 LW 地址。"));
                 }
             }
         }

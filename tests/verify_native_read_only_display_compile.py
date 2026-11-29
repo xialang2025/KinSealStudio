@@ -22,7 +22,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def control(exe, directory, raw, family, limit, reference=None):
+def control(exe, directory, raw, family, limit, reference=None, input_enabled=0):
     """Verify a completed 12-member disk package and the same record from the native media route."""
     native = directory / "test.sm"
     native.write_bytes(raw)
@@ -33,7 +33,7 @@ def control(exe, directory, raw, family, limit, reference=None):
         run(exe, directory, cli, native, dest)
         record = (dest / "ControlPara.dat").read_bytes()
         assert len(record) == 640 and record[0] == (12 if family == "number" else 16)
-        assert record[0x10a] == 0 and record[0x14:0x108] == bytes(0xf4)
+        assert record[0x10a] == input_enabled and record[0x14:0x108] == bytes(0xf4)
         monitor, inactive = (0x178, 0x255) if family == "number" else (0x138, 0x1a9)
         assert record[monitor:monitor+2] == b"\0W" and record[inactive] == 1
         physical = struct.unpack_from("<I", record, monitor+8)[0]
@@ -67,9 +67,14 @@ def exercise(exe, root, family):
     amtsm.write_bytes(git_blob(original, "input-native.sm"))
     layout_map = layout(exe, root, amtsm)
     flag = f"object[0].display.{3 if family == 'number' else 4}"
-    record_blocked = root / (family+"-input")
-    run(exe, root, "--compile-project", amtsm, record_blocked, success=False)
-    assert not record_blocked.exists()
+    input_dir = root / (family+"-input")
+    input_routes = {}
+    if family == "number":
+        run(exe, root, "--compile-project", amtsm, input_dir, success=False)
+        assert not input_dir.exists()
+    else:
+        input_dir.mkdir()
+        input_routes = control(exe, input_dir, amtsm.read_bytes(), family, 4096, original, input_enabled=1)
     amt = root / (family+"-amt")
     amt.mkdir()
     amt_routes = control(exe, amt, edit(amtsm.read_bytes(), layout_map, {flag:0}), family, 4096, original)
@@ -116,7 +121,7 @@ def exercise(exe, root, family):
     reply = json.loads(run(exe, folder, "--compile-project", failfile, faildir, success=False))
     assert not faildir.exists() and "LW" in reply["message"], reply
     return {"sourceSHA256":sha(raw), "amz":routes, "amt":amt_routes, "roundtrip":roundtrip,
-            "inputRejected":True, "addressOverflowRejected":True}
+            "inputRejected":family == "number", "defaultInputRoutes":input_routes, "addressOverflowRejected":True}
 
 
 def main():
@@ -131,7 +136,7 @@ def main():
     receipt = {"exeSHA256":sha(args.exe.read_bytes()), "stages":stages}
     if args.receipt:
         args.receipt.write_text(json.dumps(receipt, ensure_ascii=False, indent=2)+"\n","utf8")
-    print("12 normal compiler and media runs passed, including read-only round trips and address bounds")
+    print("14 normal compiler and media runs passed, including round trips, default ASCII input and address bounds")
 
 
 if __name__ == "__main__":
