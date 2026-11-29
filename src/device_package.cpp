@@ -362,7 +362,7 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
         type = static_cast<unsigned char>(record.at(0)); subtype = qFromLittleEndian<u16>(record.constData()+0x106); // The following byte is a macro flag, not the high byte of a u32 type.
         if ((type != 10 && type != 11 && type != 12 && type != 15 && type != 16 && type != 17 && //20261129-8 change
              type != 28 && type != 34 && type != 35 && type != 52) ||
-            (type == 10 && subtype != 0 && subtype != 1 && subtype != 3 && subtype != 4) || //20261129-0 change
+            (type == 10 && subtype != 0 && subtype != 1 && subtype != 3 && subtype != 4 && subtype != 5) || //20261129-9 change
             u32(qFromLittleEndian<u16>(record.constData()+4))+qFromLittleEndian<u16>(record.constData()+8) > 800 ||
             u32(qFromLittleEndian<u16>(record.constData()+6))+qFromLittleEndian<u16>(record.constData()+10) > 480)
         { return packageFailure(error,QStringLiteral("控制记录type/subtype或屏内几何尚未支持。")); }
@@ -373,6 +373,19 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
         // A type-35 record and its language-major text table must be present together.
         if ((type == 35) != (payloads.size() == 13) || ((type == 35 || type == 52) && (count != 1 || objectBytes != frameBytes))) {
             return packageFailure(error, QStringLiteral("消息或二维码记录与专用文件布局或单帧尺寸不符。"));
+        }
+        if (type == 10 && subtype == 5) { //20261129-9 add
+            const u8 linked = u8(record.at(0x10c));
+            const u32 monitor = packageU32(record, 0x124);
+            const u32 write = packageU32(record, 0x148);
+            if (payloads.size() != 12 || count != 1 || objectBytes / frameBytes != 3 || linked > 1 ||
+                qFromLittleEndian<u16>(payloads[0].constData() + 2174) != 1 ||
+                packageU32(record, 0x110) != 3 || packageU32(record, 0x114) > 5 || packageU32(record, 0x118) != 0 ||
+                record.at(0x11c) != 0 || record.at(0x11d) != 'W' || record.at(0x11f) != 1 || monitor > 4095 ||
+                record.at(0x140) != 0 || record.at(0x141) != 'W' || record.at(0x143) != 1 || write > 4095 ||
+                (linked == 1 && monitor != write)) {
+                return packageFailure(error, QStringLiteral("多态按钮需要单语言、本地 U16 和三个独立状态帧。"));
+            }
         }
         if (type == 11) { //20261129-8 add
             const QByteArray commonGates = record.mid(0x14, 0x104 - 0x14);

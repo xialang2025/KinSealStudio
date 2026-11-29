@@ -346,6 +346,15 @@ bool prepareDeviceCompilePlan(const HmiProject &project, DeviceCompilePlan *plan
             return compilationIssue(project, object, QStringLiteral("appearance.flip"), true,
                 QStringLiteral("此形状的设备翻转尚未支持，设备工程未生成。"), error, issue);
         }
+        if (object.type == QStringLiteral("multistate")) { //20261129-9 add
+            if (prepared.objects.size() != 1 || project.languages.size() != 1 || !project.connections.isEmpty() ||
+                !project.macros.isEmpty() || !project.configurationNodes.isEmpty() ||
+                object.multiStateButton.dataType != 0 || object.multiStateButton.stateCount != 3) {
+                return compilationIssue(project, object, QStringLiteral("multiStateButton"), object.multiStateButton.stateCount,
+                    QStringLiteral("多态按钮设备编译需要单页、单语言和一个本地三态 U16 控件。"), error, issue);
+            }
+            continue;
+        }
         if (object.type == QStringLiteral("scale")) { //20261128-34 add
             if (prepared.objects.size() != 1 || !object.subpixelOffset.isNull() ||
                 !project.macros.isEmpty() || !project.pictures.isEmpty() || !project.animations.isEmpty() ||

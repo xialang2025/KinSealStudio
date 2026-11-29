@@ -68,7 +68,7 @@ static bool hasLocalDisplaySystemPage(const SourceDocument &document, bool dataD
     }
     prefix = document.objectPrefixes.first();
     type = document.value(prefix + QStringLiteral("type")).toInt();
-    if (type != 35 && !(dataDisplays && (type == 11 || type == 12 || type == 16 || type == 17))) { //20261129-8 change
+    if (type != 35 && !(dataDisplays && (type == 10 || type == 11 || type == 12 || type == 16 || type == 17))) { //20261129-9 change
         return false;
     }
     if (!hasLocalStaticSystemPage(document, {type}, type == 35) ||
@@ -80,6 +80,12 @@ static bool hasLocalDisplaySystemPage(const SourceDocument &document, bool dataD
                  QStringLiteral("common.60"), QStringLiteral("common.b0"), QStringLiteral("common.fc")};
     if (type == 35) {
         addresses.append(QStringLiteral("private.head.3"));
+    } else if (type == 10) { //20261129-9 add
+        if (document.value(prefix + QStringLiteral("switch.mode")).toInt() != 5 ||
+            document.value(prefix + QStringLiteral("switch.22c.1")).toBool()) {
+            return false;
+        }
+        addresses += {QStringLiteral("multi.address0"), QStringLiteral("multi.address1")};
     } else if (type == 11) { //20261129-8 add
         // The witnessed common system profile applies only to the bar's local-address slots.
         if (document.value(prefix + QStringLiteral("private.mode")).toInt() != 0) {

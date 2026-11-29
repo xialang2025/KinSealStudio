@@ -996,6 +996,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_message_table.cpp.inc" //20261128-24 change
 #include "native_value_display_payload.cpp.inc" //20261128-25 add
 #include "native_bar_chart_payload.cpp.inc" //20261129-8 add
+#include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_value_record.cpp.inc" //20261128-31 add
 #include "native_picture_payload.cpp.inc" //20261128-21 add
 #include "native_message_payload.cpp.inc" //20261128-24 add
@@ -1303,6 +1304,25 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
                 paintStaticText(&painter, object.geometry, staticTextContent(object, backgroundLanguage), object.staticText);
                 painter.restore();
             }
+        }
+        else if (object.type == QStringLiteral("multistate")) //20261129-9 add
+        {
+            underlay = image.copy(object.geometry);
+            sprites = BitButtonSpriteSet();
+            if (!buildNativeMultiStateButtonSprites(object, backgroundLanguage, &sprites, error, underlay, {})) {
+                return false;
+            }
+            options = NativeBitButtonControlOptions();
+            options.uncompressedPixelOffset = rawOffset;
+            options.uncompressedPixelBytes = sprites.rawLength;
+            options.languageCount = u32(project.languages.size());
+            if (!buildNativeMultiStateButtonControl(object, options, &record, error)) { return false; }
+            controls.append(record);
+            pictures.append(sprites.pixelData);
+            pictureRecords.append(sprites.lengthRecords);
+            rawOffset += sprites.rawLength;
+            ++controlCount;
+            pictureCount += sprites.lengthRecords.size() / 12;
         }
         else if (object.type == QStringLiteral("switch"))
         {
