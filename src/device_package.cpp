@@ -879,6 +879,9 @@ bool verifyDevicePackage(const QString &directory, QJsonObject *manifest, QStrin
     QVector<HmiDownloadStep> steps;
     HmiDownloadStep step;
     QJsonArray transfer;
+    QJsonArray archivedTransfer; //20261129-29 add
+    QJsonObject archivedDriver;
+    QByteArray driverLength(4, char(0));
     QVector<QByteArray> payloads;
     QByteArray bytes;
     QStringList expected;
@@ -961,8 +964,29 @@ bool verifyDevicePackage(const QString &directory, QJsonObject *manifest, QStrin
     if (!staticMacros && !hasOfflineDisplayPayloads(payloads) && !buildDeviceTransferPlan(payloads,&steps,error)) { return false; } //20261123-22 change
     Q_FOREACH (step,steps) { transfer.append(QJsonObject{{QStringLiteral("command"),int(step.command)},{QStringLiteral("name"),step.name},
         {QStringLiteral("optionsHex"),QString::fromLatin1(step.options.toHex())},{QStringLiteral("wireBytes"),int(step.bytes.size())},{QStringLiteral("wireSha256"),packageSha(step.bytes)}}); }
-    if (!candidate.value(QStringLiteral("transferPlan")).isArray() || candidate.value(QStringLiteral("transferPlan")).toArray() != transfer)
-    { return packageFailure(error,QStringLiteral("清单传输计划与实际设备段不一致。")); }
+    if (!candidate.value(QStringLiteral("transferPlan")).isArray()) {
+        return packageFailure(error, QStringLiteral("清单传输计划无效。"));
+    }
+    archivedTransfer = candidate.value(QStringLiteral("transferPlan")).toArray();
+    if (archivedTransfer != transfer) { //20261129-29 change
+        // Recognize the exact previous local-alarm manifest once, then expose only the safe current plan.
+        if (!localAlarm) {
+            return packageFailure(error, QStringLiteral("清单传输计划与实际设备段不一致。"));
+        }
+        qToLittleEndian<u32>(u32(payloads.at(9).size()), driverLength.data());
+        archivedDriver = transfer.last().toObject();
+        archivedDriver.insert(QStringLiteral("optionsHex"), QString::fromLatin1(driverLength.toHex()));
+        archivedDriver.insert(QStringLiteral("wireBytes"), int(payloads.at(9).size()));
+        archivedDriver.insert(QStringLiteral("wireSha256"), packageSha(payloads.at(9)));
+        if (archivedTransfer.isEmpty() || archivedTransfer.last().toObject() != archivedDriver) {
+            return packageFailure(error, QStringLiteral("清单传输计划与实际设备段不一致。"));
+        }
+        archivedTransfer.replace(archivedTransfer.size() - 1, transfer.last());
+        if (archivedTransfer != transfer) {
+            return packageFailure(error, QStringLiteral("清单传输计划与实际设备段不一致。"));
+        }
+        candidate.insert(QStringLiteral("transferPlan"), transfer);
+    }
     if (manifest != nullptr) { *manifest = candidate; }
     return true;
 }

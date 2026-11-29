@@ -132,6 +132,13 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
             return false;
         }
     }
+    if (localAlarm && (payloads.at(4) != QByteArray(200, char(0)) || payloads.at(8).size() < 3002 ||
+                      payloads.at(8).at(3000) != 0 || payloads.at(8).at(3001) != 0)) { //20261129-29 add
+        if (error != nullptr) {
+            *error = QStringLiteral("本地报警包需要空地址扫描表和已核实的默认画面数据，未生成USB传输计划。");
+        }
+        return false;
+    }
     for (index = 0; index < int(sizeof(specs) / sizeof(specs[0])); ++index)
     {
         if (localAlarm && (specs[index].command == 0x36 || specs[index].command == 0x1d)) { continue; } //20261129-22 add
@@ -162,6 +169,11 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
         }
         if (step.command == 0x11)
         {
+            if (localAlarm) { //20261129-29 add
+                // With no PLC consumer, match the observed zero-length native driver slot.
+                // Leave the verified sheet readback in the receive workspace through commit.
+                step.bytes.clear();
+            }
             length = u32(step.bytes.size());
             for (byteIndex = 0; byteIndex < 4; ++byteIndex)
             {

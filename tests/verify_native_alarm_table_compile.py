@@ -73,7 +73,7 @@ def main():
     parser.add_argument('--exe', type=Path, required=True)
     parser.add_argument('--scratch', type=Path, default=Path('build'))
     parser.add_argument('--receipt', type=Path)
-    parser.add_argument('--field-compare', type=Path, nargs=2, action='append', default=(),
+    parser.add_argument('--field-compare', type=Path, nargs=2, action='append', default=[],
                         metavar=('SM', 'NATIVE_KNS'))
     args = parser.parse_args()
     exe = args.exe.resolve(strict=True)

@@ -57,6 +57,10 @@ def compile_project(exe, work, source):
     assert 'Message.dat' not in manifest['files'] and 'MarcoVar.dat' not in manifest['files']
     run(exe, work, '--transfer-contract', source, contract)
     transfer, = [row for row in manifest['transferPlan'] if row['command'] == 0x16]
+    driver, = [row for row in manifest['transferPlan'] if row['command'] == 0x11]  # 20261129-29 add
+    assert driver['wireBytes'] == 0
+    assert (normal / 'Modbus_RTU_com1.bin').stat().st_size > 0
+    assert (normal / 'SheetPixel.dat').read_bytes()[3000:3002] == b'\0\0'
     labels = (normal / 'AlarmMuti.dat').read_bytes()
     assert transfer['name'] == 'AlarmMuti.dat' and transfer['wireBytes'] == len(labels)
     assert transfer['wireSha256'] == sha(labels)
@@ -72,6 +76,21 @@ def exercise(exe, work):
     baseline = work / 'baseline'
     baseline.mkdir()
     package, transfer = compile_project(exe, baseline, source)
+    manifest_path = package / 'compiler-manifest.json'
+    original_manifest = manifest_path.read_text(encoding='utf-8')
+    previous = json.loads(original_manifest)
+    driver = previous['transferPlan'][-1]
+    assert driver['command'] == 0x11
+    disk_driver = (package / 'Modbus_RTU_com1.bin').read_bytes()
+    driver.update(optionsHex=struct.pack('<I', len(disk_driver)).hex(), wireBytes=len(disk_driver),
+                  wireSha256=sha(disk_driver))
+    manifest_path.write_text(json.dumps(previous, ensure_ascii=False), encoding='utf-8')
+    normalized = json.loads(run(exe, baseline, '--verify-compiled-package', package))
+    assert normalized['transferPlan'] == json.loads(original_manifest)['transferPlan']
+    driver['wireSha256'] = '0' * 64
+    manifest_path.write_text(json.dumps(previous, ensure_ascii=False), encoding='utf-8')
+    run(exe, baseline, '--verify-compiled-package', package, success=False)
+    manifest_path.write_text(original_manifest, encoding='utf-8')
     original_control = git_blob(REFERENCE, 'ControlPara.dat')
     control = (package / 'ControlPara.dat').read_bytes()
     assert all(control[a:b] == original_control[a:b] for a, b in FIXED_CONTROL)

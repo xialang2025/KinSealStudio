@@ -362,7 +362,8 @@
       "afterSet": "CUR-LB0",
       "afterSecondReset": "empty",
       "widthWarning": false
-    }
+    },
+    "finalFrameAndIndexExact": true
   },
   "history": {
     "source": "ab48490cfc53fb83dbe66398bc2e91d861865026eabeda105511dbce106e1550",
@@ -578,6 +579,977 @@
         "liteActual": 826,
         "changedPixels": 122
       }
-    ]
+    ],
+    "actualNativeUsb": {
+      "display": "readable",
+      "newRecord": "HIST-LB0",
+      "observedBy": "user at panel"
+    },
+    "sameOldLiteAfterNativeUsb": {
+      "outcome": "transport_complete",
+      "startOptionsHex": "000000",
+      "modelReplyHex": "460103000102030432303135303731330000004100000000",
+      "plannedSteps": 14,
+      "completedSteps": 14,
+      "acknowledgedSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "AlarmMuti.dat",
+        "Collect.dat",
+        "0x19",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "writtenSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "AlarmMuti.dat",
+        "Collect.dat",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "commitAccepted": true,
+      "resetWritten": true,
+      "postResetReadCompleted": true
+    },
+    "fixedUsb": {
+      "noAlarmBaseline": {
+        "outcome": "transport_complete",
+        "startOptionsHex": "000000",
+        "modelReplyHex": "460103000102030432303135303731330000004100000000",
+        "plannedSteps": 12,
+        "completedSteps": 12,
+        "acknowledgedSegments": [
+          "SysPara.dat",
+          "SheetPara.dat",
+          "AlarmPara.dat",
+          "0x16",
+          "Collect.dat",
+          "0x19",
+          "AddrPara.dat",
+          "PicLenPara.dat",
+          "Curve.dat",
+          "upLoad.knr",
+          "SheetPixel.dat",
+          "Modbus_RTU_com1.bin"
+        ],
+        "writtenSegments": [
+          "SysPara.dat",
+          "SheetPara.dat",
+          "AlarmPara.dat",
+          "Collect.dat",
+          "AddrPara.dat",
+          "PicLenPara.dat",
+          "Curve.dat",
+          "upLoad.knr",
+          "SheetPixel.dat",
+          "Modbus_RTU_com1.bin"
+        ],
+        "commitAccepted": true,
+        "resetWritten": true,
+        "postResetReadCompleted": true,
+        "testedExecutableSha256": "f6c78e1a6f68404a4ea8a3aa8e09084dd9d1a92ec6353681efaf15af622549f8",
+        "testedSourceSha256": "731ebdfd55bc7fe8fa051029495afe529665530dd90cf01d7a9277d336351e91"
+      },
+      "history": {
+        "outcome": "transport_complete",
+        "startOptionsHex": "000000",
+        "modelReplyHex": "460103000102030432303135303731330000004100000000",
+        "plannedSteps": 14,
+        "completedSteps": 14,
+        "acknowledgedSegments": [
+          "SysPara.dat",
+          "ControlPara.dat",
+          "SheetPara.dat",
+          "AlarmPara.dat",
+          "AlarmMuti.dat",
+          "Collect.dat",
+          "0x19",
+          "AddrPara.dat",
+          "PicLenPara.dat",
+          "Curve.dat",
+          "upLoad.knr",
+          "ControlPixel.dat",
+          "SheetPixel.dat",
+          "Modbus_RTU_com1.bin"
+        ],
+        "writtenSegments": [
+          "SysPara.dat",
+          "ControlPara.dat",
+          "SheetPara.dat",
+          "AlarmPara.dat",
+          "AlarmMuti.dat",
+          "Collect.dat",
+          "AddrPara.dat",
+          "PicLenPara.dat",
+          "Curve.dat",
+          "upLoad.knr",
+          "ControlPixel.dat",
+          "SheetPixel.dat"
+        ],
+        "commitAccepted": true,
+        "resetWritten": true,
+        "postResetReadCompleted": true,
+        "testedExecutableSha256": "f6c78e1a6f68404a4ea8a3aa8e09084dd9d1a92ec6353681efaf15af622549f8",
+        "testedSourceSha256": "ab48490cfc53fb83dbe66398bc2e91d861865026eabeda105511dbce106e1550"
+      },
+      "serialOptionsHex": "00000000",
+      "physical": {
+        "gibberish": false,
+        "newRecord": "HIST-LB0",
+        "presentAfterReset": true,
+        "observedBy": "user at panel"
+      }
+    },
+    "fixedFirmwareReplay": {
+      "firmwareSha256": "7f625b7a967c1ecc0ff5db1fba4d6ed68cb1d9474216e87009395f1d53a88db5",
+      "ramSha256": "2b87b995ce968a2551508364a388246f48343ad4f37e337d3ac921ca40ed0021",
+      "com1DriverSha256": "fddf11ab2cfec2b06fcdb408de1bb82fbe26707a97a9c2b2b4b0be382bc0290c",
+      "sourceSha256": "ab48490cfc53fb83dbe66398bc2e91d861865026eabeda105511dbce106e1550",
+      "exeSha256": "f6c78e1a6f68404a4ea8a3aa8e09084dd9d1a92ec6353681efaf15af622549f8",
+      "sysParaSha256": "b22f00a160e3dec23d54fdf9e595f6e0b842dee494f95cc9d43ca104c687a01f",
+      "sheetPixelSha256": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697",
+      "contractSha256": "a4cc58a9e8b7beae0823147635688840fa17448883a991c8fd2a354643f65363",
+      "deviceAccessed": false,
+      "cases": [
+        {
+          "previousAlarmEnabled": false,
+          "empty0x19Present": true,
+          "com1DriverBytes": 12496,
+          "bootHistoryRows": 33,
+          "resumedTailRows": 32,
+          "firstTailMessageHex": "9de57f0800eb18108de5d0039fe5000090e50000d0e5650050e3a000001a20a09de50080a0e30040a0e38d0000ea1c009de5",
+          "flashOperations": [
+            [
+              "start",
+              "write",
+              "0x399",
+              2000
+            ],
+            [
+              "system",
+              "write",
+              "0x3b5",
+              4998
+            ],
+            [
+              "system",
+              "read",
+              "0x3b5",
+              4998
+            ],
+            [
+              "system",
+              "read",
+              "0x3b5",
+              8192
+            ],
+            [
+              "system",
+              "write",
+              "0x3b5",
+              8192
+            ],
+            [
+              "system",
+              "write",
+              "0x34d",
+              8192
+            ],
+            [
+              "system",
+              "erase",
+              "0x3b6",
+              0
+            ],
+            [
+              "system",
+              "erase",
+              "0x397",
+              0
+            ],
+            [
+              "system",
+              "erase",
+              "0x395",
+              0
+            ],
+            [
+              "sheet",
+              "write",
+              "0x4b",
+              3655
+            ],
+            [
+              "sheet",
+              "read",
+              "0x4b",
+              3655
+            ],
+            [
+              "driver",
+              "write",
+              "0x3b8",
+              12496
+            ],
+            [
+              "driver",
+              "read",
+              "0x3b8",
+              12496
+            ],
+            [
+              "commit",
+              "write",
+              "0x395",
+              6702
+            ],
+            [
+              "commit",
+              "erase",
+              "0x37e",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3b2",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3be",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x39c",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3a5",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3a2",
+              0
+            ],
+            [
+              "commit",
+              "write",
+              "0x399",
+              2000
+            ],
+            [
+              "boot",
+              "read",
+              "0x389",
+              75778
+            ],
+            [
+              "boot",
+              "read",
+              "0x3b6",
+              8
+            ],
+            [
+              "boot",
+              "read",
+              "0x395",
+              6702
+            ],
+            [
+              "boot",
+              "erase",
+              "0x397",
+              0
+            ],
+            [
+              "boot",
+              "write",
+              "0x3b6",
+              8
+            ]
+          ]
+        },
+        {
+          "previousAlarmEnabled": false,
+          "empty0x19Present": true,
+          "com1DriverBytes": 0,
+          "bootHistoryRows": 1,
+          "resumedTailRows": 0,
+          "firstTailMessageHex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "flashOperations": [
+            [
+              "start",
+              "write",
+              "0x399",
+              2000
+            ],
+            [
+              "system",
+              "write",
+              "0x3b5",
+              4998
+            ],
+            [
+              "system",
+              "read",
+              "0x3b5",
+              4998
+            ],
+            [
+              "system",
+              "read",
+              "0x3b5",
+              8192
+            ],
+            [
+              "system",
+              "write",
+              "0x3b5",
+              8192
+            ],
+            [
+              "system",
+              "write",
+              "0x34d",
+              8192
+            ],
+            [
+              "system",
+              "erase",
+              "0x3b6",
+              0
+            ],
+            [
+              "system",
+              "erase",
+              "0x397",
+              0
+            ],
+            [
+              "system",
+              "erase",
+              "0x395",
+              0
+            ],
+            [
+              "sheet",
+              "write",
+              "0x4b",
+              3655
+            ],
+            [
+              "sheet",
+              "read",
+              "0x4b",
+              3655
+            ],
+            [
+              "commit",
+              "write",
+              "0x395",
+              6702
+            ],
+            [
+              "commit",
+              "erase",
+              "0x37e",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3b2",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3be",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x39c",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3a5",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3a2",
+              0
+            ],
+            [
+              "commit",
+              "write",
+              "0x399",
+              2000
+            ],
+            [
+              "boot",
+              "read",
+              "0x389",
+              75778
+            ],
+            [
+              "boot",
+              "read",
+              "0x3b6",
+              8
+            ],
+            [
+              "boot",
+              "read",
+              "0x395",
+              6702
+            ],
+            [
+              "boot",
+              "erase",
+              "0x397",
+              0
+            ],
+            [
+              "boot",
+              "write",
+              "0x3b6",
+              8
+            ]
+          ]
+        },
+        {
+          "previousAlarmEnabled": true,
+          "empty0x19Present": true,
+          "com1DriverBytes": 12496,
+          "bootHistoryRows": 2,
+          "resumedTailRows": 1,
+          "firstTailMessageHex": "484953542d4c4230000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "flashOperations": [
+            [
+              "start",
+              "write",
+              "0x399",
+              2000
+            ],
+            [
+              "system",
+              "write",
+              "0x3b5",
+              4998
+            ],
+            [
+              "system",
+              "read",
+              "0x3b5",
+              4998
+            ],
+            [
+              "system",
+              "read",
+              "0x3b5",
+              8192
+            ],
+            [
+              "system",
+              "write",
+              "0x3b5",
+              8192
+            ],
+            [
+              "system",
+              "write",
+              "0x34d",
+              8192
+            ],
+            [
+              "system",
+              "erase",
+              "0x3b6",
+              0
+            ],
+            [
+              "system",
+              "erase",
+              "0x397",
+              0
+            ],
+            [
+              "system",
+              "erase",
+              "0x395",
+              0
+            ],
+            [
+              "sheet",
+              "write",
+              "0x4b",
+              3655
+            ],
+            [
+              "sheet",
+              "read",
+              "0x4b",
+              3655
+            ],
+            [
+              "driver",
+              "write",
+              "0x3b8",
+              12496
+            ],
+            [
+              "driver",
+              "read",
+              "0x3b8",
+              12496
+            ],
+            [
+              "commit",
+              "write",
+              "0x395",
+              6702
+            ],
+            [
+              "commit",
+              "erase",
+              "0x37e",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3b2",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3be",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x39c",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3a5",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3a2",
+              0
+            ],
+            [
+              "commit",
+              "write",
+              "0x399",
+              2000
+            ],
+            [
+              "boot",
+              "read",
+              "0x389",
+              75778
+            ],
+            [
+              "boot",
+              "read",
+              "0x3b6",
+              8
+            ],
+            [
+              "boot",
+              "read",
+              "0x395",
+              6702
+            ],
+            [
+              "boot",
+              "erase",
+              "0x397",
+              0
+            ],
+            [
+              "boot",
+              "write",
+              "0x3b6",
+              8
+            ]
+          ]
+        },
+        {
+          "previousAlarmEnabled": true,
+          "empty0x19Present": true,
+          "com1DriverBytes": 0,
+          "bootHistoryRows": 2,
+          "resumedTailRows": 1,
+          "firstTailMessageHex": "484953542d4c4230000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "flashOperations": [
+            [
+              "start",
+              "write",
+              "0x399",
+              2000
+            ],
+            [
+              "system",
+              "write",
+              "0x3b5",
+              4998
+            ],
+            [
+              "system",
+              "read",
+              "0x3b5",
+              4998
+            ],
+            [
+              "system",
+              "read",
+              "0x3b5",
+              8192
+            ],
+            [
+              "system",
+              "write",
+              "0x3b5",
+              8192
+            ],
+            [
+              "system",
+              "write",
+              "0x34d",
+              8192
+            ],
+            [
+              "system",
+              "erase",
+              "0x3b6",
+              0
+            ],
+            [
+              "system",
+              "erase",
+              "0x397",
+              0
+            ],
+            [
+              "system",
+              "erase",
+              "0x395",
+              0
+            ],
+            [
+              "sheet",
+              "write",
+              "0x4b",
+              3655
+            ],
+            [
+              "sheet",
+              "read",
+              "0x4b",
+              3655
+            ],
+            [
+              "commit",
+              "write",
+              "0x395",
+              6702
+            ],
+            [
+              "commit",
+              "erase",
+              "0x37e",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3b2",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3be",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x39c",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3a5",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3a2",
+              0
+            ],
+            [
+              "commit",
+              "write",
+              "0x399",
+              2000
+            ],
+            [
+              "boot",
+              "read",
+              "0x389",
+              75778
+            ],
+            [
+              "boot",
+              "read",
+              "0x3b6",
+              8
+            ],
+            [
+              "boot",
+              "read",
+              "0x395",
+              6702
+            ],
+            [
+              "boot",
+              "erase",
+              "0x397",
+              0
+            ],
+            [
+              "boot",
+              "write",
+              "0x3b6",
+              8
+            ]
+          ]
+        },
+        {
+          "previousAlarmEnabled": false,
+          "empty0x19Present": false,
+          "com1DriverBytes": 12496,
+          "bootHistoryRows": 33,
+          "resumedTailRows": 32,
+          "firstTailMessageHex": "9de57f0800eb18108de5d0039fe5000090e50000d0e5650050e3a000001a20a09de50080a0e30040a0e38d0000ea1c009de5",
+          "flashOperations": [
+            [
+              "start",
+              "write",
+              "0x399",
+              2000
+            ],
+            [
+              "system",
+              "write",
+              "0x3b5",
+              4998
+            ],
+            [
+              "system",
+              "read",
+              "0x3b5",
+              4998
+            ],
+            [
+              "system",
+              "read",
+              "0x3b5",
+              8192
+            ],
+            [
+              "system",
+              "write",
+              "0x3b5",
+              8192
+            ],
+            [
+              "system",
+              "write",
+              "0x34d",
+              8192
+            ],
+            [
+              "system",
+              "erase",
+              "0x3b6",
+              0
+            ],
+            [
+              "system",
+              "erase",
+              "0x397",
+              0
+            ],
+            [
+              "system",
+              "erase",
+              "0x395",
+              0
+            ],
+            [
+              "sheet",
+              "write",
+              "0x4b",
+              3655
+            ],
+            [
+              "sheet",
+              "read",
+              "0x4b",
+              3655
+            ],
+            [
+              "driver",
+              "write",
+              "0x3b8",
+              12496
+            ],
+            [
+              "driver",
+              "read",
+              "0x3b8",
+              12496
+            ],
+            [
+              "commit",
+              "write",
+              "0x395",
+              6702
+            ],
+            [
+              "commit",
+              "erase",
+              "0x37e",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3b2",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3be",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x39c",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3a5",
+              0
+            ],
+            [
+              "commit",
+              "erase",
+              "0x3a2",
+              0
+            ],
+            [
+              "commit",
+              "write",
+              "0x399",
+              2000
+            ],
+            [
+              "boot",
+              "read",
+              "0x389",
+              75778
+            ],
+            [
+              "boot",
+              "read",
+              "0x3b6",
+              8
+            ],
+            [
+              "boot",
+              "read",
+              "0x395",
+              6702
+            ],
+            [
+              "boot",
+              "erase",
+              "0x397",
+              0
+            ],
+            [
+              "boot",
+              "write",
+              "0x3b6",
+              8
+            ]
+          ]
+        }
+      ]
+    },
+    "finalFrameAndIndexExact": true
+  },
+  "newRelease": {
+    "executableSha256": "f6c78e1a6f68404a4ea8a3aa8e09084dd9d1a92ec6353681efaf15af622549f8",
+    "corpus": {
+      "sources": 248,
+      "compiled": 237,
+      "equal": 2337,
+      "common": 2960,
+      "regressed": 0,
+      "allFilesExact": 0,
+      "different": 623,
+      "missing": 462,
+      "referenceFilesForCompiled": 3422,
+      "extra": 12
+    },
+    "previousExactMemberLosses": 0
   }
 }
