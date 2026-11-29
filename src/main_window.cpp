@@ -1509,7 +1509,9 @@ void MainWindow::downloadToDevice() //20261114-5 add
     m_canvas->cancelInteraction();
     snapshot = currentEditorProject();
     beginInformation(QStringLiteral("正在编译工程：%1").arg(snapshot.name)); //20261125-84 add
-    if (!snapshot.validateSinglePageBackend(&error))
+    // The worker compiles and validates the whole multi-page snapshot before claiming USB.
+    if (!(snapshot.pageCount() == 1 ? snapshot.validateSinglePageBackend(&error)
+                                  : snapshot.validateModel(&error))) //20261129-18 change
     {
         appendInformation(error, OutputKind::Error);
         QMessageBox::warning(this, QStringLiteral("工程暂不支持下载"), error);

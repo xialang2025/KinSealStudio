@@ -62,6 +62,8 @@ static bool writeNativeScreenButton(const HmiObject &original, const HmiObject &
     const ScreenButtonProperties &after = current.screenButton;
     const QString base = prefix + QStringLiteral("screen.");
     const QString sourceName = updates.document.value(base + QLatin1Char('1')).toString();
+    const QList<HmiPage> pages = project.allPages(); //20261129-18 add
+    int targetIndex = -1;
     const qsizetype first = updates.document.values.value(prefix + QStringLiteral("type")).start;
     const qsizetype last = updates.document.values.value(prefix + QLatin1Char('z')).start;
     QJsonObject beforeObject = original.toJson();
@@ -72,23 +74,26 @@ static bool writeNativeScreenButton(const HmiObject &original, const HmiObject &
         beforeObject.remove(key);
         afterObject.remove(key);
     }
+    for (int i = 0; i < pages.size(); ++i) {
+        if (pages.at(i).id == after.screenPageId) { targetIndex = i; break; }
+    }
     if (original.type != current.type || !after.validate(error) || first >= last ||
         !original.group.isEmpty() || !current.group.isEmpty() ||
         beforeObject != afterObject || before.common.toJson() != after.common.toJson() ||
         after.action > 1 || !after.windowPageId.isEmpty() ||
-        project.activePageNumber.value_or(0) != 0 ||
-        (!after.screenPageId.isEmpty() && after.screenPageId != project.activePageId) ||
-        (after.action == 0 && after.screenPageId.isEmpty()) ||
+        (pages.size() == 1 && project.activePageNumber.value_or(0) != 0) ||
+        (!after.screenPageId.isEmpty() && targetIndex < 0) ||
+        (after.action == 0 && targetIndex < 0) ||
         (after.action == 1 && before.screenPageId.isEmpty() != after.screenPageId.isEmpty())) {
         return fail(error, QStringLiteral("当前画面按钮 SM 只支持已保留按钮的自跳转、返回、登录和等级编辑。"));
     }
 
     // Return still retains its prior target in original output. A page rename must update that same mirror.
-    if (!after.screenPageId.isEmpty() && sourceName != project.pageName) {
-        updates.set(base + QLatin1Char('1'), project.pageName);
+    if (targetIndex >= 0 && sourceName != pages.at(targetIndex).name) {
+        updates.set(base + QLatin1Char('1'), pages.at(targetIndex).name);
     }
-    if (after.action == 0 && updates.document.value(base + QLatin1Char('0')).toInt() != 0) {
-        updates.set(base + QLatin1Char('0'), 0);
+    if (targetIndex >= 0 && updates.document.value(base + QLatin1Char('0')).toInt() != targetIndex) {
+        updates.set(base + QLatin1Char('0'), targetIndex);
     }
     if (before.action != after.action) {
         updates.set(base + QLatin1Char('2'), after.action);
@@ -103,6 +108,8 @@ static bool writeNativeScreenButton(const HmiObject &original, const HmiObject &
     if (before.newLevel != after.newLevel) {
         updates.set(base + QLatin1Char('6'), after.newLevel);
     }
+    // The complete two-page export already renders the global update set.
+    if (body == nullptr) { return updates.error.isEmpty() || fail(error, updates.error); } //20261129-18 add
     // The top-level layer double immediately follows the native object body.
     *body = updates.render(first, last);
     if (!updates.error.isEmpty()) {

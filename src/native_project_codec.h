@@ -133,6 +133,8 @@ bool discardNativeFilePassword(QByteArray *data, QString *error = nullptr); //20
  ******************************************************************************/
 bool nativeProjectUsesSupportedDeviceDefaults(const QByteArray &data,
                                                 QString *error = nullptr); //20261109-0 add
+bool projectNativeDualPageForDevice(const QByteArray &source, int index, QByteArray *local,
+                                    QString *error = nullptr); //20261129-18 add
 bool applyNativeDeviceSystemSettings(const QByteArray &source, QByteArray *systemSegment,
                                      QString *error = nullptr); //20261128-10 add
 void applyNativeSingleLampMonitorFields(const QByteArray &source, QByteArray *control); //20261128-16 add

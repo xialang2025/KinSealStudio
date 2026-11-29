@@ -1,6 +1,7 @@
 #include "project_capabilities.h"
 #include "device_target.h" //20261122-3 add
 #include "device_compile_plan.h" //20261113-11 add
+#include "independent_downloader.h" //20261129-18 add
 #include "project_model.h"
 #include "native_project_codec.h"
 #include "device_address_compiler.h" //20261110-5 add
@@ -36,26 +37,31 @@ QJsonObject describeProjectCapabilities(const HmiProject &project) //20261110-5 
     bool targetAllowed;
     bool defaultsAllowed;
     QByteArray nativeBytes;
+    QVector<QByteArray> multiPagePayloads; //20261129-18 add
 
     modelAllowed = project.validateModel(&modelError);
     backendAllowed = modelAllowed && exportNativeProjectSource(project, &nativeBytes, &backendError); //20261127-7 change
     targetAllowed = deviceTargetIdentityByte(project.targetModel) >= 0 && //20261122-3 change
                     project.pageWidth == 800 && project.pageHeight == 480;
-    defaultsAllowed = project.nativeSourceSnapshot.isEmpty() ||
-                      nativeProjectUsesSupportedDeviceDefaults(project.nativeSourceSnapshot, &defaultsError);
-    deviceAllowed = prepareDeviceCompilePlan(project,&compilePlan,&deviceError,&compileIssue); //20261113-11 change: Source and device eligibility are independent.
-    if (deviceAllowed && !defaultsAllowed)
-    {
-        deviceAllowed = false;
-        deviceError = defaultsError;
-    }
-    //20261127-2 change: The compiler's plan owns object and language limits, including pages with zero objects.
-    if (deviceAllowed && !addressCompiler.prepare(project, &scan, &deviceError))
-    {
-        deviceAllowed = false; // Pure offline preparation also identifies known unsupported connection routes.
+    if (project.pageCount() > 1) { //20261129-18 change
+        // Use the same whole-project gate as download because the single-page plan cannot describe this layout.
+        deviceAllowed = buildProjectPayload(project, &multiPagePayloads, &deviceError, &compileIssue);
+    } else {
+        deviceAllowed = prepareDeviceCompilePlan(project, &compilePlan, &deviceError, &compileIssue);
+        defaultsAllowed = project.nativeSourceSnapshot.isEmpty() ||
+                          nativeProjectUsesSupportedDeviceDefaults(project.nativeSourceSnapshot, &defaultsError);
+        if (deviceAllowed && !defaultsAllowed) {
+            deviceAllowed = false;
+            deviceError = defaultsError;
+        }
+        if (deviceAllowed && !addressCompiler.prepare(project, &scan, &deviceError)) {
+            deviceAllowed = false;
+        }
     }
     target.insert(QStringLiteral("model"), project.targetModel);
-    target.insert(QStringLiteral("knownBackend"), targetAllowed ? project.targetModel + QStringLiteral("-single-page") : QString()); //20261122-3 change
+    target.insert(QStringLiteral("knownBackend"), targetAllowed ? project.targetModel +
+                  (project.pageCount() == 2 && deviceAllowed ? QStringLiteral("-two-page") : QStringLiteral("-single-page"))
+                  : QString()); //20261129-18 change
     target.insert(QStringLiteral("firmwareVersionConfirmed"), false);
     target.insert(QStringLiteral("sourceVersion"), 122);
     result.insert(QStringLiteral("target"), target);
@@ -79,7 +85,7 @@ QJsonObject describeProjectCapabilities(const HmiProject &project) //20261110-5 
     device.insert(QStringLiteral("usbAccessed"), false);
     result.insert(QStringLiteral("deviceCompile"), device);
     limits.append(QStringLiteral("Eligibility does not establish all field semantics, original rendering or physical touch acceptance."));
-    limits.append(QStringLiteral("Multi-page device records and active new configuration nodes remain unsupported."));
+    limits.append(QStringLiteral("Multi-page device support is limited to the verified AMZ two-page navigation layout.")); //20261129-18 change
     limits.append(QStringLiteral("Object/language limits describe this Lite backend, not original firmware maxima."));
     result.insert(QStringLiteral("limits"), limits);
     return result;

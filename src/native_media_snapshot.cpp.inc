@@ -414,6 +414,7 @@ static bool buildNativeMediaSnapshot(const QByteArray &source, QByteArray *archi
     QByteArray snapshot = source;
     QByteArray compressed, directoryWire, filenameWire;
     bool startupPage = false;
+    u32 count; //20261129-18 add
 
     if (archive == nullptr || !inspectNativeProjectEnvelope(source, &envelope, error) ||
         !inspectNativeProjectSourceFields(source, &fields, error)) {
@@ -428,11 +429,16 @@ static bool buildNativeMediaSnapshot(const QByteArray &source, QByteArray *archi
         if (field.path == QStringLiteral("trailer.settings.1")) { filename = field; }
         if (field.path == QStringLiteral("startup.head.0")) { startupPage = true; }
     }
-    if (envelope.version != 122 || startupPage || pageCount.end - pageCount.start != 4 ||
-        source.mid(pageCount.start, 4) != QByteArray::fromHex("00000001")) {
-        if (error != nullptr) { *error = QStringLiteral("原厂介质工程归档仅核定 V122 单个普通画面。"); }
+    if (envelope.version != 122 || startupPage || pageCount.end - pageCount.start != 4) { //20261129-18 change
+        if (error != nullptr) { *error = QStringLiteral("原厂介质工程归档需要 V122 普通画面布局。"); }
         return false;
     }
+    count = qFromBigEndian<u32>(source.constData() + pageCount.start);
+    if (count != 1 && count != 2) {
+        if (error != nullptr) { *error = QStringLiteral("原厂介质工程归档仅核定单页和受支持的双画面工程。"); }
+        return false;
+    }
+    if (count == 2 && !nativeProjectUsesSupportedDeviceDefaults(source, error)) { return false; }
     if (currentPage.kind != 'q' || pageName.kind != 'q' || directory.kind != 'q') {
         if (error != nullptr) { *error = QStringLiteral("介质工程归档缺少原厂页面名或目录字段。"); }
         return false;

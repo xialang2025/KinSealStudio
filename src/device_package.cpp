@@ -14,6 +14,7 @@
 #include <QSaveFile>
 #include <QTemporaryDir>
 #include <QtEndian>
+#include <algorithm> //20261129-18 add
 #include <cmath> //20261129-3 add
 #include <cstring> //20261128-12 add
 #include <memory>
@@ -21,6 +22,8 @@
 using u16 = unsigned short;
 using u32 = unsigned int;
 using u8 = unsigned char;
+
+#include "native_dual_page_payload.cpp.inc" //20261129-18 add
 
 //20261113-11 add: Names are fixed by segment identity, never supplied by a manifest path.
 static const char *packageNames[] = {"SysPara.dat","SheetPara.dat","AlarmPara.dat","Collect.dat","AddrPara.dat",
@@ -283,13 +286,14 @@ bool applyNativeControlPixelPadding(const QByteArray &background, const QByteArr
 }
 
 /******************************************************************************
- * Function Name   : validateDevicePayloadStructure
+ * Function Name   : validateDevicePageStructure
  * Description     : Cross-check segment counts, control raw offsets, every frame, padding, and all single-page image indexes.
  * Input Parameters: payloads, error
  * Return Value    : True when the established ten/twelve/fourteen-segment structure closes.
  * Date            : 2026.11.13
  ******************************************************************************/
-bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString *error) //20261113-11 add
+static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int projectPages,
+                                        QString *error) //20261129-18 change
 {
     const bool staticMacros = hasStaticMacroPayloads(payloads); //20261123-22 add
     QVector<HmiDownloadStep> steps;
@@ -330,7 +334,8 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
         }
     }
     if (!packageSnapshotKind(payloads[7],&snapshotKind,error)) { return false; }
-    if (payloads[0].size() != 4998 || payloads[1].size() != 72 || payloads[5].size() < 2400 || (payloads[5].size()-2400)%12 != 0)
+    if (payloads[0].size() != 4998 || payloads[0].at(0x14) != 1 || payloads[1].size() != 72 ||
+        payloads[5].size() < 2400 || (payloads[5].size()-2400)%12 != 0) //20261129-18 change
     { return packageFailure(error,QStringLiteral("设备段头长度或图像索引长度错误。")); }
     if (!validateMacroSchedulePayloads(payloads, staticMacros, error)) { return false; } //20261123-22 add
     if (!decodePackageFrame(payloads[8],768000)) { return packageFailure(error,QStringLiteral("页面背景LZO解压长度错误。")); }
@@ -362,7 +367,7 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
         type = static_cast<unsigned char>(record.at(0)); subtype = qFromLittleEndian<u16>(record.constData()+0x106); // The following byte is a macro flag, not the high byte of a u32 type.
         if ((type != 10 && type != 11 && type != 12 && type != 15 && type != 16 && type != 17 && //20261129-8 change
              type != 28 && type != 34 && type != 35 && type != 52) ||
-            (type == 10 && subtype != 0 && subtype != 1 && subtype != 3 && subtype != 4 && subtype != 5) || //20261129-9 change
+            (type == 10 && subtype > 5) || //20261129-18 change
             u32(qFromLittleEndian<u16>(record.constData()+4))+qFromLittleEndian<u16>(record.constData()+8) > 800 ||
             u32(qFromLittleEndian<u16>(record.constData()+6))+qFromLittleEndian<u16>(record.constData()+10) > 480)
         { return packageFailure(error,QStringLiteral("控制记录type/subtype或屏内几何尚未支持。")); }
@@ -373,6 +378,17 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
         // A type-35 record and its language-major text table must be present together.
         if ((type == 35) != (payloads.size() == 13) || ((type == 35 || type == 52) && (count != 1 || objectBytes != frameBytes))) {
             return packageFailure(error, QStringLiteral("消息或二维码记录与专用文件布局或单帧尺寸不符。"));
+        }
+        if (type == 10 && subtype == 2) { //20261129-18 add
+            if (payloads.size() != 12 || objectBytes != frameBytes || record.at(1) != 0 ||
+                record.at(0x14) != 0 || record.at(0x15) != 0 || record.at(0x16) != 0 ||
+                record.at(0x103) != 0 || record.at(0x10a) != 0 || record.at(0x10b) != 0 ||
+                u8(record.at(0x10c)) > 1 || u8(record.at(0x10d)) > 1 || record.at(0x1bd) != 0 ||
+                packageU32(record, 0x118) > 1 || packageU32(record, 0x120) >= u32(projectPages) ||
+                packageU32(record, 0x124) < 1 || packageU32(record, 0x124) > 8 ||
+                qFromLittleEndian<u16>(payloads[0].constData() + 2174) != 1) {
+                return packageFailure(error, QStringLiteral("画面按钮的图像、权限、跳转目标或操作超出已验证范围。"));
+            }
         }
         if (type == 10 && subtype == 5) { //20261129-9 add
             const u8 linked = u8(record.at(0x10c));
@@ -558,6 +574,103 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
     if (pictureIndex != pictureCount || compressedOffset != u32(payloads[11].size()) || rawOffset != qFromLittleEndian<u32>(payloads[1].constData()+0x44))
     { return packageFailure(error,QStringLiteral("图帧累计数量、压缩偏移或页面raw总量不一致。")); }
     return true;
+}
+
+/******************************************************************************
+ * Function Name   : validateDualScreenTargets
+ * Description     : Check each emitted navigation control against the editable source order and target page ID.
+ * Input Parameters: ordinary page source, canonical project order, validated page members, error
+ * Return Value    : True when every source screen button has a matching device action.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool validateDualScreenTargets(const HmiPage &page, const QStringList &order,
+                                      const QVector<QByteArray> &members, QString *error) //20261129-18 add
+{
+    QList<const HmiObject *> buttons;
+    QByteArrayView records;
+    const char *record;
+    const ScreenButtonProperties *screen;
+    int expected = 0;
+    int target;
+    qsizetype offset;
+
+    for (const HmiObject &object : page.objects) {
+        if (object.type == QStringLiteral("screen")) { buttons.append(&object); }
+    }
+    std::stable_sort(buttons.begin(), buttons.end(), [](const HmiObject *left, const HmiObject *right) {
+        return left->layer < right->layer;
+    });
+    if (members.size() == NativeDualPage::DynamicMembers) {
+        records = members.at(NativeDualPage::Controls);
+    }
+    for (offset = 0; offset < records.size(); offset += NativeDualPage::ControlStride) {
+        record = records.data() + offset;
+        if (record[0] != 10 || qFromLittleEndian<u16>(record + 0x106) != 2) { continue; }
+        if (expected >= buttons.size()) {
+            return packageFailure(error, QStringLiteral("双画面设备表含源工程中没有的画面按钮。"));
+        }
+        screen = &buttons.at(expected++)->screenButton;
+        target = screen->screenPageId.isEmpty() ? 0 : order.indexOf(screen->screenPageId);
+        if (target < 0 || qFromLittleEndian<u32>(record + 0x120) != u32(target) ||
+            qFromLittleEndian<u32>(record + 0x118) != u32(screen->action) ||
+            qFromLittleEndian<u32>(record + 0x124) != u32(screen->newLevel) ||
+            record[0x10c] != char(screen->requireLogin) || record[0x10d] != char(screen->changeLevel)) {
+            return packageFailure(error, QStringLiteral("双画面设备表中的跳转索引或权限与源按钮不一致。"));
+        }
+    }
+    if (expected != buttons.size()) {
+        return packageFailure(error, QStringLiteral("双画面设备表缺少源工程中的画面按钮。"));
+    }
+    return true;
+}
+
+/******************************************************************************
+ * Function Name   : validateDevicePayloadStructure
+ * Description     : Validate every page within one complete device package.
+ * Input Parameters: complete member array, error
+ * Return Value    : True only for a complete single or verified dual-page topology.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString *error) //20261129-18 change
+{
+    QVector<QByteArray> first;
+    QVector<QByteArray> second;
+    QByteArray source;
+    QJsonDocument json;
+    HmiProject project;
+    QList<HmiPage> pages;
+    QMap<QString, int> numbers;
+    int index;
+
+    if (payloads.size() >= 2 && payloads.at(1).size() == 144) {
+        if (!splitNativeDualPagePayload(payloads, &first, &second, error) ||
+            !validateDevicePageStructure(first, 2, error) || !validateDevicePageStructure(second, 2, error)) {
+            return false;
+        }
+        // Both views independently validate frame bytes. The whole editable archive proves their original numbers and startup selection.
+        source = qUncompress(payloads.at(NativeDualPage::Archive));
+        json = QJsonDocument::fromJson(source);
+        if (json.isObject() && json.object().value(QStringLiteral("format")).toString() == QStringLiteral("KinSealStudio-Prototype")) {
+            if (!HmiProject::fromJson(json.object(), &project, error)) { return false; }
+        } else if (!importNativeProjectSource(source, &project, error)) {
+            return false;
+        }
+        pages = project.allPages();
+        if (!isAmz070Target(project.targetModel) || pages.size() != 2 ||
+            pages.at(u8(payloads.at(0).at(2))).id != project.startupPageId) {
+            return packageFailure(error, QStringLiteral("双画面归档的型号、画面数或启动画面与设备表不一致。"));
+        }
+        numbers = project.screenAndWindowNumbers();
+        for (index = 0; index < pages.size(); ++index) {
+            if (pages.at(index).kind != QStringLiteral("normal") ||
+                numbers.value(pages.at(index).id, -1) != u8(payloads.at(1).at(index * 72 + 4))) {
+                return packageFailure(error, QStringLiteral("双画面归档的画面类型或编号与设备表不一致。"));
+            }
+        }
+        return validateDualScreenTargets(pages.at(0), project.pageOrder, first, error) &&
+               validateDualScreenTargets(pages.at(1), project.pageOrder, second, error);
+    }
+    return validateDevicePageStructure(payloads, 1, error);
 }
 
 /******************************************************************************

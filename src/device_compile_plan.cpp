@@ -341,6 +341,18 @@ bool prepareDeviceCompilePlan(const HmiProject &project, DeviceCompilePlan *plan
                 QStringLiteral("按钮已启用宏，但尚未选择宏。请指定宏或取消执行宏后再编译。"),error,issue);
         }
         if (object.type == QStringLiteral("text") || object.type == QStringLiteral("switch")) { continue; }
+        if (object.type == QStringLiteral("screen")) { //20261129-18 add
+            const ScreenButtonProperties &screen = object.screenButton;
+            const BitButtonProperties &common = screen.common;
+            if (!isAmz070Target(project.targetModel) || project.languages.size() != 1 ||
+                screen.action > 1 || common.indicator || common.notice || common.states[0].flash ||
+                common.pressTimeEnabled || common.visibility.visibilityEnabled || common.touch.visibilityEnabled) {
+                return compilationIssue(project, object, QStringLiteral("screenButton"), screen.action,
+                    QStringLiteral("AMZ 设备画面按钮支持单语言普通画面跳转及返回。监视、通知、条件、闪烁和延时仍待核验。"),
+                    error, issue);
+            }
+            continue;
+        }
         if (object.hasAppearanceFlip()) //20261124-15 add
         {
             return compilationIssue(project, object, QStringLiteral("appearance.flip"), true,
@@ -434,7 +446,8 @@ bool prepareDeviceCompilePlan(const HmiProject &project, DeviceCompilePlan *plan
                 for (qsizetype previousIndex = 0; previousIndex < index; ++previousIndex)
                 {
                     const HmiObject &underlying = prepared.objects.at(previousIndex);
-                    if (underlying.type == QStringLiteral("switch") && stroke.intersects(QRectF(underlying.geometry)))
+                    if ((underlying.type == QStringLiteral("switch") || underlying.type == QStringLiteral("screen")) &&
+                        stroke.intersects(QRectF(underlying.geometry))) //20261129-18 change
                     {
                         return compilationIssue(project, object, QStringLiteral("geometry.overlap"), underlying.id,
                             QStringLiteral("曲线覆盖动态控件的设备层叠尚未核定。请调整图层或位置。"), error, issue);

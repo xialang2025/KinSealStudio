@@ -998,6 +998,8 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_bar_chart_payload.cpp.inc" //20261129-8 add
 #include "native_meter_chart_payload.cpp.inc" //20261129-11 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
+#include "native_screen_button_control.cpp.inc" //20261129-18 add
+#include "native_dual_page_payload.cpp.inc" //20261129-18 add
 #include "native_value_record.cpp.inc" //20261128-31 add
 #include "native_picture_payload.cpp.inc" //20261128-21 add
 #include "native_message_payload.cpp.inc" //20261128-24 add
@@ -1134,7 +1136,8 @@ static bool buildDeviceValueDisplayPayload(const HmiProject &project, QVector<QB
  * Date            : 2026.11.09
  ******************************************************************************/
 static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteArray> *payloads,
-                                       QString *error, QJsonObject *issue, bool createdDrawing, bool reopenedProject) //20261128-37 change: Rasterize only after the original compiler's half-pixel quantization boundary.
+                                       QString *error, QJsonObject *issue, bool createdDrawing, bool reopenedProject,
+                                       const QMap<QString, int> &screenTargets) //20261129-18 change
 {
     DeviceCompilePlan compilePlan; //20261113-11 add: Freeze bounded semantics before the existing five-family compilers run.
     QVector<QByteArray> generated;
@@ -1181,6 +1184,7 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
     bool hasSwitch;
     bool secondStateActive;
     bool shareFrames; //20261128-16 add
+    int screenTarget; //20261129-18 add
 
     if (issue != nullptr) { *issue = {}; } //20261125-84 add: Locations are scoped to one compilation.
     if (payloads == nullptr || !prepareDeviceCompilePlan(project,&compilePlan,error,issue)) { return false; } //20261113-11 add
@@ -1328,6 +1332,40 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
             ++controlCount;
             pictureCount += sprites.lengthRecords.size() / 12;
         }
+        else if (object.type == QStringLiteral("screen")) //20261129-18 add
+        {
+            underlay = image.copy(object.geometry);
+            overlays.clear();
+            needsUnderlay = bitButtonNeedsUnderlay(object.screenButton.common.states[0], object.geometry.size());
+            for (relatedIndex = 0; relatedIndex < objects.size(); ++relatedIndex) {
+                related = objects.at(relatedIndex);
+                if (!related.geometry.intersects(object.geometry)) { continue; }
+                if (relatedIndex < objectIndex && needsUnderlay &&
+                    (related.type == QStringLiteral("switch") || related.type == QStringLiteral("screen") ||
+                     related.type == QStringLiteral("multistate"))) {
+                    if (error != nullptr) { *error = QStringLiteral("画面按钮的透明底图不能与下层动态对象重叠。"); }
+                    return false;
+                }
+                if (relatedIndex > objectIndex && related.type == QStringLiteral("text")) { overlays.append(related); }
+            }
+            sprites = BitButtonSpriteSet();
+            if (!buildNativeScreenButtonSprites(object, backgroundLanguage, &sprites, error, underlay, overlays)) {
+                return false;
+            }
+            options = NativeBitButtonControlOptions();
+            options.uncompressedPixelOffset = rawOffset;
+            options.uncompressedPixelBytes = sprites.rawLength;
+            screenTarget = screenTargets.value(object.id, 0);
+            if (!buildNativeScreenButtonControl(object, options, screenTarget, &record, error)) {
+                return false;
+            }
+            controls.append(record);
+            pictures.append(sprites.pixelData);
+            pictureRecords.append(sprites.lengthRecords);
+            rawOffset += sprites.rawLength;
+            ++controlCount;
+            pictureCount += sprites.lengthRecords.size() / 12;
+        }
         else if (object.type == QStringLiteral("switch"))
         {
             secondStateActive = object.hasFunctionButtonProperties ? object.functionButton.pressedEffect : //20261110-0 change: Original function buttons retain a hidden ON appearance for pressed frames.
@@ -1350,7 +1388,8 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
             {
                 related = objects.at(relatedIndex);
                 if (!related.geometry.intersects(object.geometry)) { continue; }
-                if (relatedIndex < objectIndex && related.type == QStringLiteral("switch") && needsUnderlay)
+                if (relatedIndex < objectIndex && needsUnderlay && //20261129-18 change
+                    (related.type == QStringLiteral("switch") || related.type == QStringLiteral("screen")))
                 {
                     if (error != nullptr) { *error = QStringLiteral("透明按钮与下层动态按钮重叠的设备合成尚未恢复，未打开USB。"); } //20261109-6 change
                     return false;
@@ -1550,7 +1589,8 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
         generated.append(macros.marcoVar);
         generated.append(macros.marcoRun);
     }
-    if (!validateDevicePayloadStructure(generated,error)) //20261123-22 change: Offline validation selects either the observed wire plan or static macro files.
+    // A projected page can reference another slot. Its record is validated with the complete page table after joining.
+    if (screenTargets.isEmpty() && !validateDevicePayloadStructure(generated,error)) //20261129-18 change
     {
         return false;
     }
@@ -2148,20 +2188,21 @@ bool downloadSingleTextProject(const HmiProject &project, QString *error) //2026
 }
 
 /******************************************************************************
- * Function Name   : buildProjectPayload
+ * Function Name   : buildSinglePageProjectPayload
  * Description     : Quantize native fractional scene positions for device pixels while retaining the exact editable project snapshot.
- * Input Parameters: project, payloads, error, issue
- * Return Value    : True with a complete offline payload; failed preparation preserves output data.
- * Date            : 2026.11.25
+ * Input Parameters: projected ordinary page, output, issue, draw state, resolved screen targets
+ * Return Value    : True with a complete local payload; failed preparation preserves output data.
+ * Date            : 2026.11.29
  ******************************************************************************/
-bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payloads, QString *error, QJsonObject *issue, bool createdDrawing, bool reopenedProject) //20261128-37 change
+static bool buildSinglePageProjectPayload(const HmiProject &project, QVector<QByteArray> *payloads,
+                                          QString *error, QJsonObject *issue, bool createdDrawing,
+                                          bool reopenedProject, const QMap<QString, int> &screenTargets) //20261129-18 change
 {
     HmiProject raster;
     QVector<QByteArray> generated;
     int index;
     bool quantized;
 
-    if (issue != nullptr) { *issue = {}; } //20261125-84 add: Locations belong only to the current compilation.
     if (payloads == nullptr || !project.validateSinglePageBackend(error)) { return false; }
     raster = project; quantized = false;
     for (index = 0; index < raster.objects.size(); ++index)
@@ -2186,7 +2227,7 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
         raster.objects[index].subpixelOffset = QPointF();
         quantized = true;
     }
-    if (!buildIntegerProjectPayload(raster, &generated, error, issue, createdDrawing, reopenedProject && !quantized)) { return false; }
+    if (!buildIntegerProjectPayload(raster, &generated, error, issue, createdDrawing, reopenedProject && !quantized, screenTargets)) { return false; }
     if (quantized)
     {
         // The firmware consumes integer pixels; the recoverable editor archive keeps the original half-pixel geometry.
@@ -2194,6 +2235,109 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
     }
     *payloads = generated;
     return true;
+}
+
+/******************************************************************************
+ * Function Name   : buildDualPageProjectPayload
+ * Description     : Compile both ordinary AMZ pages with project-level navigation and preserve the whole source.
+ * Input Parameters: project, payloads, diagnostic issue, reopened project context
+ * Return Value    : True when the validated aggregate contains every declared page.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool buildDualPageProjectPayload(const HmiProject &project, QVector<QByteArray> *payloads,
+                                        QString *error, QJsonObject *issue, bool reopenedProject) //20261129-18 add
+{
+    const QList<HmiPage> pages = project.allPages();
+    const QMap<QString, int> numbers = project.screenAndWindowNumbers();
+    HmiProject local;
+    QVector<QByteArray> compiled[2];
+    QVector<QByteArray> complete;
+    QMap<QString, int> screenTargets;
+    QByteArray source;
+    QByteArray archive;
+    int pageIndex;
+    int target;
+    int startup = -1;
+
+    if (!project.validateModel(error)) { return false; }
+    if (!isAmz070Target(project.targetModel) || pages.size() != 2 || project.languages.size() != 1 ||
+        !project.configurationNodes.isEmpty() || !project.references.isEmpty() ||
+        !project.connections.isEmpty() || !project.macros.isEmpty() ||
+        !project.pictures.isEmpty() || !project.animations.isEmpty()) {
+        if (error != nullptr) { *error = QStringLiteral("AMZ 双画面编译需要两张普通画面、单语言及无跨页资源的本地工程。"); }
+        return false;
+    }
+    if (!project.nativeSourceSnapshot.isEmpty()) {
+        if (!exportNativeProjectSource(project, &source, error)) { return false; }
+        archive = qCompress(source, 9);
+    } else {
+        archive = deviceProjectArchive(project);
+    }
+    for (pageIndex = 0; pageIndex < 2; ++pageIndex) {
+        const HmiPage &page = pages.at(pageIndex);
+        if (page.id == project.startupPageId) { startup = pageIndex; }
+        if (page.kind != QStringLiteral("normal") || page.width != 800 || page.height != 480) {
+            if (error != nullptr) { *error = QStringLiteral("AMZ 双画面编译需要两张 800×480 普通画面。"); }
+            return false;
+        }
+        local = project;
+        if (!local.selectPage(page.id, error)) { return false; }
+        local.inactivePages.clear();
+        local.pageOrder = {page.id};
+        local.startupPageId = page.id;
+        local.activePageNumber.reset();
+        local.nativeSourceSnapshot.clear();
+        if (!source.isEmpty() &&
+            !projectNativeDualPageForDevice(source, pageIndex, &local.nativeSourceSnapshot, error)) {
+            return false;
+        }
+        screenTargets.clear();
+        for (HmiObject &object : local.objects) {
+            if (object.type != QStringLiteral("screen")) { continue; }
+            target = 0;
+            if (object.screenButton.action == 0 || !object.screenButton.screenPageId.isEmpty()) {
+                target = project.pageOrder.indexOf(object.screenButton.screenPageId);
+                if (target < 0) {
+                    if (error != nullptr) { *error = QStringLiteral("画面按钮的目标不在当前工程的画面表中。"); }
+                    return false;
+                }
+            }
+            screenTargets.insert(object.id, target);
+            // Local model validation sees one page. The device record uses the resolved whole-project index.
+            if (object.screenButton.action == 0) { object.screenButton.screenPageId = page.id; }
+        }
+        if (!buildSinglePageProjectPayload(local, &compiled[pageIndex], error, issue, false,
+                                           reopenedProject, screenTargets)) { return false; }
+    }
+    if (!mergeNativeDualPagePayload(compiled[0], compiled[1], numbers.value(pages.at(0).id, -1),
+                                    numbers.value(pages.at(1).id, -1), startup, archive, &complete, error) ||
+        !validateDevicePayloadStructure(complete, error)) {
+        return false;
+    }
+    *payloads = std::move(complete);
+    return true;
+}
+
+/******************************************************************************
+ * Function Name   : buildProjectPayload
+ * Description     : Choose the supported complete project compiler before disk staging or device access.
+ * Input Parameters: project, payloads, error, issue, original rendering context
+ * Return Value    : True for one fully compiled ordinary page or the verified two-page AMZ layout.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payloads, QString *error,
+                         QJsonObject *issue, bool createdDrawing, bool reopenedProject) //20261129-18 change
+{
+    if (issue != nullptr) { *issue = {}; }
+    if (payloads == nullptr) { return false; }
+    if (project.pageCount() == 2) {
+        if (createdDrawing) {
+            if (error != nullptr) { *error = QStringLiteral("刚绘制状态的设备重放目前只适用于单页工程。"); }
+            return false;
+        }
+        return buildDualPageProjectPayload(project, payloads, error, issue, reopenedProject);
+    }
+    return buildSinglePageProjectPayload(project, payloads, error, issue, createdDrawing, reopenedProject, {});
 }
 
 /******************************************************************************

@@ -4359,15 +4359,41 @@ static bool supportsUnassignedSerialDefaults(const SourceDocument &document,
 #include "native_system_settings.cpp.inc" //20261128-10 add
 
 /******************************************************************************
+ * Function Name   : supportsNativeLocalNavigationProfile
+ * Description     : Verify the observed local serial profile for one AMZ screen button.
+ * Input Parameters: verified source fields, normalized configuration digest
+ * Return Value    : True for an ungated local jump or return with no external consumers.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool supportsNativeLocalNavigationProfile(const SourceDocument &document, const QByteArray &digest) //20261129-18 add
+{
+    QString prefix;
+    int action;
+
+    if (digest != QByteArrayLiteral("d44eb75f7476affc81162f95f805302932771ed3b716b225c0ae3c39fd692ae9") ||
+        !isAmz070Target(document.value(QStringLiteral("system.identity.1")).toString()) ||
+        document.objectPrefixes.size() != 1 || !hasLocalStaticSystemPage(document, {10})) {
+        return false;
+    }
+    prefix = document.objectPrefixes.first();
+    action = document.value(prefix + QStringLiteral("screen.2")).toInt();
+    return document.value(prefix + QStringLiteral("switch.mode")).toInt() == 2 && action >= 0 && action <= 1 &&
+           document.value(prefix + QStringLiteral("switch.22c.1")).toInt() == 0 &&
+           document.value(prefix + QStringLiteral("switch.248.5")).toInt() == 0 &&
+           document.value(prefix + QStringLiteral("switch.254.1")).toInt() == 0 &&
+           document.value(prefix + QStringLiteral("common.58.2")).toInt() == 0 &&
+           document.value(prefix + QStringLiteral("common.118.1")).toInt() == 0;
+}
+
+/******************************************************************************
  * Function Name   : validateNativeDeviceSystem
  * Description     : Restrict device compilation to independently verified native configuration bytes.
- * Input Parameters: data, optional output system segment, error
+ * Input Parameters: parsed native document, optional output system segment, error
  * Return Value    : True for the observed system and project configuration fingerprints.
  * Date            : 2026.11.09
  ******************************************************************************/
-static bool validateNativeDeviceSystem(const QByteArray &data, QByteArray *systemSegment, QString *error) //20261128-10 change
+static bool validateNativeDeviceSystem(const SourceDocument &document, QByteArray *systemSegment, QString *error) //20261129-18 change
 {
-    SourceDocument document(data);
     qsizetype systemStart;
     qsizetype configStart;
     qsizetype configEnd;
@@ -4394,9 +4420,6 @@ static bool validateNativeDeviceSystem(const QByteArray &data, QByteArray *syste
     int userLevel;
     int hexAddress;
 
-    if (!document.parse()) {
-        return fail(error, document.error);
-    }
     screensaver = document.value(QStringLiteral("config.head.5")).toInt();
     flicker = document.value(QStringLiteral("config.head.6")).toInt();
     sound = document.value(QStringLiteral("config.head.8")).toInt();
@@ -4543,6 +4566,7 @@ static bool validateNativeDeviceSystem(const QByteArray &data, QByteArray *syste
         (configHash != QByteArray("ca3da07ec299bf5bedab28b73682a1b8ea0ee4867413dfc1a1ca4e91fda3c6ba") &&
          !supportsUnassignedSerialDefaults(document, configHash) &&
          !supportsNativeSystemDialogProfile(document, configHash) &&
+         !supportsNativeLocalNavigationProfile(document, configHash) && //20261129-18 add
          !supportsReopenedStaticDrawing(document, updates, configStart, configEnd) && //20261128-40 add
          !applyNativeLocalPageIoProfile(document, updates, configStart, configEnd, systemSegment))) { //20261128-17 change
         return fail(error, QStringLiteral("该原生工程的系统、通信、语言或工程配置与已验证设备默认配置不同；可保留原始快照，但不能用默认系统段覆盖后下载。"));
@@ -4559,18 +4583,6 @@ static bool validateNativeDeviceSystem(const QByteArray &data, QByteArray *syste
 }
 
 /******************************************************************************
- * Function Name   : nativeProjectUsesSupportedDeviceDefaults
- * Description     : Validate the complete configuration before any device data is produced.
- * Input Parameters: data, error
- * Return Value    : True for a supported configuration and parameter range.
- * Date            : 2026.11.28
- ******************************************************************************/
-bool nativeProjectUsesSupportedDeviceDefaults(const QByteArray &data, QString *error) //20261128-10 change
-{
-    return validateNativeDeviceSystem(data, nullptr, error);
-}
-
-/******************************************************************************
  * Function Name   : applyNativeDeviceSystemSettings
  * Description     : Transfer supported source system options to a prepared V122 device segment.
  * Input Parameters: source snapshot, system segment, error
@@ -4579,13 +4591,18 @@ bool nativeProjectUsesSupportedDeviceDefaults(const QByteArray &data, QString *e
  ******************************************************************************/
 bool applyNativeDeviceSystemSettings(const QByteArray &source, QByteArray *systemSegment, QString *error) //20261128-10 add
 {
+    SourceDocument document(source); //20261129-18 add
+
     if (source.isEmpty()) {
         return true;
     }
     if (systemSegment == nullptr || systemSegment->size() != 4998) {
         return fail(error, QStringLiteral("原厂系统参数段长度必须为 4998 字节。"));
     }
-    return validateNativeDeviceSystem(source, systemSegment, error);
+    if (!document.parse()) {
+        return fail(error, document.error);
+    }
+    return validateNativeDeviceSystem(document, systemSegment, error); //20261129-18 change
 }
 
 /******************************************************************************
@@ -4848,6 +4865,94 @@ bool writeNativeSourceAddress(const NativeSourceAddress &address, QByteArray *da
 #include "native_multipage_source.cpp.inc" //20261127-8 add
 
 /******************************************************************************
+ * Function Name   : validateNativeDualPageSource
+ * Description     : Require the whole retained AMZ project to satisfy the supported dual-page topology.
+ * Input Parameters: parsed source document, diagnostic
+ * Return Value    : True only for two eligible ordinary navigation pages.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool validateNativeDualPageSource(const SourceDocument &document, QString *error) //20261129-18 add
+{
+    HmiProject complete;
+
+    if (document.values.contains(QStringLiteral("startup.head.0")) || !isNativeDualScreenTopology(document)) {
+        return fail(error, QStringLiteral("设备配置投影只接收两张已核实的 AMZ 普通画面。"));
+    }
+    return importOrdinaryPages(document, &complete, error);
+}
+
+/******************************************************************************
+ * Function Name   : validatedNativeDeviceProjection
+ * Description     : Check the observed system settings before publishing a temporary page snapshot.
+ * Input Parameters: full source document, page list index, optional output bytes, diagnostic
+ * Return Value    : True after full system validation of the page.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool validatedNativeDeviceProjection(const SourceDocument &original, int index, QByteArray *local,
+                                            QString *error) //20261129-18 add
+{
+    HmiProject projected;
+
+    if (!nativePageProjection(original, index, &projected, error, true)) {
+        return false;
+    }
+    SourceDocument document(projected.nativeSourceSnapshot);
+    if (!document.parse()) {
+        return fail(error, document.error);
+    }
+    if (!validateNativeDeviceSystem(document, nullptr, error)) {
+        return false;
+    }
+    if (local != nullptr) {
+        *local = projected.nativeSourceSnapshot;
+    }
+    return true;
+}
+
+/******************************************************************************
+ * Function Name   : projectNativeDualPageForDevice
+ * Description     : Obtain the validated temporary snapshot for one page in a complete AMZ device build.
+ * Input Parameters: retained two-page source, page list index, output bytes, diagnostic
+ * Return Value    : True with a single-page projection for device system settings.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool projectNativeDualPageForDevice(const QByteArray &source, int index, QByteArray *local,
+                                    QString *error) //20261129-18 add
+{
+    SourceDocument document(source);
+
+    if (local == nullptr || index < 0 || index > 1) {
+        return fail(error, QStringLiteral("双页设备配置投影的页索引或输出无效。"));
+    }
+    if (!document.parse()) {
+        return fail(error, document.error);
+    }
+    return validateNativeDualPageSource(document, error) && validatedNativeDeviceProjection(document, index, local, error);
+}
+
+/******************************************************************************
+ * Function Name   : nativeProjectUsesSupportedDeviceDefaults
+ * Description     : Validate one page or both members of a supported complete AMZ navigation project.
+ * Input Parameters: retained source bytes, diagnostic
+ * Return Value    : True for supported system settings on every page.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool nativeProjectUsesSupportedDeviceDefaults(const QByteArray &data, QString *error) //20261129-18 change
+{
+    SourceDocument document(data);
+
+    if (!document.parse()) {
+        return fail(error, document.error);
+    }
+    if (isNativeDualScreenTopology(document)) {
+        return validateNativeDualPageSource(document, error) &&
+               validatedNativeDeviceProjection(document, 0, nullptr, error) &&
+               validatedNativeDeviceProjection(document, 1, nullptr, error);
+    }
+    return validateNativeDeviceSystem(document, nullptr, error);
+}
+
+/******************************************************************************
  * Function Name   : importNativeProjectSource
  * Description     : Import recovered single-page switch-family and static-text source records transactionally.
  * Input Parameters: data, project, error
@@ -4870,12 +4975,6 @@ bool importNativeProjectSource(const QByteArray &data, HmiProject *project,
     }
     if (document.value(QStringLiteral("project.pages.count")).toInt() > 1) //20261127-8 add
     {
-        for (const QString &prefix : document.objectPrefixes) { //20261129-12 add
-            if (document.value(prefix + QStringLiteral("type")).toInt() == 10 &&
-                document.value(prefix + QStringLiteral("switch.mode")).toInt() == 2) {
-                return fail(error, QStringLiteral("原厂多页画面按钮的目标索引还未核实，请在原厂源工程窗口完整保留。"));
-            }
-        }
         return importOrdinaryPages(document, project, error);
     }
     return sourceProject(document, project, error);
@@ -5183,15 +5282,18 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
     }
     if (project.pageCount() > 1) //20261127-8 add
     {
-        for (const HmiPage &page : project.allPages()) { //20261129-12 add
+        bool hasScreenButtons = false; //20261129-18 add
+        for (const HmiPage &page : project.allPages()) {
             for (const HmiObject &object : page.objects) {
-                if (object.type == QStringLiteral("screen")) {
-                    return fail(error, QStringLiteral("原厂多页画面按钮的目标索引还未核实，请保存为 KSP。"));
-                }
+                hasScreenButtons = hasScreenButtons || object.type == QStringLiteral("screen");
             }
         }
-        if (project.nativeSourceSnapshot.isEmpty()) { return extendOrdinaryPageSource(project, 1, data, error); }
-        if (!document.parse()) { return fail(error, document.error); }
+        if (project.nativeSourceSnapshot.isEmpty() && !hasScreenButtons) { return extendOrdinaryPageSource(project, 1, data, error); }
+        if (project.nativeSourceSnapshot.isEmpty() || !document.parse()) { return fail(error, document.error.isEmpty()
+            ? QStringLiteral("双页画面按钮需要已核实的原厂 SM。") : document.error); }
+        if (hasScreenButtons && (project.pageCount() != 2 || !isNativeDualScreenTopology(document))) {
+            return fail(error, QStringLiteral("目前仅支持保留 000、009 两个普通页的画面按钮源工程。"));
+        }
         if (project.pageCount() > document.value(QStringLiteral("project.pages.count")).toInt())
         {
             return extendOrdinaryPageSource(project, document.value(QStringLiteral("project.pages.count")).toInt(), data, error);

@@ -13,6 +13,43 @@ QString nativePagePath(int index)
 }
 
 /******************************************************************************
+ * Function Name   : nativeDualScreenPrefix
+ * Description     : Find the standalone screen button on either witnessed ordinary page.
+ * Input Parameters: serialized page index
+ * Return Value    : Source prefix for its only top-level object.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+QString nativeDualScreenPrefix(int index) //20261129-18 add
+{
+    return index == 0 ? QStringLiteral("object[0].") : nativePagePath(index) + QStringLiteral(".object[0].");
+}
+
+/******************************************************************************
+ * Function Name   : isNativeDualScreenTopology
+ * Description     : Recognize the original two ordinary pages and their separate screen buttons.
+ * Input Parameters: fully parsed source document
+ * Return Value    : True for the witnessed 000/009 page sequence.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool isNativeDualScreenTopology(const SourceDocument &document) //20261129-18 add
+{
+    if (document.value(QStringLiteral("project.pages.count")).toInt() != 2 ||
+        document.value(QStringLiteral("page.head.19")).toString() != QStringLiteral("000") ||
+        document.value(QStringLiteral("page[1].head.19")).toString() != QStringLiteral("009")) {
+        return false;
+    }
+    for (int i = 0; i < 2; ++i) {
+        const QString root = nativeDualScreenPrefix(i);
+        if (document.value(nativePagePath(i) + QStringLiteral(".objects.count")).toInt() != 1 ||
+            document.value(root + QStringLiteral("type")).toInt() != 10 ||
+            document.value(root + QStringLiteral("switch.mode")).toInt() != 2) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/******************************************************************************
  * Function Name   : nativePageEnd
  * Description     : Find the exclusive end of a complete page including grouped controls.
  * Input Parameters: document, page index
@@ -33,7 +70,8 @@ qsizetype nativePageEnd(const SourceDocument &document, int index)
  * Return Value    : True when all records of the isolated page were read.
  * Date            : 2026.11.27
  ******************************************************************************/
-bool nativePageProjection(const SourceDocument &document, int index, HmiProject *project, QString *error)
+bool nativePageProjection(const SourceDocument &document, int index, HmiProject *project, QString *error,
+                          bool screenPage = false) //20261129-18 change
 {
     SourceUpdates updates(document);
     const QString prefix = nativePagePath(index);
@@ -66,7 +104,18 @@ bool nativePageProjection(const SourceDocument &document, int index, HmiProject 
     }
     // The temporary projection is never returned as the user's source snapshot.
     updates.set(QStringLiteral("project.pages.count"), 1);
-    updates.replacements.insert(allStart, qMakePair(allEnd, document.bytes.mid(start, nativePageEnd(document, index) - start)));
+    if (screenPage) { //20261129-18 add: Normalize only the miniature parser input; the caller restores the real page and target indices.
+        SourceUpdates page(document);
+        const QString root = nativeDualScreenPrefix(index);
+        page.set(prefix + QStringLiteral(".head.19"), QStringLiteral("000"));
+        page.set(root + QStringLiteral("screen.0"), 0);
+        page.set(root + QStringLiteral("screen.1"), name);
+        const QByteArray isolated = page.render(start, nativePageEnd(document, index));
+        if (!page.error.isEmpty()) { return fail(error, page.error); }
+        updates.replacements.insert(allStart, qMakePair(allEnd, isolated));
+    } else {
+        updates.replacements.insert(allStart, qMakePair(allEnd, document.bytes.mid(start, nativePageEnd(document, index) - start)));
+    }
     updates.replacements.insert(mapStart, qMakePair(document.bytes.size(), localMap));
     for (const QString &key : {QStringLiteral("config.head.4"), QStringLiteral("config.head.11"), QStringLiteral("trailer.settings.11")})
     {
@@ -88,14 +137,27 @@ bool importOrdinaryPages(const SourceDocument &document, HmiProject *project, QS
 {
     const int count = document.value(QStringLiteral("project.pages.count")).toInt();
     const QString first = document.value(QStringLiteral("page.head.18")).toString();
+    const QString second = document.value(QStringLiteral("page[1].head.18")).toString();
+    const QString startup = document.value(QStringLiteral("config.head.4")).toString();
+    const bool screenPages = isNativeDualScreenTopology(document); //20261129-18 add
     HmiProject model;
     HmiProject local;
     HmiPage page;
     QSet<int> numbers;
     QString map;
 
-    if (document.value(QStringLiteral("trailer.page-map.count")).toInt() != count || document.value(QStringLiteral("config.head.4")).toString() != first ||
-        document.value(QStringLiteral("config.head.11")).toString() != first || document.value(QStringLiteral("trailer.settings.11")).toString() != first)
+    if (!screenPages) { //20261129-18 add
+        for (const QString &root : document.objectPrefixes) {
+            if (document.value(root + QStringLiteral("type")).toInt() == 10 &&
+                document.value(root + QStringLiteral("switch.mode")).toInt() == 2) {
+                return fail(error, QStringLiteral("该多页画面按钮布局未核实，请用原厂源窗口完整保留。"));
+            }
+        }
+    }
+    // The startup selector can point to the second page independently of the two current-page mirrors.
+    if (document.value(QStringLiteral("trailer.page-map.count")).toInt() != count ||
+        (startup != first && !(screenPages && startup == second)) || (screenPages && first == second) ||
+        document.value(QStringLiteral("config.head.11")).toString() != first || document.value(QStringLiteral("trailer.settings.11")).toString() != first) //20261129-18 change
     {
         return fail(error, QStringLiteral("多页源工程的启动画面或索引表不符合已核实的原厂布局。"));
     }
@@ -106,7 +168,21 @@ bool importOrdinaryPages(const SourceDocument &document, HmiProject *project, QS
         {
             return fail(error, QStringLiteral("多页源工程的页索引对含尚未核实的排列。"));
         }
-        if (!nativePageProjection(document, i, &local, error)) { return false; }
+        if (!nativePageProjection(document, i, &local, error, screenPages)) { return false; } //20261129-18 change
+        if (screenPages) {
+            const QString root = nativeDualScreenPrefix(i);
+            const int target = document.value(root + QStringLiteral("screen.0")).toInt();
+            const QString name = document.value(root + QStringLiteral("screen.1")).toString();
+            if (target < 0 || target > 1 || name != (target == 0 ? first : second) ||
+                local.objects.size() != 1 || local.objects.first().type != QStringLiteral("screen") ||
+                !isAmz070Target(local.targetModel) || local.languages.size() != 1 ||
+                !local.macros.isEmpty() || !local.connections.isEmpty() || !local.configurationNodes.isEmpty() ||
+                !local.pictures.isEmpty() || !local.animations.isEmpty()) {
+                return fail(error, QStringLiteral("双页画面按钮需要已核实的普通页、目标名称与页序对应且无外部资源。"));
+            }
+            local.objects.first().screenButton.screenPageId = QStringLiteral("page-%1").arg(target + 1);
+            local.activePageNumber = i == 0 ? 0 : 9;
+        }
         page = local.allPages().first();
         page.number = local.activePageNumber.value_or(0);
         if (numbers.contains(*page.number)) { return fail(error, QStringLiteral("原厂普通画面编号重复。")); }
@@ -126,6 +202,9 @@ bool importOrdinaryPages(const SourceDocument &document, HmiProject *project, QS
         {
             if (model.nativeSourceWarnings.size() < 128 && !model.nativeSourceWarnings.contains(warning)) { model.nativeSourceWarnings.append(warning); }
         }
+    }
+    if (screenPages && startup == second) {
+        model.startupPageId = QStringLiteral("page-2"); //20261129-18 add
     }
     model.nativeSourceSnapshot = document.bytes;
     if (!model.validateModel(error)) { return false; }
@@ -170,6 +249,7 @@ bool exportOrdinaryPages(const HmiProject &project, const SourceDocument &docume
     QList<HmiPage> pages;
     QJsonObject oldMetadata;
     QJsonObject newMetadata;
+    const bool screenPages = isNativeDualScreenTopology(document); //20261129-18 add
     QMap<QString, QString> pageLabels;
     QMap<QString, QString> localIds;
     QString nativeNumber;
@@ -188,13 +268,43 @@ bool exportOrdinaryPages(const HmiProject &project, const SourceDocument &docume
         return fail(error, QStringLiteral("当前文件密码无法保留到这份原厂 .sm；请保存为受保护的 .ksp。"));
     }
     if (!project.validateModel(error) || !importOrdinaryPages(document, &original, error)) { return false; }
-    if (sourceGlobalProperties(original) != sourceGlobalProperties(project))
+    oldMetadata = sourceGlobalProperties(original);
+    newMetadata = sourceGlobalProperties(project);
+    if (screenPages) { //20261129-18 add
+        oldMetadata.remove(QStringLiteral("startupPageId"));
+        newMetadata.remove(QStringLiteral("startupPageId"));
+    }
+    if (oldMetadata != newMetadata)
     {
         return fail(error, QStringLiteral("多页源写回支持原有普通画面及控件编辑；本次全局设置或页面结构变更尚未核实。"));
     }
     pages = project.allPages();
     previous = original.allPages();
     if (previous.size() != pages.size()) { return fail(error, QStringLiteral("多页源工程的页面数量已改变。")); }
+    if (screenPages) { //20261129-18 add
+        if (pages.at(0).number != 0 || pages.at(1).number != 9 || pages.at(0).name == pages.at(1).name) {
+            return fail(error, QStringLiteral("双页画面按钮源需要保留 000、009 页签及不重复的页面名称。"));
+        }
+        for (int i = 0; i < 2; ++i) {
+            const HmiPage &page = pages.at(i);
+            const HmiObject &before = previous.at(i).objects.first();
+            if (page.objects.size() != 1 || page.objects.first().type != QStringLiteral("screen")) {
+                return fail(error, QStringLiteral("双页原厂源只支持原有独立画面按钮的导航编辑。"));
+            }
+            QJsonObject oldObject = before.toJson();
+            QJsonObject newObject = page.objects.first().toJson();
+            oldObject.remove(QStringLiteral("screenButton"));
+            newObject.remove(QStringLiteral("screenButton"));
+            if (oldObject != newObject) {
+                return fail(error, QStringLiteral("双页画面按钮的几何和根对象属性尚未核实可改写。"));
+            }
+            if (!writeNativeScreenButton(before, page.objects.first(), nativeDualScreenPrefix(i), project,
+                                         updates, nullptr, error)) { return false; }
+            if (page.id == project.startupPageId && page.name != document.value(QStringLiteral("config.head.4")).toString()) {
+                updates.set(QStringLiteral("config.head.4"), page.name);
+            }
+        }
+    }
     if (project.name != original.name) { updates.set(QStringLiteral("trailer.settings.1"), project.name + QStringLiteral(".sm")); }
     for (int i = 0; i < pages.size(); ++i)
     {
@@ -230,12 +340,12 @@ bool exportOrdinaryPages(const HmiProject &project, const SourceDocument &docume
             updates.set(prefix + QStringLiteral(".head.18"), page.name);
             if (i == 0)
             {
-                updates.set(QStringLiteral("config.head.4"), page.name);
+                if (!screenPages) { updates.set(QStringLiteral("config.head.4"), page.name); } //20261129-18 change
                 updates.set(QStringLiteral("config.head.11"), page.name);
                 updates.set(QStringLiteral("trailer.settings.11"), page.name);
             }
         }
-        if (old.toJson().value(QStringLiteral("objects")) == page.toJson().value(QStringLiteral("objects"))) { continue; }
+        if (screenPages || old.toJson().value(QStringLiteral("objects")) == page.toJson().value(QStringLiteral("objects"))) { continue; } //20261129-18 change
         if (!nativePageProjection(document, i, &local, error)) { return false; }
         local.filePassword = project.filePassword;
         localIds.clear();
