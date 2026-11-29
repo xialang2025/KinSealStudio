@@ -1,0 +1,395 @@
+{
+  "scope": "stock ARM loader, local LW poll and text preparation; graphics APIs intercepted",
+  "hardwareAccessed": false,
+  "cases": {
+    "native_default": {
+      "sha256": "fe1fcd7a632751d3791da9a33a18f45d379614393213f904977ecf74db8ce0aa",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    "native_bilingual": {
+      "sha256": "d848138728ffca2fee8d6bf2f4776c62027efb5f1d373c6928481c5dbbd3889e",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            1,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            1,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    "read_only_lw0": {
+      "sha256": "aa3037bce12dcd1e12f4aae77580cf780034dc729fa7b66fd4ce3312810b0a67",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    "read_only_lw321": {
+      "sha256": "023f651031dffbf0e8680bf8d5cf563932319b720e123e3f238a8ea78e89b4ea",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    "read_only_swap_odd": {
+      "sha256": "9487ab0333425746ce9aab5004326aeec2852a37f5f38d96ad9042d2515cf7e8",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "BADC",
+          "font": [
+            0,
+            1,
+            0
+          ],
+          "colorWord": 1193046,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "BADC",
+          "font": [
+            0,
+            1,
+            0
+          ],
+          "colorWord": 1193046,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    "read_only_swap_even": {
+      "sha256": "9e307d50b133727cb5c7bbb6959ccbd320b8f23edc8fdbeb23a519d16e7b7144",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "BADCFE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "BADCFE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    "read_only_255": {
+      "sha256": "5f40c94845801fdbec696ecdccf98488d216b39f36a815527da3763c9ee7091a",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABY",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABY",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    "read_only_255_swapped": {
+      "sha256": "6418daec9a10e50c2f94a7d4fa99160917b7957790b1182e15921e45ef0fb01c",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "BABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABA",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "BABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABA",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    "read_only_256": {
+      "sha256": "bcc178306e146bcd7f5a85450b003f44fea1a3e14b6b98598e23b6953f4e0fb3",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABY",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABY",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    "read_only_256_swapped": {
+      "sha256": "a688358388d28616f1cff5a0ac2f0a13a8282a98ecb5359b68afd35cea494f93",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "BABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABA",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "BABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABA",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    }
+  },
+  "firmwareSha256": {
+    "AMZ070W01": "7f625b7a967c1ecc0ff5db1fba4d6ed68cb1d9474216e87009395f1d53a88db5",
+    "AMT070W124-L800X480R": "74d510f150dc8edadf8e967bdb3c00ca5790ca68b9da6f906125a5234a485c24"
+  },
+  "addressBoundaryProbes": {
+    "amz_last_128_words": {
+      "start": 65408,
+      "textLength": 255
+    },
+    "amz_start_65536": {
+      "localPollBlocked": true
+    },
+    "amt_start_4097": {
+      "localPollBlocked": true
+    }
+  },
+  "sourceImport": {
+    "sourceSha256": "7a50b0774195970418a344cde4204954206265deabad600afb76314a2be94673",
+    "executableSha256": "21b5e7837d7a468fb42636f1a90d260522bec126120580070c3e64b9d41d2dd3",
+    "allowInput": true,
+    "originalSourceSwapBytes": false,
+    "importedSwapBytes": true,
+    "nativeRecordSwapBytes": false,
+    "swapDiffers": true
+  },
+  "emittedCompilerRecords": [
+    {
+      "sourceSha256": "a8238e8621bc55d3450722abd27eb6edeba7d7edee3e50ce5972c23b6b9848fb",
+      "exeSha256": "5f84ac610ea4ac4d710977b730a6cb357dae169e72e91efe2773bea7c05f32fc",
+      "entry": "--compile-project",
+      "recordSha256": "3653afeb322f7c86b480027db44141a1c0fa21ce5a9ef4582dc717b27b5d6eb9",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    {
+      "sourceSha256": "a8238e8621bc55d3450722abd27eb6edeba7d7edee3e50ce5972c23b6b9848fb",
+      "exeSha256": "5f84ac610ea4ac4d710977b730a6cb357dae169e72e91efe2773bea7c05f32fc",
+      "entry": "--compile-native-media-parts",
+      "recordSha256": "3653afeb322f7c86b480027db44141a1c0fa21ce5a9ef4582dc717b27b5d6eb9",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    {
+      "sourceSha256": "a8238e8621bc55d3450722abd27eb6edeba7d7edee3e50ce5972c23b6b9848fb",
+      "exeSha256": "44a6582a1b59301da8e0607d97f883b15e23ecf85876ce9d7c6f15981103d26e",
+      "entry": "--compile-project",
+      "recordSha256": "3653afeb322f7c86b480027db44141a1c0fa21ce5a9ef4582dc717b27b5d6eb9",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    },
+    {
+      "sourceSha256": "a8238e8621bc55d3450722abd27eb6edeba7d7edee3e50ce5972c23b6b9848fb",
+      "exeSha256": "44a6582a1b59301da8e0607d97f883b15e23ecf85876ce9d7c6f15981103d26e",
+      "entry": "--compile-native-media-parts",
+      "recordSha256": "3653afeb322f7c86b480027db44141a1c0fa21ce5a9ef4582dc717b27b5d6eb9",
+      "targetResults": {
+        "AMZ070W01": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        },
+        "AMT070W124-L800X480R": {
+          "text": "ABCDE",
+          "font": [
+            0,
+            0,
+            0
+          ],
+          "colorWord": 0,
+          "alignmentFlags": 14
+        }
+      }
+    }
+  ]
+}

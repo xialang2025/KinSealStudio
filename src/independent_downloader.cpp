@@ -1038,20 +1038,21 @@ static QSet<QString> retainedContinuousDeviceCurves(const HmiProject &project) /
 
 
 /******************************************************************************
- * Function Name   : buildDeviceTimeDisplayPayload
- * Description     : Assemble one normal RTC display using the verified standalone page and frame writers.
+ * Function Name   : buildDeviceValueDisplayPayload
+ * Description     : Assemble one normal value display using the verified standalone page and frame writers.
  * Input Parameters: project, payload destination, diagnostic
  * Return Value    : True after all twelve segments satisfy the normal package checks.
  * Date            : 2026.11.29
  ******************************************************************************/
-static bool buildDeviceTimeDisplayPayload(const HmiProject &project, QVector<QByteArray> *payloads,
-                                         QString *error) //20261129-0 add
+static bool buildDeviceValueDisplayPayload(const HmiProject &project, QVector<QByteArray> *payloads,
+                                          QString *error) //20261129-1 change
 {
     QVector<QByteArray> generated;
     QJsonArray fields;
     QMap<QString, QByteArray> parts;
     QByteArray record;
     QString diagnostic;
+    u32 registerIndex, registerWords, registerLimit;
     u16 initialLanguage;
     int knownBytes;
 
@@ -1062,10 +1063,30 @@ static bool buildDeviceTimeDisplayPayload(const HmiProject &project, QVector<QBy
         !nativeProjectInitialLanguageIndex(project, &initialLanguage, error)) {
         return false;
     }
-    // The ordinary RTC object has no touch, visibility or registered address dependencies.
-    // Keep the native RTC layout flags while initializing inactive descriptors and runtime caches to zero.
+    // Preserve the observed header while initializing inactive descriptors and runtime caches to zero.
     record[3] = char(0x0e);
-    record[0x10b] = 1;
+    if (record.at(0) == 17) {
+        record[0x10b] = 1;
+    } else if (record.at(0) == 12) {
+        record[0x10d] = 1; // The editor links the monitor and dormant input addresses.
+        record[0x10f] = 3;
+        record[0x110] = 1; // Centered I16 display.
+        record[0x255] = 1; // The dormant input descriptor must not be polled.
+    } else {
+        record[0x10c] = 1;
+        record[0x10e] = 1; // Centered ASCII display.
+        record[0x1a9] = 1; // The dormant input descriptor must not be polled.
+    }
+    if (record.at(0) != 17) {
+        registerLimit = isAmz070Target(project.targetModel) ? 65536U : 4096U;
+        registerIndex = qFromLittleEndian<u32>(record.constData() + (record.at(0) == 12 ? 0x180 : 0x140));
+        registerWords = record.at(0) == 12 ? 1U :
+                        (qFromLittleEndian<u16>(record.constData() + 0x12a) + 1U) / 2U;
+        if (quint64(registerIndex) + registerWords > registerLimit) {
+            *error = QStringLiteral("只读显示使用的 LW 字区超过该型号的本地寄存器范围。");
+            return false;
+        }
+    }
     qToLittleEndian<u16>(initialLanguage, generated[0].data() + 2172);
     qToLittleEndian<u16>(u16(project.languages.size()), generated[0].data() + 2174);
     generated[1] = parts.value(QStringLiteral("SheetPara.dat"));
@@ -1155,8 +1176,9 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
             return false;
         }
     }
-    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("time")) {
-        return buildDeviceTimeDisplayPayload(project, payloads, error); //20261129-0 add
+    if (project.objects.size() == 1 && (project.objects.first().type == QStringLiteral("time") ||
+        project.objects.first().type == QStringLiteral("number") || project.objects.first().type == QStringLiteral("ascii"))) {
+        return buildDeviceValueDisplayPayload(project, payloads, error); //20261129-1 change
     }
     if (!project.nativeSourceSnapshot.isEmpty() &&
         !nativeProjectUsesSupportedDeviceDefaults(project.nativeSourceSnapshot, error)) //20261109-0 add
@@ -2095,8 +2117,9 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
         if (raster.objects.at(index).subpixelOffset.isNull()) { continue; }
         // The native type-35 child rectangles and type-52 icon have only been measured on integral device bounds.
         if (raster.objects.at(index).type == QStringLiteral("message") || raster.objects.at(index).type == QStringLiteral("qrcode") ||
-            raster.objects.at(index).type == QStringLiteral("time")) { //20261129-0 change
-            if (error) { *error = QStringLiteral("消息、二维码和时间设备图帧目前需要整数起点。"); }
+            raster.objects.at(index).type == QStringLiteral("time") || raster.objects.at(index).type == QStringLiteral("number") ||
+            raster.objects.at(index).type == QStringLiteral("ascii")) { //20261129-1 change
+            if (error) { *error = QStringLiteral("消息、二维码和数据显示设备图帧目前需要整数起点。"); }
             return false;
         }
         if (raster.objects.at(index).graphic.nativeDrawingDraft && raster.objects.at(index).graphic.points.size() == 2) //20261128-4 add

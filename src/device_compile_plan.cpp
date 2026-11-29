@@ -363,10 +363,16 @@ bool prepareDeviceCompilePlan(const HmiProject &project, DeviceCompilePlan *plan
             }
             continue;
         }
-        if (object.type == QStringLiteral("time")) { //20261129-0 add
-            if (project.objects.size() != 1 || !object.timeDisplay.validate(&diagnostic)) {
-                return compilationIssue(project, object, QStringLiteral("timeDisplay"), object.type,
-                    diagnostic.isEmpty() ? QStringLiteral("时间设备编译目前支持单控件画面。") : diagnostic, error, issue);
+        if (object.type == QStringLiteral("time") || object.type == QStringLiteral("number") ||
+            object.type == QStringLiteral("ascii")) { //20261129-1 change
+            if (project.objects.size() != 1) {
+                return compilationIssue(project, object, QStringLiteral("display.resources"), object.type,
+                    QStringLiteral("数值、ASCII 和时间设备编译目前支持单控件画面。"), error, issue);
+            }
+            if ((object.type == QStringLiteral("number") && object.numberDisplay.allowInput) ||
+                (object.type == QStringLiteral("ascii") && object.asciiDisplay.common.allowInput)) {
+                return compilationIssue(project, object, QStringLiteral("display.allowInput"), true,
+                    QStringLiteral("数值和 ASCII 的设备编译目前支持本地只读显示，输入键盘和写入待验证。"), error, issue);
             }
             continue;
         }

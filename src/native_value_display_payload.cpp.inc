@@ -51,10 +51,20 @@ static bool nativeValueDisplaySourceProfile(const QByteArray &source, const QStr
         } else if (field.path.startsWith(QStringLiteral("object[0].display."))) {
             path = field.path.split(QLatin1Char('.'));
             index = path.at(2).toInt();
-            if (editable.contains(index) || (path.size() == 4 && (path.last() == QStringLiteral("0") || path.last() == QStringLiteral("4")))) {
+            if ((type == QStringLiteral("number") && index == 3) ||
+                (type == QStringLiteral("ascii") && (index == 4 || index == 22))) { //20261129-2 add
+                // Hash the measured original flags so edits retain the structural signature of the same profile.
+                const char witnessed = index == 22 ? 0 : 1;
+                if (field.kind != 'b' || field.end - field.start != 1 || u8(source.at(field.start)) > 1) {
+                    *error = QStringLiteral("数据显示器的输入或字节顺序标志无效。");
+                    return false;
+                }
+                hash.addData(QByteArrayView(&witnessed, 1));
+            } else if (editable.contains(index) || (path.size() == 4 && (path.last() == QStringLiteral("0") || path.last() == QStringLiteral("4")))) {
                 continue; // Typed address slot device, family and register flags remain in the digest.
+            } else {
+                hash.addData(QByteArrayView(source).sliced(field.start, field.end - field.start));
             }
-            hash.addData(QByteArrayView(source).sliced(field.start, field.end - field.start));
         }
     }
     signature = hash.result().toHex();

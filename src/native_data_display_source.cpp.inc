@@ -131,6 +131,7 @@ static bool sourceDataDisplay(const SourceDocument &d, const QString &p, int ind
             n.lowColor = dataDisplayColor(v(15).toString()).name();
         } else {
             object.asciiDisplay.characterCount = v(8).toInt();
+            object.asciiDisplay.swapBytes = v(22).toBool(); //20261129-2 add: The native high/low-byte option is stored in the ASCII record.
         }
     } else {
         time.fontSize = size; time.textColor = fg.name(); time.backgroundColor = bg.name(); time.opacity = v(17).toInt();
@@ -225,7 +226,11 @@ static bool writeNativeDataDisplay(const HmiObject &o, const HmiObject *original
         n1 = mode == 0 ? &o.numberDisplay : &o.asciiDisplay.common;
         a = n0->toJson(); z = n1->toJson();
         allowed = QStringList{QStringLiteral("fontSize"), QStringLiteral("textColor"), QStringLiteral("backgroundColor"),
-                              QStringLiteral("monitorAddress"), QStringLiteral("inputAddress")};
+                              QStringLiteral("monitorAddress"), QStringLiteral("inputAddress"),
+                              QStringLiteral("allowInput")}; //20261129-1 change
+        if (n0->allowInput != n1->allowInput) {
+            u.set(field(mode == 0 ? 3 : 4), n1->allowInput);
+        }
         if (mode == 0) {
             allowed += QStringList{QStringLiteral("totalDigits"), QStringLiteral("decimalDigits")};
         } else {
@@ -233,7 +238,11 @@ static bool writeNativeDataDisplay(const HmiObject &o, const HmiObject *original
             QJsonObject newAscii = o.asciiDisplay.toJson();
             oldAscii.remove(QStringLiteral("common")); newAscii.remove(QStringLiteral("common"));
             oldAscii.remove(QStringLiteral("characterCount")); newAscii.remove(QStringLiteral("characterCount"));
+            oldAscii.remove(QStringLiteral("swapBytes")); newAscii.remove(QStringLiteral("swapBytes")); //20261129-2 add
             if (oldAscii != newAscii) { return fail(error, QStringLiteral("ASCII显示器的编码或输入设置尚不能独立写回。")); }
+            if (o.asciiDisplay.swapBytes != original->asciiDisplay.swapBytes) {
+                u.set(field(22), o.asciiDisplay.swapBytes);
+            }
         }
         size0 = n0->fontSize; size1 = n1->fontSize;
         color0 = n0->textColor; color1 = n1->textColor; back0 = n0->backgroundColor; back1 = n1->backgroundColor;

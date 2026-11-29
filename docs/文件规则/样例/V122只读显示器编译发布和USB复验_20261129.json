@@ -1,0 +1,528 @@
+{
+  "production": {
+    "stats": {
+      "sources": 248,
+      "compiled": 224,
+      "equal": 2213,
+      "common": 2786,
+      "regressed": 0,
+      "allFilesExact": 0,
+      "different": 573,
+      "missing": 444,
+      "referenceFilesForCompiled": 3230,
+      "extra": 4
+    },
+    "exeSha256": "5f84ac610ea4ac4d710977b730a6cb357dae169e72e91efe2773bea7c05f32fc",
+    "inputs": {
+      "number": {
+        "sourceSHA256": "b1213fe0ca092ca2a4fbce85576a183bca2292987176e2f4934d5b37448d8ef2",
+        "amz": {
+          "--compile-project": {
+            "ControlPara.dat": "646e77473837219e22293d8a467c2fa1007baea44a6caf3e33b7b5f4321d4b20",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "646e77473837219e22293d8a467c2fa1007baea44a6caf3e33b7b5f4321d4b20",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "amt": {
+          "--compile-project": {
+            "ControlPara.dat": "646e77473837219e22293d8a467c2fa1007baea44a6caf3e33b7b5f4321d4b20",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "646e77473837219e22293d8a467c2fa1007baea44a6caf3e33b7b5f4321d4b20",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "roundtrip": {
+          "--compile-project": {
+            "ControlPara.dat": "2a277dfe2e5e2586814fd37b443938e97fa8d844d4406c6e62a886038c569e5f",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "2a277dfe2e5e2586814fd37b443938e97fa8d844d4406c6e62a886038c569e5f",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "inputRejected": true,
+        "addressOverflowRejected": true
+      },
+      "ascii": {
+        "sourceSHA256": "a8238e8621bc55d3450722abd27eb6edeba7d7edee3e50ce5972c23b6b9848fb",
+        "amz": {
+          "--compile-project": {
+            "ControlPara.dat": "3653afeb322f7c86b480027db44141a1c0fa21ce5a9ef4582dc717b27b5d6eb9",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "3653afeb322f7c86b480027db44141a1c0fa21ce5a9ef4582dc717b27b5d6eb9",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "amt": {
+          "--compile-project": {
+            "ControlPara.dat": "65856c3b88c16a9c6eee98fe2dbd6c7cecd407f834277c7e98cbcdd120291670",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "65856c3b88c16a9c6eee98fe2dbd6c7cecd407f834277c7e98cbcdd120291670",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "roundtrip": {
+          "--compile-project": {
+            "ControlPara.dat": "fc62691fb06615a5a398981df6e138cd34cb2cd4482c64b79b79171730e5c157",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "fc62691fb06615a5a398981df6e138cd34cb2cd4482c64b79b79171730e5c157",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "inputRejected": true,
+        "addressOverflowRejected": true
+      }
+    },
+    "qpa": {
+      "offscreen": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": false,
+        "timedOut": false
+      },
+      "windows": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": false,
+        "timedOut": false
+      },
+      "editor": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": true,
+        "timedOut": false
+      }
+    }
+  },
+  "cleanBuild": {
+    "stats": {
+      "sources": 248,
+      "compiled": 224,
+      "equal": 2213,
+      "common": 2786,
+      "regressed": 0,
+      "allFilesExact": 0,
+      "different": 573,
+      "missing": 444,
+      "referenceFilesForCompiled": 3230,
+      "extra": 4
+    },
+    "exeSha256": "44a6582a1b59301da8e0607d97f883b15e23ecf85876ce9d7c6f15981103d26e",
+    "inputs": {
+      "number": {
+        "sourceSHA256": "b1213fe0ca092ca2a4fbce85576a183bca2292987176e2f4934d5b37448d8ef2",
+        "amz": {
+          "--compile-project": {
+            "ControlPara.dat": "646e77473837219e22293d8a467c2fa1007baea44a6caf3e33b7b5f4321d4b20",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "646e77473837219e22293d8a467c2fa1007baea44a6caf3e33b7b5f4321d4b20",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "amt": {
+          "--compile-project": {
+            "ControlPara.dat": "646e77473837219e22293d8a467c2fa1007baea44a6caf3e33b7b5f4321d4b20",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "646e77473837219e22293d8a467c2fa1007baea44a6caf3e33b7b5f4321d4b20",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "roundtrip": {
+          "--compile-project": {
+            "ControlPara.dat": "2a277dfe2e5e2586814fd37b443938e97fa8d844d4406c6e62a886038c569e5f",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "2a277dfe2e5e2586814fd37b443938e97fa8d844d4406c6e62a886038c569e5f",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "7165b7abfed70459e3ccab5e539d62bc41ca8cf0d152169c1a2dfaa1485c7a26",
+            "PicLenPara.dat": "cb69accf942b8862838356aa6b7369520bc36850c75ee8b9299075bb4725feb1",
+            "SheetPara.dat": "339d88f6d794c2488e7b9c1de1013dddf57a859cef784ef1ae43287b74dc0571",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "inputRejected": true,
+        "addressOverflowRejected": true
+      },
+      "ascii": {
+        "sourceSHA256": "a8238e8621bc55d3450722abd27eb6edeba7d7edee3e50ce5972c23b6b9848fb",
+        "amz": {
+          "--compile-project": {
+            "ControlPara.dat": "3653afeb322f7c86b480027db44141a1c0fa21ce5a9ef4582dc717b27b5d6eb9",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "3653afeb322f7c86b480027db44141a1c0fa21ce5a9ef4582dc717b27b5d6eb9",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "amt": {
+          "--compile-project": {
+            "ControlPara.dat": "65856c3b88c16a9c6eee98fe2dbd6c7cecd407f834277c7e98cbcdd120291670",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "65856c3b88c16a9c6eee98fe2dbd6c7cecd407f834277c7e98cbcdd120291670",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "roundtrip": {
+          "--compile-project": {
+            "ControlPara.dat": "fc62691fb06615a5a398981df6e138cd34cb2cd4482c64b79b79171730e5c157",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          },
+          "--compile-native-media-parts": {
+            "ControlPara.dat": "fc62691fb06615a5a398981df6e138cd34cb2cd4482c64b79b79171730e5c157",
+            "AddrPara.dat": "6d9c54dee5660c46886f32d80e57e9dd0ffa57ee0cd2a762b036d9c8e0c3a33a",
+            "ControlPixel.dat": "9d9f7b2711c2592df618835690851a3e4ea02c348311b23769e8d9026349dd8b",
+            "PicLenPara.dat": "b53faaf30c7485c1defcf61369bd49f095680be9f94c91d8c435b496c7960107",
+            "SheetPara.dat": "a92e905b2d8c3b82653384a339acc589497094b7a9eef552cdbf8baf6e26ba63",
+            "SheetPixel.dat": "23923469650691d6088c0205170b1f57088a3cc4c742b87c381af87974d31697"
+          }
+        },
+        "inputRejected": true,
+        "addressOverflowRejected": true
+      }
+    },
+    "qpa": {
+      "offscreen": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": false,
+        "timedOut": false
+      },
+      "windows": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": false,
+        "timedOut": false
+      },
+      "editor": {
+        "exit": 0,
+        "dialogs": [],
+        "editorWindow": true,
+        "timedOut": false
+      }
+    }
+  },
+  "portable": {
+    "exe": "5f84ac610ea4ac4d710977b730a6cb357dae169e72e91efe2773bea7c05f32fc",
+    "commands": 155,
+    "profiles": 139,
+    "runtimeFiles": 36,
+    "sourceRestore": true,
+    "qtSdkInPath": false,
+    "file": "KinSealStudioLite.exe",
+    "bytes": 52375796
+  },
+  "publishedQpa": {
+    "offscreen": {
+      "exit": 0,
+      "dialogs": [],
+      "editorWindow": false,
+      "timedOut": false
+    },
+    "windows": {
+      "exit": 0,
+      "dialogs": [],
+      "editorWindow": false,
+      "timedOut": false
+    },
+    "editor": {
+      "exit": 0,
+      "dialogs": [],
+      "editorWindow": true,
+      "timedOut": false
+    }
+  },
+  "independentFieldBytes": 736,
+  "fieldWitnesses": 12,
+  "screenshots": "用户在原厂打开早期时间工程得到型号错误。模型字段已经按既有原厂实证 AMZ 工程修订。修订后的三份样例尚待原厂 V5.1 重开和实屏肉眼确认。",
+  "usbDevice": {
+    "time": {
+      "outcome": "transport_complete",
+      "ok": true,
+      "writtenSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "Collect.dat",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "acknowledgedSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "0x16",
+        "Collect.dat",
+        "0x19",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "completedSteps": 14,
+      "commitAccepted": true,
+      "resetWritten": true,
+      "postResetReadCompleted": true,
+      "postResetReadResult": -5,
+      "closed": true,
+      "startOptionsHex": "000000",
+      "executableSHA256": "21b5e7837d7a468fb42636f1a90d260522bec126120580070c3e64b9d41d2dd3",
+      "sourceSHA256": "69101fdf3ff35888b0e81059bd6404d52c0d090a847e7e5be7f27b6366304952",
+      "firmware": "Version:122-2026.03.04",
+      "modelIdentityByte": 70,
+      "recordSHA256": "c93d00d4b6d6f252c88d95dfe3bd57839ef9d2b4421a287a1afaf023622effff",
+      "compiledFiles": [
+        "AddrPara.dat",
+        "AlarmPara.dat",
+        "Collect.dat",
+        "ControlPara.dat",
+        "ControlPixel.dat",
+        "Curve.dat",
+        "Modbus_RTU_com1.bin",
+        "PicLenPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "SysPara.dat",
+        "upLoad.knr"
+      ]
+    },
+    "number": {
+      "outcome": "transport_complete",
+      "ok": true,
+      "writtenSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "Collect.dat",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "acknowledgedSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "0x16",
+        "Collect.dat",
+        "0x19",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "completedSteps": 14,
+      "commitAccepted": true,
+      "resetWritten": true,
+      "postResetReadCompleted": true,
+      "postResetReadResult": -5,
+      "closed": true,
+      "startOptionsHex": "000000",
+      "executableSHA256": "5f84ac610ea4ac4d710977b730a6cb357dae169e72e91efe2773bea7c05f32fc",
+      "sourceSHA256": "b1213fe0ca092ca2a4fbce85576a183bca2292987176e2f4934d5b37448d8ef2",
+      "firmware": "Version:122-2026.03.04",
+      "modelIdentityByte": 70,
+      "recordSHA256": "646e77473837219e22293d8a467c2fa1007baea44a6caf3e33b7b5f4321d4b20",
+      "compiledFiles": [
+        "AddrPara.dat",
+        "AlarmPara.dat",
+        "Collect.dat",
+        "ControlPara.dat",
+        "ControlPixel.dat",
+        "Curve.dat",
+        "Modbus_RTU_com1.bin",
+        "PicLenPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "SysPara.dat",
+        "upLoad.knr"
+      ]
+    },
+    "ascii": {
+      "outcome": "transport_complete",
+      "ok": true,
+      "writtenSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "Collect.dat",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "acknowledgedSegments": [
+        "SysPara.dat",
+        "ControlPara.dat",
+        "SheetPara.dat",
+        "AlarmPara.dat",
+        "0x16",
+        "Collect.dat",
+        "0x19",
+        "AddrPara.dat",
+        "PicLenPara.dat",
+        "Curve.dat",
+        "upLoad.knr",
+        "ControlPixel.dat",
+        "SheetPixel.dat",
+        "Modbus_RTU_com1.bin"
+      ],
+      "completedSteps": 14,
+      "commitAccepted": true,
+      "resetWritten": true,
+      "postResetReadCompleted": true,
+      "postResetReadResult": -5,
+      "closed": true,
+      "startOptionsHex": "000000",
+      "executableSHA256": "5f84ac610ea4ac4d710977b730a6cb357dae169e72e91efe2773bea7c05f32fc",
+      "sourceSHA256": "a8238e8621bc55d3450722abd27eb6edeba7d7edee3e50ce5972c23b6b9848fb",
+      "firmware": "Version:122-2026.03.04",
+      "modelIdentityByte": 70,
+      "recordSHA256": "3653afeb322f7c86b480027db44141a1c0fa21ce5a9ef4582dc717b27b5d6eb9",
+      "compiledFiles": [
+        "AddrPara.dat",
+        "AlarmPara.dat",
+        "Collect.dat",
+        "ControlPara.dat",
+        "ControlPixel.dat",
+        "Curve.dat",
+        "Modbus_RTU_com1.bin",
+        "PicLenPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "SysPara.dat",
+        "upLoad.knr"
+      ]
+    }
+  },
+  "lastProject": "ascii-amz-v51.sm"
+}

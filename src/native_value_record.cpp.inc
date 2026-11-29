@@ -72,7 +72,8 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
         allowed += {QStringLiteral("showDate"), QStringLiteral("showTime"), QStringLiteral("showWeek"),
                     QStringLiteral("dateFormat"), QStringLiteral("timeFormat"), QStringLiteral("alignment")};
     } else {
-        allowed += {QStringLiteral("monitorAddress"), QStringLiteral("inputAddress")};
+        allowed += {QStringLiteral("monitorAddress"), QStringLiteral("inputAddress"),
+                    QStringLiteral("allowInput")}; //20261129-1 change
         if (!value->sameMonitor || value->monitorAddress != value->inputAddress ||
             (numeric && value->dataType != 0)) {
             *error = QStringLiteral("控件字段目前只核实了同一 LW 读写地址和默认有符号十六位数值格式。"); return false;
@@ -82,7 +83,7 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
                         QStringLiteral("gain"), QStringLiteral("offset"), QStringLiteral("inputMaximum"),
                         QStringLiteral("inputMinimum"), QStringLiteral("highColor"), QStringLiteral("lowColor")};
         } else if (object->asciiDisplay.encoding != 0 || object->asciiDisplay.autoWrap ||
-                   !object->asciiDisplay.swapBytes || object->asciiDisplay.modifyInput) {
+                   object->asciiDisplay.modifyInput) { //20261129-2 change
             *error = QStringLiteral("ASCII 的编码、换行、字节交换或输入设置超出已核实的字段范围。"); return false;
         }
         if (!(numeric ? value->validateAddresses(project.connections, error) :
@@ -129,6 +130,8 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
         word(QStringLiteral("dateFormat"), 0x11a, clock->dateFormat);
         word(QStringLiteral("timeFormat"), 0x11c, clock->timeFormat);
     } else {
+        record[0x10a] = char(value->allowInput);
+        field(QStringLiteral("allowInput"), 0x10a, 1); //20261129-1 add
         addressBase = numeric ? 0x178 : 0x138;
         inputBase = numeric ? 0x250 : 0x1a4;
         for (int base : {addressBase, inputBase}) {
@@ -161,6 +164,8 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
                 field(key, offset, 8);
             }
         } else {
+            record[0x10d] = char(object->asciiDisplay.swapBytes);
+            field(QStringLiteral("swapBytes"), 0x10d, 1); //20261129-2 add
             word(QStringLiteral("characterCount"), 0x12a, object->asciiDisplay.characterCount);
         }
     }
