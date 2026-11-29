@@ -2148,6 +2148,19 @@ bool HmiProject::validateModel(QString *error) const //20261110-5 add
  ******************************************************************************/
 bool HmiProject::validateSinglePageBackend(QString *error, bool requirePageZero) const //20261125-4 change
 {
+    return validateSinglePageBackend(error, requirePageZero, false); //20261129-21 change
+}
+
+/******************************************************************************
+ * Function Name   : HmiProject::validateSinglePageBackend
+ * Description     : Admit a single retained alarm registration only in the explicitly scoped source codec.
+ * Input Parameters: error, requirePageZero, allowAlarmSource
+ * Return Value    : True after validating configuration and page topology.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool HmiProject::validateSinglePageBackend(QString *error, bool requirePageZero, bool allowAlarmSource) const //20261129-21 add
+{
+    int alarmNodes = 0;
     QSet<QString> scheduleOwners; //20261123-22 add: Other configuration types and reference owners still lack device mappings.
 
     if (!validateModel(error)) { return false; }
@@ -2156,6 +2169,11 @@ bool HmiProject::validateSinglePageBackend(QString *error, bool requirePageZero)
         if (isProjectMacroSchedule(node.kind))
         {
             scheduleOwners.insert(node.id);
+        }
+        else if (allowAlarmSource && node.kind == QStringLiteral("alarm") && node.active && node.implemented &&
+                 node.ownerPageId.isEmpty() && node.extensions.isEmpty()) //20261129-21 add
+        {
+            ++alarmNodes;
         }
         else if (node.kind == QStringLiteral("hmiStatus") || node.kind == QStringLiteral("plcControl") ||
             node.kind == QStringLiteral("clockSettings") || node.kind == QStringLiteral("panelProtection"))
@@ -2167,7 +2185,7 @@ bool HmiProject::validateSinglePageBackend(QString *error, bool requirePageZero)
         if (!nativeGifPngFrames(animation)) { return modelError(error, QStringLiteral("工程包含尚未恢复原厂源/设备格式的GIF动画资源。")); }
     }
     if (pageCount() != 1 || activePageKind != QStringLiteral("normal") || startupPageId != activePageId ||
-        pageWidth != 800 || pageHeight != 480 || scheduleOwners.size() != configurationNodes.size() ||
+        pageWidth != 800 || pageHeight != 480 || scheduleOwners.size() + alarmNodes != configurationNodes.size() || alarmNodes > 1 || //20261129-21 change
         std::any_of(references.cbegin(), references.cend(), [&](const HmiReference &reference) {
             return reference.ownerKind != QStringLiteral("configuration") || !scheduleOwners.contains(reference.ownerId);
         }))

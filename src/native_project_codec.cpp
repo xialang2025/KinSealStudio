@@ -5,6 +5,7 @@
 #include "project_model.h"
 #include "bit_button_renderer.h" //20261127-5 add: Native preview and the property inspector use the same typed caption.
 #include "macro_schedule.h" //20261123-23 add
+#include "alarm_registration_properties.h" //20261129-21 add
 
 #include <QCryptographicHash>
 #include <QBuffer> //20261128-5 add
@@ -479,6 +480,8 @@ static void readNativeDataDisplay(SourceDocument &document, const QString &prefi
 static bool sourceDataDisplay(const SourceDocument &document, const QString &prefix, int index,
                               HmiObject *object, bool *external, QString *error);
 static bool sourceNativeChart(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261128-32 add
+static bool importSourceAlarmRegistration(const SourceDocument &, HmiProject *, QString *); //20261129-21 add
+static bool sourceAlarmControl(const SourceDocument &, const QString &, int, const QStringList &, HmiObject *, QString *);
 static bool sourceNativeScale(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261128-28 add
 static bool sourceMessageDisplay(const SourceDocument &, const QString &, int, const QStringList &,
                                  HmiObject *, QStringList *, bool *, QString *); //20261128-23 add
@@ -2057,6 +2060,9 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
     result.activeLanguage = result.languages.at(document.value(QStringLiteral("system.identity.16")).toInt());
     result.objects.clear();
     result.nativeSourceSnapshot = document.bytes;
+    if (!importSourceAlarmRegistration(document, &result, error)) { //20261129-21 add
+        return false;
+    }
     external = false;
     for (i = 0; i < document.objectPrefixes.size(); ++i) {
         prefix = document.objectPrefixes.at(i);
@@ -2075,6 +2081,13 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
             } else if (!sourceMessageDisplay(document, prefix, i, result.languages, &object, &result.nativeSourceWarnings,
                                              &external, error)) { return false; }
             object.layer = document.value(prefix + QStringLiteral("z")).toDouble();
+            result.objects.append(object);
+            continue;
+        }
+        if (nativeType == 18 || nativeType == 19 || nativeType == 20) { //20261129-21 add
+            if (!sourceAlarmControl(document, prefix, i, result.languages, &object, error)) {
+                return false;
+            }
             result.objects.append(object);
             continue;
         }
@@ -2427,7 +2440,7 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
         result.nativeSourceWarnings.append(QStringLiteral("另有 %1 条休眠字段诊断未逐条展示；全部原始值仍完整保留在 nativeSourceSnapshot，可通过 typed 字段检查定位。此汇总不表示未知活动语义已支持。")
                                               .arg(summarizedWarnings));
     }
-    if (!importSourceMacroSchedules(document, &result, error) || !result.validateSinglePageBackend(error, false)) { //20261125-4 change
+    if (!importSourceMacroSchedules(document, &result, error) || !result.validateSinglePageBackend(error, false, true)) { //20261129-21 change
         return false;
     }
     *project = result;
@@ -3007,6 +3020,7 @@ bool patchState(QJsonObject before, QJsonObject after, const QString &prefix,
 #include "native_scale_source.cpp.inc" //20261128-28 add
 #include "native_scale_draft.cpp.inc" //20261128-35 add
 #include "native_chart_source.cpp.inc" //20261128-32 add
+#include "native_alarm_source.cpp.inc" //20261129-21 add
 #include "native_image_display_source.cpp.inc" //20261127-14 add
 
 /******************************************************************************
@@ -4386,6 +4400,55 @@ static bool supportsNativeLocalNavigationProfile(const SourceDocument &document,
 }
 
 /******************************************************************************
+ * Function Name   : supportsNativeLocalAlarmProfile
+ * Description     : Accept the witnessed unassigned COM profile after masking only the validated local alarm spans.
+ * Input Parameters: parsed native source, language names, existing normalization and configuration boundaries
+ * Return Value    : True for the single local alarm bar profile with every other configuration byte accounted for.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool supportsNativeLocalAlarmProfile(const SourceDocument &document, const QStringList &languages,
+                                            const SourceUpdates &base, qsizetype begin, qsizetype end) //20261129-21 add
+{
+    HmiProject registrationSource;
+    HmiObject alarm;
+    SourceUpdates normalized = base;
+    QString prefix;
+    qsizetype messageBegin;
+    qsizetype messageEnd;
+    qsizetype pageReferenceBegin;
+    qsizetype pageReferenceEnd;
+
+    if (document.value(QStringLiteral("header.1")).toInt() != 122 ||
+        document.objectPrefixes.size() != 1 || !hasLocalStaticSystemPage(document, {19}) ||
+        document.value(QStringLiteral("history.1e4.count")).toInt() != 0) {
+        return false;
+    }
+    prefix = document.objectPrefixes.first();
+    registrationSource.languages = languages;
+    if (document.value(prefix + QStringLiteral("common.118.1")).toInt() ||
+        !sourceAlarmControl(document, prefix, 0, languages, &alarm, nullptr) ||
+        !importSourceAlarmRegistration(document, &registrationSource, nullptr) ||
+        registrationSource.configurationNodes.size() != 1) {
+        return false;
+    }
+    // A separate compiler owns the active alarm bytes. This transaction only computes the other configuration fingerprint.
+    normalized.set(QStringLiteral("config.ec.0"), 0);
+    if (document.value(QStringLiteral("config.d4.4")).toString() != QStringLiteral("0")) {
+        normalized.set(QStringLiteral("config.d4.0"), QStringLiteral("LB0"));
+        normalized.set(QStringLiteral("config.d4.4"), QStringLiteral("0"));
+    }
+    messageBegin = document.values.value(QStringLiteral("config.108.count")).start;
+    messageEnd = document.values.value(QStringLiteral("config.10c.0")).start;
+    pageReferenceBegin = document.values.value(QStringLiteral("config.104.count")).start;
+    pageReferenceEnd = document.values.value(QStringLiteral("config.134.0")).start;
+    normalized.replacements.insert(messageBegin, qMakePair(messageEnd, QByteArray(4, char(0))));
+    normalized.replacements.insert(pageReferenceBegin, qMakePair(pageReferenceEnd, QByteArray(8, char(0))));
+    return normalized.error.isEmpty() &&
+        QCryptographicHash::hash(normalized.render(begin, end), QCryptographicHash::Sha256).toHex() ==
+            QByteArrayLiteral("d44eb75f7476affc81162f95f805302932771ed3b716b225c0ae3c39fd692ae9");
+}
+
+/******************************************************************************
  * Function Name   : validateNativeDeviceSystem
  * Description     : Restrict device compilation to independently verified native configuration bytes.
  * Input Parameters: parsed native document, optional output system segment, error
@@ -4567,6 +4630,7 @@ static bool validateNativeDeviceSystem(const SourceDocument &document, QByteArra
          !supportsUnassignedSerialDefaults(document, configHash) &&
          !supportsNativeSystemDialogProfile(document, configHash) &&
          !supportsNativeLocalNavigationProfile(document, configHash) && //20261129-18 add
+         !supportsNativeLocalAlarmProfile(document, languageNames, updates, configStart, configEnd) && //20261129-21 add
          !supportsReopenedStaticDrawing(document, updates, configStart, configEnd) && //20261128-40 add
          !applyNativeLocalPageIoProfile(document, updates, configStart, configEnd, systemSegment))) { //20261128-17 change
         return fail(error, QStringLiteral("该原生工程的系统、通信、语言或工程配置与已验证设备默认配置不同；可保留原始快照，但不能用默认系统段覆盖后下载。"));
@@ -5300,7 +5364,7 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
         }
         if (document.value(QStringLiteral("project.pages.count")).toInt() > 1) { return exportOrdinaryPages(project, document, data, error); }
     }
-    if (!project.validateSinglePageBackend(error, false)) { //20261125-4 change: Export a numbered page without flattening any topology.
+    if (!project.validateSinglePageBackend(error, false, true)) { //20261129-21 change: Export a numbered page without flattening any topology.
         return false;
     }
     Q_FOREACH (originalObject, project.objects) //20261124-15 add: Native SM has no recovered appearance flip field.
@@ -5383,7 +5447,8 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
     before.remove(QStringLiteral("references")); after.remove(QStringLiteral("references"));
     if (!patchSourcePictures(document, original, project, &updates, error)) { return false; } //20261127-14 change
     if (!patchSourceMacros(document, original, project, &updates, error) ||
-        !patchSourceMacroSchedules(document, original, project, &updates, error)) { //20261123-23 change
+        !patchSourceMacroSchedules(document, original, project, &updates, error) ||
+        !patchSourceAlarmRegistration(original, project, &updates, error)) { //20261129-21 change
         return false;
     }
     before.remove(QStringLiteral("macros")); after.remove(QStringLiteral("macros"));
@@ -5468,6 +5533,30 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
         originalIndices.insert(original.objects.at(i).id, i);
     }
     for (i = 0; i < project.objects.size(); ++i) {
+        if (sourceAlarmObjectType(project.objects.at(i).type)) { //20261129-21 add
+            const HmiObject &item = project.objects.at(i);
+            QByteArray record;
+            QDataStream stream(&record, QIODevice::WriteOnly);
+
+            originalIndex = newProject ? -1 : originalIndices.value(item.id, -1);
+            if (originalIndex < 0 || !item.group.isEmpty() || ids.contains(item.id)) {
+                return fail(error, QStringLiteral("报警控件原厂保存须保留原控件记录和唯一编号。"));
+            }
+            ids.insert(item.id);
+            prefix = document.objectPrefixes.at(originalIndex);
+            if (!writeSourceAlarmControl(original.objects.at(originalIndex), item, document, prefix, &objectBytes, error)) {
+                return false;
+            }
+            stream.setVersion(QDataStream::Qt_4_8);
+            stream << u8(document.value(prefix + QStringLiteral("movable")).toInt());
+            stream.writeRawData(objectBytes.constData(), objectBytes.size());
+            stream << item.layer;
+            if (stream.status() != QDataStream::Ok) {
+                return fail(error, QStringLiteral("报警控件层级编码失败。"));
+            }
+            objectBlock.append(record);
+            continue;
+        }
         if (project.objects.at(i).type == QStringLiteral("message") || project.objects.at(i).type == QStringLiteral("scale") ||
             project.objects.at(i).type == QStringLiteral("chart")) { //20261128-32 change
             const HmiObject &item = project.objects.at(i);
@@ -5857,6 +5946,9 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
     }
     if (verifiedProject.objects.size() != project.objects.size()) {
         return fail(error, QStringLiteral("原生源输出控件数与活动工程不一致，已取消保存。"));
+    }
+    if (!sourceAlarmModelMatches(project, verifiedProject)) { //20261129-21 add
+        return fail(error, QStringLiteral("报警登录写回后与当前工程不一致，已取消保存。"));
     }
     if (!sameSourceMacroSchedule(project, verifiedProject, false) ||
         !sameSourceMacroSchedule(project, verifiedProject, true)) { //20261123-23 add

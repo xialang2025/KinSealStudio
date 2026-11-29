@@ -211,6 +211,7 @@ struct HmiProject
     bool setLanguages(const QStringList &newLanguages, QString *error = nullptr);
     bool validateModel(QString *error = nullptr) const;
     bool validateSinglePageBackend(QString *error = nullptr, bool requirePageZero = true) const; //20261125-4 change
+    bool validateSinglePageBackend(QString *error, bool requirePageZero, bool allowAlarmSource) const; //20261129-21 add
     bool validatePlcConfiguration(QString *error) const; //20261109-0 add
     QJsonObject toJson() const;
     static bool fromJson(const QJsonObject &json, HmiProject *project, QString *error);
