@@ -95,7 +95,6 @@ static bool sourceDataDisplay(const SourceDocument &d, const QString &p, int ind
     TimeDisplayProperties &time = object.timeDisplay;
     QString displayFormat;
     int size;
-    int date;
     if (d.value(p + QStringLiteral("children.count")).toInt() != 1 || d.value(text + QStringLiteral("type")).toInt() != 0x10016 ||
         std::abs(x) > 32768 || std::abs(y) > 32768 || w < 1 || h < 1 || w > 4096 || h > 4096 ||
         !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(w) || !std::isfinite(h) || sizeIndex < 0 || sizeIndex >= sizes.size() ||
@@ -144,15 +143,12 @@ static bool sourceDataDisplay(const SourceDocument &d, const QString &p, int ind
     } else {
         time.fontSize = size; time.textColor = fg.name(); time.backgroundColor = bg.name(); time.opacity = v(17).toInt();
         time.showDate = v(10).toBool(); time.showTime = v(11).toBool(); time.showWeek = v(12).toBool(); //20261128-5 change
-        displayFormat = v(14).toString(); date = TimeDisplayProperties::dateFormats().indexOf(displayFormat);
-        if (time.showDate && !time.showWeek && !time.showTime && date >= 0) {
-            time.dateFormat = date;
-        } else if (time.showDate && time.showTime && !time.showWeek) {
-            const QStringList tokens = displayFormat.split(QLatin1Char(' '));
-            time.dateFormat = tokens.size() == 2 ? TimeDisplayProperties::dateFormats().indexOf(tokens.first()) : -1;
-            time.timeFormat = tokens.size() == 2 ? TimeDisplayProperties::timeFormats().indexOf(tokens.last()) : -1;
-        }
-        if (time.sample() != displayFormat || d.value(text + QStringLiteral("text.head.4")).toString() != displayFormat) {
+        displayFormat = v(14).toString();
+        // V5.1 compiles the two serialized indices even if the duplicated preview string is stale.
+        time.dateFormat = v(6).toInt(); //20261129-10 change
+        time.timeFormat = v(7).toInt();
+        if (!time.validate(error) ||
+            d.value(text + QStringLiteral("text.head.4")).toString() != displayFormat) {
             return fail(error, QStringLiteral("时间显示格式与原厂预览不一致或含未映射的日期时间组合。"));
         }
     }
@@ -328,15 +324,23 @@ static bool writeNativeDataDisplay(const HmiObject &o, const HmiObject *original
         const TimeDisplayProperties &t0 = original->timeDisplay;
         const TimeDisplayProperties &t1 = o.timeDisplay;
         a = t0.toJson(); z = t1.toJson();
-        allowed = QStringList{QStringLiteral("fontSize"), QStringLiteral("textColor"), QStringLiteral("backgroundColor"), QStringLiteral("dateFormat")};
+        allowed = QStringList{QStringLiteral("fontSize"), QStringLiteral("textColor"), QStringLiteral("backgroundColor"),
+                              QStringLiteral("showDate"), QStringLiteral("showWeek"), QStringLiteral("showTime"),
+                              QStringLiteral("dateFormat"), QStringLiteral("timeFormat")}; //20261129-10 change
         size0 = t0.fontSize; size1 = t1.fontSize; color0 = t0.textColor; color1 = t1.textColor; back0 = t0.backgroundColor; back1 = t1.backgroundColor;
-        if (t0.dateFormat != t1.dateFormat) {
-            sample = TimeDisplayProperties::dateFormats().value(t0.dateFormat);
-            if (!t0.showDate || t0.showWeek || t0.showTime || src->value(field(14)).toString() != sample ||
+        if (t0.showDate != t1.showDate || t0.showTime != t1.showTime || t0.showWeek != t1.showWeek ||
+            t0.dateFormat != t1.dateFormat || t0.timeFormat != t1.timeFormat) { //20261129-10 change
+            sample = src->value(field(14)).toString();
+            if (!t1.validate(error) ||
                 src->value(text + QStringLiteral("text.head.4")).toString() != sample) {
-                return fail(error, QStringLiteral("当前源时间控件含组合格式，不能按单一日期格式替换。"));
+                return fail(error, QStringLiteral("原厂时间预览或更改后的日期、星期和时间格式无效。"));
             }
-            newSample = TimeDisplayProperties::dateFormats().value(t1.dateFormat);
+            if (t0.showDate != t1.showDate) { u.set(field(10), t1.showDate); }
+            if (t0.showTime != t1.showTime) { u.set(field(11), t1.showTime); }
+            if (t0.showWeek != t1.showWeek) { u.set(field(12), t1.showWeek); }
+            if (t0.dateFormat != t1.dateFormat) { u.set(field(6), t1.dateFormat); }
+            if (t0.timeFormat != t1.timeFormat) { u.set(field(7), t1.timeFormat); }
+            newSample = t1.sample();
             u.set(field(14), newSample); u.set(text + QStringLiteral("text.head.4"), newSample);
         }
     }

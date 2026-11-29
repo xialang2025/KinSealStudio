@@ -29,7 +29,7 @@ static bool nativeValueDisplaySourceProfile(const QByteArray &source, const QStr
     }
     // Source colors, font sizes and the displayed value can change without selecting another frame layout.
     editable = type == QStringLiteral("number") ? QList<int>{2,8,9,10,12,13,14,15,25,26,31,32,33,34} : //20261129-6 change
-               type == QStringLiteral("ascii") ? QList<int>{2,7,8,11,12} : QList<int>{4,8,9,10,11,12,14};
+               type == QStringLiteral("ascii") ? QList<int>{2,7,8,11,12} : QList<int>{4,6,7,8,9,10,11,12,14}; //20261129-10 change
     for (const NativeSourceFieldSpan &field : fields) {
         if (field.path == QStringLiteral("page.tail.1") && source.at(field.start) != 0) {
             *error = QStringLiteral("页面含活动动作，显示器页表的动作索引尚待核定。");
@@ -60,6 +60,11 @@ static bool nativeValueDisplaySourceProfile(const QByteArray &source, const QStr
                     return false;
                 }
                 hash.addData(QByteArrayView(&witnessed, 1));
+            } else if (type == QStringLiteral("time") && index == 13 && field.end - field.start == 4 && //20261129-10 add
+                       qFromBigEndian<u32>(source.constData() + field.start) == 0x4000U) {
+                // The original property editor rewrites this value without altering the emitted active time fields.
+                const char baseline[] = {0, 0, 0, 1};
+                hash.addData(QByteArrayView(baseline, 4));
             } else if (editable.contains(index) || (path.size() == 4 && (path.last() == QStringLiteral("0") || path.last() == QStringLiteral("4")))) {
                 continue; // Typed address slot device, family and register flags remain in the digest.
             } else {
@@ -74,8 +79,8 @@ static bool nativeValueDisplaySourceProfile(const QByteArray &source, const QStr
                                              signature == "dccb3ba90aa24459c1a979c9ecf1c40d5a9ea07e667339867788f49077109866")) || //20261129-6 change
         (type == QStringLiteral("ascii") && (signature == "61f42f106190f0d1e34515ed0d61dde9ddce70e7dc8d534b663d43b4fb22cd4b" ||
                                             signature == "6b62c2d2af675156c72a155f40771e950b76968b08a249291c4039d7dcd5804a")) ||
-        (type == QStringLiteral("time") && (signature == "907613014c94393d4f6083cd46b455a8880fe9418fac80ba5fadc81f31c714ac" ||
-                                           signature == "abbf860a228ca65568f5892c954842c840c578809533ee2b723033d9e0a35e64"))) {
+        (type == QStringLiteral("time") && (signature == "b3a6a6644a8e531c5eef3062da7795acbab57dbc141ccc3dc22cf18ee7637a0a" ||
+                                           signature == "f6321e254501259bd0412a158e245dc18c0ac7b851677427fdeae0b86be97ece"))) { //20261129-10 change
         return true;
     }
     *error = QStringLiteral("原厂显示器的隐藏属性或页面样式超出已核实的纯色帧范围。");

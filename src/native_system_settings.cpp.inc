@@ -164,7 +164,9 @@ static bool supportsNativeSystemDialogProfile(const SourceDocument &document, co
 {
     const bool defaultPage = digest == QByteArrayLiteral("d44eb75f7476affc81162f95f805302932771ed3b716b225c0ae3c39fd692ae9");
     const bool rememberedPage = digest == QByteArrayLiteral("2c9d9ef3322d35d79d24112f89911d1522e81d213218292714a1617e39349e64");
-    if ((defaultPage || rememberedPage) && hasLocalDisplaySystemPage(document, defaultPage)) { //20261128-22 add
+    const bool rememberedTime = rememberedPage && document.objectPrefixes.size() == 1 && //20261129-10 add
+        document.value(document.objectPrefixes.first() + QStringLiteral("type")).toInt() == 17;
+    if ((defaultPage || rememberedPage) && hasLocalDisplaySystemPage(document, defaultPage || rememberedTime)) { //20261129-10 change
         return true;
     }
     //20261128-21 add: The original picture-only probes use both complete serial profiles.
