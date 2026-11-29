@@ -116,9 +116,11 @@ static bool compileNativeMediaParts(const HmiProject &project, const QString &de
         if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) { *error = file.errorString(); return false; }
         file.close();
     }
-    file.setFileName(media.filePath(QStringLiteral("AlarmMuti.dat")));
-    if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) { *error = file.errorString(); return false; }
-    file.close();
+    if (!media.exists(QStringLiteral("AlarmMuti.dat"))) { //20261129-22 change
+        file.setFileName(media.filePath(QStringLiteral("AlarmMuti.dat")));
+        if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) { *error = file.errorString(); return false; }
+        file.close();
+    }
 
     // Give the existing metadata writer only this build's decoded source and newly produced members.
     sourceName = stage->filePath(QStringLiteral("source.sm"));

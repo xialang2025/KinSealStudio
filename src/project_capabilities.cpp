@@ -37,15 +37,16 @@ QJsonObject describeProjectCapabilities(const HmiProject &project) //20261110-5 
     bool targetAllowed;
     bool defaultsAllowed;
     QByteArray nativeBytes;
-    QVector<QByteArray> multiPagePayloads; //20261129-18 add
+    QVector<QByteArray> wholeProjectPayloads; //20261129-22 change
 
     modelAllowed = project.validateModel(&modelError);
     backendAllowed = modelAllowed && exportNativeProjectSource(project, &nativeBytes, &backendError); //20261127-7 change
     targetAllowed = deviceTargetIdentityByte(project.targetModel) >= 0 && //20261122-3 change
                     project.pageWidth == 800 && project.pageHeight == 480;
-    if (project.pageCount() > 1) { //20261129-18 change
-        // Use the same whole-project gate as download because the single-page plan cannot describe this layout.
-        deviceAllowed = buildProjectPayload(project, &multiPagePayloads, &deviceError, &compileIssue);
+    if (project.pageCount() > 1 ||
+        (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("alarmbar"))) { //20261129-22 change
+        // Use the same whole-project gate for layouts with their own payload builder.
+        deviceAllowed = buildProjectPayload(project, &wholeProjectPayloads, &deviceError, &compileIssue);
     } else {
         deviceAllowed = prepareDeviceCompilePlan(project, &compilePlan, &deviceError, &compileIssue);
         defaultsAllowed = project.nativeSourceSnapshot.isEmpty() ||

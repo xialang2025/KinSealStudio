@@ -24,6 +24,7 @@ using u32 = unsigned int;
 using u8 = unsigned char;
 
 #include "native_dual_page_payload.cpp.inc" //20261129-18 add
+#include "native_local_alarm_tables.cpp.inc" //20261129-22 add
 
 //20261113-11 add: Names are fixed by segment identity, never supplied by a manifest path.
 static const char *packageNames[] = {"SysPara.dat","SheetPara.dat","AlarmPara.dat","Collect.dat","AddrPara.dat",
@@ -50,9 +51,9 @@ static bool packageFailure(QString *error, const QString &message) //20261113-11
  * Return Value    : Native file name for the specified validated position.
  * Date            : 2026.11.28
  ******************************************************************************/
-static QString packageSegmentName(int count, bool staticMacros, int index) //20261128-27 add
+static QString packageSegmentName(int count, bool staticMacros, bool localAlarm, int index) //20261129-22 change
 {
-    if (count == 13 && index == 12) { return QStringLiteral("Message.dat"); }
+    if (count == 13 && index == 12) { return localAlarm ? QStringLiteral("AlarmMuti.dat") : QStringLiteral("Message.dat"); }
     return QString::fromLatin1(packageNames[index + (staticMacros && index >= 10 ? 2 : 0)]);
 }
 
@@ -363,6 +364,7 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
                                         QString *error) //20261129-18 change
 {
     const bool staticMacros = hasStaticMacroPayloads(payloads); //20261123-22 add
+    const bool localAlarm = hasLocalAlarmPayloads(payloads); //20261129-22 add
     QVector<HmiDownloadStep> steps;
     QByteArray record;
     QByteArray chunk, sliderFrame; //20261129-23 change
@@ -433,7 +435,7 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
         record = payloads[10].mid(index*640,640);
         type = static_cast<unsigned char>(record.at(0)); subtype = qFromLittleEndian<u16>(record.constData()+0x106); // The following byte is a macro flag, not the high byte of a u32 type.
         if ((type != 10 && type != 11 && type != 12 && type != 15 && type != 16 && type != 17 && //20261129-8 change
-             type != 28 && type != 33 && type != 34 && type != 35 && type != 52) ||
+             type != 19 && type != 28 && type != 33 && type != 34 && type != 35 && type != 52) || //20261129-22 change
             (type == 10 && subtype > 5) || //20261129-18 change
             u32(qFromLittleEndian<u16>(record.constData()+4))+qFromLittleEndian<u16>(record.constData()+8) > 800 ||
             u32(qFromLittleEndian<u16>(record.constData()+6))+qFromLittleEndian<u16>(record.constData()+10) > 480)
@@ -443,8 +445,19 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
         if (frameBytes == 0 || frameBytes > 768000 || objectBytes == 0 || objectBytes%frameBytes != 0 || qFromLittleEndian<u32>(record.constData()+0x0c) != rawOffset || quint64(rawOffset)+objectBytes > 0xffffffffULL)
         { return packageFailure(error,QStringLiteral("控件%1的rawOffset/rawBytes或帧尺寸错误。").arg(index)); }
         // A type-35 record and its language-major text table must be present together.
-        if ((type == 35) != (payloads.size() == 13) || ((type == 35 || type == 52) && (count != 1 || objectBytes != frameBytes))) {
+        if ((type == 35) != (payloads.size() == 13 && !localAlarm) ||
+            ((type == 35 || type == 52) && (count != 1 || objectBytes != frameBytes))) { //20261129-22 change
             return packageFailure(error, QStringLiteral("消息或二维码记录与专用文件布局或单帧尺寸不符。"));
+        }
+        if (type == 19 && (!localAlarm || projectPages != 1 || count != 1 || objectBytes != frameBytes ||
+            qFromLittleEndian<u16>(record.constData() + 8) != 320 || qFromLittleEndian<u16>(record.constData() + 10) != 60 ||
+            record.mid(0x14, 0x100 - 0x14).count(char(0)) != 0x100 - 0x14 ||
+            packageU32(record, 0x100) != u32(qFromLittleEndian<u16>(record.constData() + 4)) + 13 ||
+            packageU32(record, 0x104) != u32(qFromLittleEndian<u16>(record.constData() + 6)) + 2 ||
+            packageU32(record, 0x108) != 294 || packageU32(record, 0x10c) != 55 ||
+            packageU32(record, 0x128) > 30 || packageU32(record, 0x12c) < 1 || packageU32(record, 0x12c) > 2 ||
+            packageU32(record, 0x130) < 1 || packageU32(record, 0x130) > 2)) { //20261129-22 add
+            return packageFailure(error, QStringLiteral("本地报警条记录的帧、文字矩形或滚动参数无效。"));
         }
         if (type == 33 && !validLocalSliderRecord(record, payloads, projectPages, count, objectBytes, frameBytes)) { //20261129-23 add
             return packageFailure(error, QStringLiteral("滑动开关记录必须为已核实的本地 U16 单帧和固定范围。"));
@@ -772,7 +785,24 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
         return validateDualScreenTargets(pages.at(0), project.pageOrder, first, error) &&
                validateDualScreenTargets(pages.at(1), project.pageOrder, second, error);
     }
-    return validateDevicePageStructure(payloads, 1, error);
+    if (!validateDevicePageStructure(payloads, 1, error)) { return false; }
+    if (hasLocalAlarmPayloads(payloads)) { //20261129-22 add
+        QByteArray parameters;
+        QByteArray messages;
+
+        source = qUncompress(payloads.at(NativeDualPage::Archive));
+        if (!nativeProjectUsesSupportedDeviceDefaults(source, error) ||
+            !importNativeProjectSource(source, &project, error) || project.objects.size() != 1 ||
+            project.objects.first().type != QStringLiteral("alarmbar") ||
+            !buildNativeLocalAlarmTables(project, source, &parameters, &messages, error)) {
+            return false;
+        }
+        if (parameters != payloads.at(2) || messages != payloads.at(12) ||
+            qFromLittleEndian<u16>(payloads.at(0).constData() + 2174) != 1) {
+            return packageFailure(error, QStringLiteral("设备报警参数或语言表与完整原厂工程不一致。"));
+        }
+    }
+    return true;
 }
 
 /******************************************************************************
@@ -806,6 +836,7 @@ bool verifyDevicePackage(const QString &directory, QJsonObject *manifest, QStrin
     int count;
     int index;
     bool staticMacros; //20261123-22 add
+    bool localAlarm; //20261129-22 add
 
     if (!file.open(QIODevice::ReadOnly)) { return packageFailure(error,QStringLiteral("缺少设备包完成清单。")); }
     candidate = QJsonDocument::fromJson(file.readAll()).object(); entries = candidate.value(QStringLiteral("files")).toObject(); count = entries.size();
@@ -817,10 +848,11 @@ bool verifyDevicePackage(const QString &directory, QJsonObject *manifest, QStrin
         (count != 10 && count != 12 && count != 13 && count != 14))
     { return packageFailure(error,QStringLiteral("设备包标识、目标、离线状态或段数量错误。")); }
     staticMacros = count == 12 && entries.contains(QStringLiteral("MarcoVar.dat")) && entries.contains(QStringLiteral("MarcoRun.dat"));
+    localAlarm = count == 13 && entries.contains(QStringLiteral("AlarmMuti.dat")); //20261129-22 add
     expected.append(QStringLiteral("compiler-manifest.json"));
     for (index=0;index<count;++index)
     {
-        name = packageSegmentName(count, staticMacros, index); //20261123-22 change
+        name = packageSegmentName(count, staticMacros, localAlarm, index); //20261129-22 change
         expected.append(name); entry = entries.value(name).toObject();
         file.close(); file.setFileName(dir.filePath(name));
         if (QFileInfo(file).isSymLink() || !file.open(QIODevice::ReadOnly)) { return packageFailure(error,QStringLiteral("设备包文件缺失或为重定向链接：%1").arg(name)); }
@@ -831,7 +863,7 @@ bool verifyDevicePackage(const QString &directory, QJsonObject *manifest, QStrin
     }
     actual = dir.entryList(QDir::AllEntries|QDir::NoDotAndDotDot|QDir::Hidden|QDir::System); expected.sort(); actual.sort();
     if (actual != expected) { return packageFailure(error,QStringLiteral("设备包包含额外旧文件或未知目录。")); }
-    if (staticMacros != hasStaticMacroPayloads(payloads) ||
+    if (staticMacros != hasStaticMacroPayloads(payloads) || localAlarm != hasLocalAlarmPayloads(payloads) || //20261129-22 change
         (candidate.value(QStringLiteral("offlineOnly")).toBool() != (staticMacros || hasOfflineDisplayPayloads(payloads)))) //20261123-22 add
     { return packageFailure(error, QStringLiteral("设备包静态调度布局、文件名或离线属性不一致。")); }
     if (!validateDevicePayloadStructure(payloads,error)) { return false; }
@@ -910,6 +942,7 @@ bool publishDevicePackage(const HmiProject &project, const QVector<QByteArray> &
                           QString *error, const DevicePackageWriter &writer) //20261113-11 add
 {
     const bool staticMacros = hasStaticMacroPayloads(payloads); //20261123-22 add
+    const bool localAlarm = hasLocalAlarmPayloads(payloads); //20261129-22 add
     QFileInfo target(directory);
     QDir parent(target.absolutePath());
     QJsonObject metadata;
@@ -933,7 +966,7 @@ bool publishDevicePackage(const HmiProject &project, const QVector<QByteArray> &
     if (!staging->isValid()) { return packageFailure(error,QStringLiteral("无法在输出所在卷建立暂存目录。")); }
     for (index=0;index<payloads.size();++index)
     {
-        name = packageSegmentName(int(payloads.size()), staticMacros, index); //20261123-22 change
+        name = packageSegmentName(int(payloads.size()), staticMacros, localAlarm, index); //20261129-22 change
         if (!write(QDir(staging->path()).filePath(name),payloads[index],error)) { return false; }
         entry = {{QStringLiteral("length"),int(payloads[index].size())},{QStringLiteral("sha256"),packageSha(payloads[index])}};
         entries.insert(name,entry);

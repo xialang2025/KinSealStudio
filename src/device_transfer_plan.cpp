@@ -17,6 +17,18 @@ bool hasStaticMacroPayloads(const QVector<QByteArray> &payloads) //20261123-22 a
 }
 
 /******************************************************************************
+ * Function Name   : hasLocalAlarmPayloads
+ * Description     : Distinguish the verified alarm-table extension from the message-table layout.
+ * Input Parameters: payloads
+ * Return Value    : True for the type-19 control and its thirteenth segment.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool hasLocalAlarmPayloads(const QVector<QByteArray> &payloads) //20261129-22 add
+{
+    return payloads.size() == 13 && payloads.at(10).size() == 640 && payloads.at(10).at(0) == 19;
+}
+
+/******************************************************************************
  * Function Name   : hasOfflineDisplayPayloads
  * Description     : Detect disk-only display layouts before constructing any USB commands.
  * Input Parameters: generated or reloaded package segments
@@ -25,7 +37,7 @@ bool hasStaticMacroPayloads(const QVector<QByteArray> &payloads) //20261123-22 a
  ******************************************************************************/
 bool hasOfflineDisplayPayloads(const QVector<QByteArray> &payloads) //20261128-27 add
 {
-    if (payloads.size() == 13) { return true; }
+    if (payloads.size() == 13) { return !hasLocalAlarmPayloads(payloads); } //20261129-22 change
     if (payloads.size() != 12 && payloads.size() != 14) { return false; }
     if (hasStaticMacroPayloads(payloads)) { return false; }
     const QByteArray &records = payloads.at(10);
@@ -67,12 +79,13 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
     u32 length;
     int index;
     int byteIndex;
+    const bool localAlarm = hasLocalAlarmPayloads(payloads); //20261129-22 add
 
     if (hasOfflineDisplayPayloads(payloads)) { //20261128-27 add
         if (error) { *error = QStringLiteral("该显示控件包已支持离线编译，直连下载仍待现场验证。"); }
         return false;
     }
-    if (steps == nullptr || (payloads.size() != 10 && payloads.size() != 12 && payloads.size() != 14))
+    if (steps == nullptr || (!localAlarm && payloads.size() != 10 && payloads.size() != 12 && payloads.size() != 14)) //20261129-22 change
     {
         if (error != nullptr)
         {
@@ -102,6 +115,7 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
     }
     for (index = 0; index < int(sizeof(specs) / sizeof(specs[0])); ++index)
     {
+        if (localAlarm && (specs[index].command == 0x36 || specs[index].command == 0x1d)) { continue; } //20261129-22 add
         if (specs[index].payloadIndex >= payloads.size())
         {
             continue;
@@ -112,6 +126,11 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
         if (specs[index].payloadIndex >= 0)
         {
             step.bytes = payloads.at(specs[index].payloadIndex);
+        }
+        if (localAlarm && step.command == 0x16) { //20261129-22 add
+            // The original sends the complete message slots after the standard segment acknowledgement.
+            step.name = QStringLiteral("AlarmMuti.dat");
+            step.bytes = payloads.at(12);
         }
         if (step.command == 0x1e)
         {

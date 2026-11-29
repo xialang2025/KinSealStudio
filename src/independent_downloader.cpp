@@ -999,6 +999,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_meter_chart_payload.cpp.inc" //20261129-11 add
 #include "native_donut_chart_payload.cpp.inc" //20261129-20 add
 #include "native_slider_payload.cpp.inc" //20261129-23 add
+#include "native_alarm_bar_payload.cpp.inc" //20261129-22 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_screen_button_control.cpp.inc" //20261129-18 add
 #include "native_dual_page_payload.cpp.inc" //20261129-18 add
@@ -2349,6 +2350,9 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
 {
     if (issue != nullptr) { *issue = {}; }
     if (payloads == nullptr) { return false; }
+    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("alarmbar")) { //20261129-22 add
+        return buildNativeAlarmBarProjectPayload(project, payloads, error);
+    }
     if (project.pageCount() == 2) {
         if (createdDrawing) {
             if (error != nullptr) { *error = QStringLiteral("刚绘制状态的设备重放目前只适用于单页工程。"); }
