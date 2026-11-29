@@ -26,6 +26,7 @@ struct BitButtonSpriteSet
 bool buildBitButtonSprites(const HmiObject &object, const QString &language,
                             const QList<int> &stateIndices, BitButtonSpriteSet *sprites,
                             QString *error, const QImage &underlay = QImage(),
-                            const QList<HmiObject> &overlays = QList<HmiObject>()); //20261109-0 add
+                            const QList<HmiObject> &overlays = QList<HmiObject>(),
+                            bool useNativeCaptionMetrics = false); //20261129-28 change
 
 #endif

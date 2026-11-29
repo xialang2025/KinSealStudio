@@ -28,14 +28,14 @@ static void appendLittleEndian32(QByteArray *bytes, u32 value) //20261109-0 add
 /******************************************************************************
  * Function Name   : buildBitButtonSprites
  * Description     : Preserve odd-width rows and pad each verified LZO stream to 32 bytes.
- * Input Parameters: object, language, stateIndices, sprites, error
+ * Input Parameters: object, language, state indices, sprites, diagnostic, underlay, overlays, caption metrics selection
  * Return Value    : True for the requested ordered OFF/ON images within the target screen.
  * Date            : 2026.11.09
  ******************************************************************************/
 bool buildBitButtonSprites(const HmiObject &object, const QString &language,
                             const QList<int> &stateIndices, BitButtonSpriteSet *sprites,
                             QString *error, const QImage &underlay,
-                            const QList<HmiObject> &overlays) //20261109-0 add
+                            const QList<HmiObject> &overlays, bool useNativeCaptionMetrics) //20261129-28 change
 {
     BitButtonSpriteSet generated;
     QImage image;
@@ -140,7 +140,9 @@ bool buildBitButtonSprites(const HmiObject &object, const QString &language,
                 renderedState.useImage = false;
                 renderedState.transparent = true;
             }
-            paintBitButton(&painter, image.rect(), renderedState, language, false, object.hasLampProperties); //20261128-20 change
+            // Alarm-page buttons share the vendor GDI caption pair bearings verified on the AMZ history page.
+            paintBitButton(&painter, image.rect(), renderedState, language, false,
+                           object.hasLampProperties || useNativeCaptionMetrics); //20261129-28 change
             painter.restore();
             painter.translate(-object.geometry.topLeft()); //20261109-0 add: Static objects above this control must remain above every normal and flash image.
             Q_FOREACH (overlay, overlays)

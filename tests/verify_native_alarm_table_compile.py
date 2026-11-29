@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import struct
 from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 from verify_native_alarm_bar_compile import compare_tables, compile_project
 from verify_native_drawing_drafts import git_blob, objects, run
@@ -72,6 +73,8 @@ def main():
     parser.add_argument('--exe', type=Path, required=True)
     parser.add_argument('--scratch', type=Path, default=Path('build'))
     parser.add_argument('--receipt', type=Path)
+    parser.add_argument('--field-compare', type=Path, nargs=2, action='append', default=(),
+                        metavar=('SM', 'NATIVE_KNS'))
     args = parser.parse_args()
     exe = args.exe.resolve(strict=True)
     with TemporaryDirectory(prefix='alarm-table-', dir=args.scratch.resolve(strict=True)) as outer:
@@ -82,6 +85,14 @@ def main():
             work.mkdir()
             result[folder] = review_table(exe, work, folder, record)
             print(f'{folder}: both original runs and a moved-source build passed', flush=True)
+        for index, (source, native) in enumerate(args.field_compare):  # 20261129-28 add
+            media = root / f'field-{index}'
+            run(exe, root, '--compile-native-media-parts', source.resolve(strict=True), media)
+            with ZipFile(native) as original:
+                for name in ('ControlPixel.dat', 'PicLenPara.dat'):
+                    candidate = (media / name).read_bytes()
+                    assert candidate == original.read(name), (source.name, name)
+            print(f'{source.name}: all frames and offsets match native KNS', flush=True)
     if args.receipt:
         args.receipt.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 

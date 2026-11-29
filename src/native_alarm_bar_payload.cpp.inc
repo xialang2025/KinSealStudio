@@ -178,7 +178,7 @@ static bool buildNativeLocalAlarmProjectPayload(const HmiProject &project, QVect
             return false;
         }
         if (!buildBitButtonSprites(item, project.languages.first(), {0}, &sprites, error,
-                                   background.copy(item.geometry))) {
+                                   background.copy(item.geometry), {}, true)) { //20261129-28 change
             return false;
         }
         options.uncompressedPixelOffset = rawOffset;
