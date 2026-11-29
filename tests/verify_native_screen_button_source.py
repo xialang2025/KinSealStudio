@@ -172,11 +172,14 @@ def refusals(exe, work, original, raw, fields):
     run(exe, work, "--export-native-project", ksp, out, success=False)
     if out.exists():
         raise ValueError("an unverified multipage screen edit produced an SM")
-    for label, src in (("device-single", original), ("device-multi", full)):
-        out = work / label
-        run(exe, work, "--compile-project", src, out, success=False)
-        if out.exists():
-            raise ValueError(f"unverified device package was published: {label}")
+    # The original single-page AMT fixture is a supported device case.
+    single = work / "device-single"
+    run(exe, work, "--compile-project", original, single)
+    run(exe, work, "--verify-compiled-package", single)
+    unsupported = work / "device-multi"
+    run(exe, work, "--compile-project", full, unsupported, success=False)
+    if unsupported.exists():
+        raise ValueError("unverified multi-page device package was published")
 
 
 def main():
@@ -191,7 +194,7 @@ def main():
     exe = args.exe.resolve(strict=True)
     result = {"exeSha256": hashlib.sha256(exe.read_bytes()).hexdigest(),
               "unchangedFactory": True, "originalAmzEditsExact": len(AMZ_CASES) if args.amz_samples else 0,
-              "verifiedScreenEdits": 5, "unsupportedSourceCases": 5, "unsupportedDeviceCases": 2}
+              "verifiedScreenEdits": 5, "unsupportedSourceCases": 5, "unsupportedDeviceCases": 1, "singleDeviceCompiled": True}
     with TemporaryDirectory(prefix="screen-source-", dir=args.scratch.resolve(strict=True)) as name:
         work = Path(name)
         source = store(work / "factory.sm", git_blob(FROZEN, "screen-button-default.sm"))

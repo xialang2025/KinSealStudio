@@ -344,11 +344,13 @@ bool prepareDeviceCompilePlan(const HmiProject &project, DeviceCompilePlan *plan
         if (object.type == QStringLiteral("screen")) { //20261129-18 add
             const ScreenButtonProperties &screen = object.screenButton;
             const BitButtonProperties &common = screen.common;
-            if (!isAmz070Target(project.targetModel) || project.languages.size() != 1 ||
+            // Both verified families share subtype 2 on this single-page backend.
+            if ((!isAmz070Target(project.targetModel) && project.targetModel != QStringLiteral("AMT070W124-L800X480R")) ||
+                project.languages.size() != 1 || //20261129-19 change
                 screen.action > 1 || common.indicator || common.notice || common.states[0].flash ||
                 common.pressTimeEnabled || common.visibility.visibilityEnabled || common.touch.visibilityEnabled) {
                 return compilationIssue(project, object, QStringLiteral("screenButton"), screen.action,
-                    QStringLiteral("AMZ 设备画面按钮支持单语言普通画面跳转及返回。监视、通知、条件、闪烁和延时仍待核验。"),
+                    QStringLiteral("设备画面按钮支持单语言普通画面跳转及返回。监视、通知、条件、闪烁和延时仍待核验。"),
                     error, issue);
             }
             continue;
