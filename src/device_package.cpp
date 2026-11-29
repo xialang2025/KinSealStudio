@@ -14,6 +14,7 @@
 #include <QSaveFile>
 #include <QTemporaryDir>
 #include <QtEndian>
+#include <cmath> //20261129-3 add
 #include <cstring> //20261128-12 add
 #include <memory>
 
@@ -422,10 +423,25 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
                 record.at(input + 5) != 1 || quint64(packageU32(record, monitor + 8)) + words > 65536U ||
                 record.mid(4, 8) != record.mid(numeric ? 0x11e : 0x11c, 8) ||
                 qFromLittleEndian<u16>(record.constData() + 0x128) > 7 || digits < 1 ||
-                (numeric ? (digits > NumberDisplayProperties::maximumDigits(0) || record.at(0x10c) != 0 ||
+                (numeric ? (digits > NumberDisplayProperties::maximumDigits(0) || u8(record.at(0x10c)) > 1 ||
                             qFromLittleEndian<u16>(record.constData() + 0x12e) != 0) :
                            (digits > 256 || u8(record.at(0x10d)) > 1))) {
                 return packageFailure(error, QStringLiteral("只读数值或 ASCII 控件的模式、LW 范围或图帧无效。"));
+            }
+            if (numeric && record.at(0x10c) == 1) { //20261129-3 add
+                const quint64 maxBits = qFromLittleEndian<quint64>(record.constData() + 0x158);
+                const quint64 minBits = qFromLittleEndian<quint64>(record.constData() + 0x160);
+                double maximum, minimum;
+
+                static_assert(sizeof(maximum) == sizeof(maxBits), "Device limits use IEEE binary64.");
+                std::memcpy(&maximum, &maxBits, sizeof(maximum));
+                std::memcpy(&minimum, &minBits, sizeof(minimum));
+                if (qFromLittleEndian<u16>(record.constData() + 0x132) != 0 ||
+                    !std::isfinite(maximum) || !std::isfinite(minimum) ||
+                    minimum < -32768 || maximum > 32767 || minimum > maximum ||
+                    std::trunc(minimum) != minimum || std::trunc(maximum) != maximum) {
+                    return packageFailure(error, QStringLiteral("数值显示范围必须使用有效的常量 I16 上下限。"));
+                }
             }
         }
         for (frame=0;frame<objectBytes/frameBytes;++frame)

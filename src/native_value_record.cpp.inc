@@ -82,6 +82,9 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
             allowed += {QStringLiteral("totalDigits"), QStringLiteral("decimalDigits"), QStringLiteral("dataType"),
                         QStringLiteral("gain"), QStringLiteral("offset"), QStringLiteral("inputMaximum"),
                         QStringLiteral("inputMinimum"), QStringLiteral("highColor"), QStringLiteral("lowColor")};
+            if (value->displayRange && value->displayRangeSource == 0) { //20261129-3 add
+                allowed += {QStringLiteral("displayRange"), QStringLiteral("displayMaximum"), QStringLiteral("displayMinimum")};
+            }
         } else if (object->asciiDisplay.encoding != 0 || object->asciiDisplay.autoWrap ||
                    object->asciiDisplay.modifyInput) { //20261129-2 change
             *error = QStringLiteral("ASCII 的编码、换行、字节交换或输入设置超出已核实的字段范围。"); return false;
@@ -152,10 +155,18 @@ static bool buildNativeValueRecordFields(const HmiProject &project, QByteArray &
             word(QStringLiteral("dataType"), 0x12e, value->dataType);
             color(QStringLiteral("highColor"), 0x140, value->highColor);
             color(QStringLiteral("lowColor"), 0x144, value->lowColor);
-            for (const QString &key : {QStringLiteral("gain"), QStringLiteral("offset"),
-                                       QStringLiteral("inputMaximum"), QStringLiteral("inputMinimum")}) {
-                offset = key == QStringLiteral("gain") ? 0x148 : key == QStringLiteral("offset") ? 0x150 :
-                         key == QStringLiteral("inputMaximum") ? 0x168 : 0x170;
+            QMap<QString, int> numbers{{QStringLiteral("gain"), 0x148}, {QStringLiteral("offset"), 0x150},
+                                      {QStringLiteral("inputMaximum"), 0x168}, {QStringLiteral("inputMinimum"), 0x170}};
+            if (value->displayRange) { //20261129-3 add
+                record[0x10c] = 1;
+                field(QStringLiteral("displayRange"), 0x10c, 1);
+                word(QStringLiteral("displayRangeSource"), 0x132, 0);
+                numbers.insert(QStringLiteral("displayMaximum"), 0x158);
+                numbers.insert(QStringLiteral("displayMinimum"), 0x160);
+            }
+            for (auto it = numbers.cbegin(); it != numbers.cend(); ++it) {
+                const QString &key = it.key();
+                offset = it.value();
                 real = value->toJson().value(key).toString().toDouble(&ok);
                 if (!ok || !std::isfinite(real)) { *error = QStringLiteral("数值控件参数必须为有限数。"); return false; }
                 static_assert(sizeof(real) == sizeof(bits), "The device record uses 64-bit IEEE floating-point.");

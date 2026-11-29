@@ -129,6 +129,14 @@ static bool sourceDataDisplay(const SourceDocument &d, const QString &p, int ind
             n.gain = v(38).toString(); n.offset = v(39).toString();
             n.highColor = dataDisplayColor(v(14).toString()).name();
             n.lowColor = dataDisplayColor(v(15).toString()).name();
+            n.displayRange = v(31).toBool(); //20261129-3 add
+            if (n.displayRange) {
+                if (v(32).toInt() != 0) {
+                    return fail(error, QStringLiteral("原厂数值显示的限值地址模式尚未恢复。"));
+                }
+                n.displayMaximum = v(33).toString();
+                n.displayMinimum = v(34).toString();
+            }
         } else {
             object.asciiDisplay.characterCount = v(8).toInt();
             object.asciiDisplay.swapBytes = v(22).toBool(); //20261129-2 add: The native high/low-byte option is stored in the ASCII record.
@@ -233,6 +241,28 @@ static bool writeNativeDataDisplay(const HmiObject &o, const HmiObject *original
         }
         if (mode == 0) {
             allowed += QStringList{QStringLiteral("totalDigits"), QStringLiteral("decimalDigits")};
+            allowed += QStringList{QStringLiteral("highColor"), QStringLiteral("lowColor"),
+                                   QStringLiteral("displayRange")}; //20261129-3 add
+            if (n0->displayRange != n1->displayRange) {
+                u.set(field(31), n1->displayRange);
+            }
+            if (n1->displayRange) {
+                if (n1->displayRangeSource != 0 || n1->dataType != 0 || !n1->validate(error)) {
+                    return fail(error, QStringLiteral("只核实有符号十六位数值的常量显示范围。"));
+                }
+                allowed += QStringList{QStringLiteral("displayMinimum"), QStringLiteral("displayMaximum")};
+                if (!n0->displayRange) { u.set(field(32), 0); }
+                if (!n0->displayRange || n0->displayMaximum != n1->displayMaximum) { u.set(field(33), n1->displayMaximum); }
+                if (!n0->displayRange || n0->displayMinimum != n1->displayMinimum) { u.set(field(34), n1->displayMinimum); }
+            }
+            const auto limitColor = [&](int key, const QString &before, const QString &after) {
+                if (before != after) {
+                    const QColor color(after);
+                    u.set(field(key), QStringLiteral("%1+%2+%3").arg(color.red()).arg(color.green()).arg(color.blue()));
+                }
+            };
+            limitColor(14, n0->highColor, n1->highColor);
+            limitColor(15, n0->lowColor, n1->lowColor);
         } else {
             QJsonObject oldAscii = original->asciiDisplay.toJson();
             QJsonObject newAscii = o.asciiDisplay.toJson();

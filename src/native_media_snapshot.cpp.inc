@@ -305,6 +305,35 @@ static void refreshNativeMediaTextColors(const QByteArray &source, const QMap<QS
 }
 
 /******************************************************************************
+ * Function Name   : refreshReopenedNativeValuePreview
+ * Description     : Normalize the verified single text preview in a reopened V122 value display.
+ * Input Parameters: original source, root fields, root offset, and writable root record.
+ * Return Value    : None.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static void refreshReopenedNativeValuePreview(const QByteArray &source, const QMap<QString, NativeSourceFieldSpan> &fields,
+                                              qsizetype start, QByteArray *record) //20261129-4 add
+{
+    const auto wire = [&](const char *key) {
+        const NativeSourceFieldSpan span = fields.value(QString::fromLatin1(key));
+        return source.mid(span.start, span.end - span.start);
+    };
+    const QByteArray type = wire("type");
+    const NativeSourceFieldSpan preview = fields.value(QStringLiteral("child[0].text.end.1"));
+
+    if ((type != QByteArray::fromHex("0000000c") && type != QByteArray::fromHex("00000010") &&
+         type != QByteArray::fromHex("00000011")) || wire("children.count") != QByteArray::fromHex("00000001") ||
+        wire("child[0].type") != QByteArray::fromHex("00010016") ||
+        wire("child[0].text.end.0") != QByteArray(1, '\0') || preview.kind != 'd' ||
+        wire("child[0].text.end.1") != QByteArray::fromHex("4008000000000000")) {
+        return;
+    }
+    // The original editor rebuilds this cache after reopening these display roots.
+    // Other text previews keep their own value, including the static text and scale cases.
+    record->replace(preview.start - start, preview.end - preview.start, QByteArray::fromHex("3ff0000000000000"));
+}
+
+/******************************************************************************
  * Function Name   : refreshReopenedNativeScene
  * Description     : Reserialize complete page roots in the V5.1 descending scene stacking order after a file open.
  * Input Parameters: validated V122 source, field spans and the independent media snapshot
@@ -333,7 +362,9 @@ static void refreshReopenedNativeScene(const QByteArray &source, const QList<Nat
         if (key == QStringLiteral("movable")) {
             if (start != -1 || (end != -1 && field.start != end)) { return; }
             start = field.start;
-        } else if (key == QStringLiteral("type") || key.startsWith(QStringLiteral("rectangle.")) ||
+        } else if (key == QStringLiteral("type") || key == QStringLiteral("children.count") ||
+                   key == QStringLiteral("child[0].type") || key.startsWith(QStringLiteral("child[0].text.end.")) ||
+                   key.startsWith(QStringLiteral("rectangle.")) || //20261129-4 change: Track the exact single-preview shape.
                    key.startsWith(QStringLiteral("text.tail.")) || key == QStringLiteral("static.head.4") ||
                    key == QStringLiteral("static.194.count") ||
                    (key.startsWith(QStringLiteral("static.194[")) && (key.endsWith(QStringLiteral("].12")) ||
@@ -347,6 +378,9 @@ static void refreshReopenedNativeScene(const QByteArray &source, const QList<Nat
             end = field.end;
             record = source.mid(start, end - start);
             refreshNativeMediaTextColors(source, textFields, start, &record);
+            if (count == 1) {
+                refreshReopenedNativeValuePreview(source, textFields, start, &record); //20261129-4 add
+            }
             roots.append({start, layer, record});
             start = -1;
             textFields.clear();
