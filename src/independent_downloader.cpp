@@ -995,6 +995,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 
 #include "native_message_table.cpp.inc" //20261128-24 change
 #include "native_value_display_payload.cpp.inc" //20261128-25 add
+#include "native_bar_chart_payload.cpp.inc" //20261129-8 add
 #include "native_value_record.cpp.inc" //20261128-31 add
 #include "native_picture_payload.cpp.inc" //20261128-21 add
 #include "native_message_payload.cpp.inc" //20261128-24 add
@@ -1038,6 +1039,38 @@ static QSet<QString> retainedContinuousDeviceCurves(const HmiProject &project) /
 
 
 /******************************************************************************
+ * Function Name   : assembleNativeSingleDisplayPayload
+ * Description     : Combine generated parts of a single display with common system segments and a source archive.
+ * Input Parameters: project, generated parts, serialized control record, payloads, error
+ * Return Value    : True after validating and publishing the complete segment vector.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool assembleNativeSingleDisplayPayload(const HmiProject &project, const QMap<QString, QByteArray> &parts,
+                                               const QByteArray &record, QVector<QByteArray> *payloads,
+                                               QString *error) //20261129-8 add
+{
+    QVector<QByteArray> generated;
+    u16 initialLanguage;
+
+    if (!loadPayloads(&generated, error) || !applyNativeDeviceSystemSettings(project.nativeSourceSnapshot, &generated[0], error) ||
+        !nativeProjectInitialLanguageIndex(project, &initialLanguage, error)) {
+        return false;
+    }
+    qToLittleEndian<u16>(initialLanguage, generated[0].data() + 2172);
+    qToLittleEndian<u16>(u16(project.languages.size()), generated[0].data() + 2174);
+    generated[1] = parts.value(QStringLiteral("SheetPara.dat"));
+    generated[4] = parts.value(QStringLiteral("AddrPara.dat"));
+    generated[5] = parts.value(QStringLiteral("PicLenPara.dat"));
+    generated[7] = deviceProjectArchive(project);
+    generated[8] = parts.value(QStringLiteral("SheetPixel.dat"));
+    generated.append(record);
+    generated.append(parts.value(QStringLiteral("ControlPixel.dat")));
+    if (!validateDevicePayloadStructure(generated, error)) { return false; }
+    *payloads = std::move(generated);
+    return true;
+}
+
+/******************************************************************************
  * Function Name   : buildDeviceValueDisplayPayload
  * Description     : Assemble one normal value display using the verified standalone page and frame writers.
  * Input Parameters: project, payload destination, diagnostic
@@ -1047,20 +1080,16 @@ static QSet<QString> retainedContinuousDeviceCurves(const HmiProject &project) /
 static bool buildDeviceValueDisplayPayload(const HmiProject &project, QVector<QByteArray> *payloads,
                                           QString *error) //20261129-1 change
 {
-    QVector<QByteArray> generated;
     QJsonArray fields;
     QMap<QString, QByteArray> parts;
     QByteArray record;
     QString diagnostic;
     u32 registerIndex, inputIndex, registerWords, registerLimit; //20261129-7 change
-    u16 initialLanguage;
     int knownBytes;
 
     if (!error) { error = &diagnostic; }
-    if (!buildNativeValueRecordFields(project, record, fields, knownBytes, error) ||
-        !buildNativeValueDisplayParts(project, parts, error) || !loadPayloads(&generated, error) ||
-        !applyNativeDeviceSystemSettings(project.nativeSourceSnapshot, &generated[0], error) ||
-        !nativeProjectInitialLanguageIndex(project, &initialLanguage, error)) {
+    if (!buildNativeValueRecordFields(project, record, fields, knownBytes, error) || //20261129-8 change
+        !buildNativeValueDisplayParts(project, parts, error)) {
         return false;
     }
     // Preserve the observed header while initializing inactive descriptors and runtime caches to zero.
@@ -1092,18 +1121,7 @@ static bool buildDeviceValueDisplayPayload(const HmiProject &project, QVector<QB
             return false;
         }
     }
-    qToLittleEndian<u16>(initialLanguage, generated[0].data() + 2172);
-    qToLittleEndian<u16>(u16(project.languages.size()), generated[0].data() + 2174);
-    generated[1] = parts.value(QStringLiteral("SheetPara.dat"));
-    generated[4] = parts.value(QStringLiteral("AddrPara.dat"));
-    generated[5] = parts.value(QStringLiteral("PicLenPara.dat"));
-    generated[7] = deviceProjectArchive(project);
-    generated[8] = parts.value(QStringLiteral("SheetPixel.dat"));
-    generated.append(record);
-    generated.append(parts.value(QStringLiteral("ControlPixel.dat")));
-    if (!validateDevicePayloadStructure(generated, error)) { return false; }
-    *payloads = std::move(generated);
-    return true;
+    return assembleNativeSingleDisplayPayload(project, parts, record, payloads, error); //20261129-8 change
 }
 
 /******************************************************************************
@@ -1184,6 +1202,11 @@ static bool buildIntegerProjectPayload(const HmiProject &project, QVector<QByteA
     if (project.objects.size() == 1 && (project.objects.first().type == QStringLiteral("time") ||
         project.objects.first().type == QStringLiteral("number") || project.objects.first().type == QStringLiteral("ascii"))) {
         return buildDeviceValueDisplayPayload(project, payloads, error); //20261129-1 change
+    }
+    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("chart")) { //20261129-8 add
+        QMap<QString, QByteArray> parts;
+        if (!buildNativeBarChartParts(project, parts, error)) { return false; }
+        return assembleNativeSingleDisplayPayload(project, parts, parts.value(QStringLiteral("ControlPara.dat")), payloads, error);
     }
     if (!project.nativeSourceSnapshot.isEmpty() &&
         !nativeProjectUsesSupportedDeviceDefaults(project.nativeSourceSnapshot, error)) //20261109-0 add

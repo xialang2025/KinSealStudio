@@ -360,7 +360,7 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
     {
         record = payloads[10].mid(index*640,640);
         type = static_cast<unsigned char>(record.at(0)); subtype = qFromLittleEndian<u16>(record.constData()+0x106); // The following byte is a macro flag, not the high byte of a u32 type.
-        if ((type != 10 && type != 12 && type != 15 && type != 16 && type != 17 &&
+        if ((type != 10 && type != 11 && type != 12 && type != 15 && type != 16 && type != 17 && //20261129-8 change
              type != 28 && type != 34 && type != 35 && type != 52) ||
             (type == 10 && subtype != 0 && subtype != 1 && subtype != 3 && subtype != 4) || //20261129-0 change
             u32(qFromLittleEndian<u16>(record.constData()+4))+qFromLittleEndian<u16>(record.constData()+8) > 800 ||
@@ -373,6 +373,21 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
         // A type-35 record and its language-major text table must be present together.
         if ((type == 35) != (payloads.size() == 13) || ((type == 35 || type == 52) && (count != 1 || objectBytes != frameBytes))) {
             return packageFailure(error, QStringLiteral("消息或二维码记录与专用文件布局或单帧尺寸不符。"));
+        }
+        if (type == 11) { //20261129-8 add
+            const QByteArray commonGates = record.mid(0x14, 0x104 - 0x14);
+            if (payloads.size() != 12 || count != 1 || objectBytes / frameBytes != 2 || record.at(3) != 0x0e ||
+                commonGates.count(char(0)) != commonGates.size() || record.at(0x104) != 0 || subtype != 2 ||
+                qFromLittleEndian<u16>(record.constData() + 0x108) != 0 ||
+                qFromLittleEndian<u16>(record.constData() + 0x10a) != 5 ||
+                qFromLittleEndian<quint64>(record.constData() + 0x10c) != 0 ||
+                qFromLittleEndian<quint64>(record.constData() + 0x114) != 0 ||
+                qFromLittleEndian<quint64>(record.constData() + 0x11c) != 0x4059000000000000ULL ||
+                record.at(0x124) != 0 || record.at(0x125) != 'W' || packageU32(record, 0x12c) > 4095 ||
+                record.at(0x148) != 0 || record.at(0x149) != 'B' || packageU32(record, 0x150) != 0 ||
+                record.at(0x16c) != 0 || record.at(0x16d) != 'B' || packageU32(record, 0x174) != 0) {
+                return packageFailure(error, QStringLiteral("柱状图要求单个本地 I16、向上双帧和常量 0 至 100。"));
+            }
         }
         if (type == 35) { //20261128-24 add
             const u16 states = qFromLittleEndian<u16>(record.constData() + 0x102);

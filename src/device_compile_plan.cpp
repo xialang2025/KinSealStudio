@@ -363,6 +363,13 @@ bool prepareDeviceCompilePlan(const HmiProject &project, DeviceCompilePlan *plan
             }
             continue;
         }
+        if (object.type == QStringLiteral("chart")) { //20261129-8 add
+            if (prepared.objects.size() != 1 || object.chart.shape != 0) {
+                return compilationIssue(project, object, QStringLiteral("chart.shape"), object.chart.shape,
+                    QStringLiteral("普通设备编译目前支持单页单个本地柱状图。"), error, issue);
+            }
+            continue;
+        }
         if (object.type == QStringLiteral("time") || object.type == QStringLiteral("number") ||
             object.type == QStringLiteral("ascii")) { //20261129-1 change
             if (project.objects.size() != 1) {
