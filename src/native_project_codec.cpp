@@ -1953,6 +1953,8 @@ bool sourcePictures(const SourceDocument &document, QMap<QString, QByteArray> *p
  * Return Value    : True for representable source projects.
  * Date            : 2026.11.09
  ******************************************************************************/
+static bool readNativeScreenButton(const SourceDocument &, const QString &, const HmiProject &,
+                                   const BitButtonProperties &, int, HmiObject *, QString *); //20261129-12 add
 static bool readNativeMultiStateButton(const SourceDocument &document, const QString &prefix,
                                       int stateCount, MultiStateButtonProperties *properties, QString *error); //20261129-9 add
 
@@ -1988,6 +1990,7 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
     bool wordButton; //20261109-6 add
     bool lamp; //20261109-8 add
     bool functionButton; //20261110-0 add
+    bool screenButton; //20261129-12 add
     bool multiStateButton; //20261129-9 add
     BitButtonState *appearance;
     PlcConnection connection;
@@ -2075,9 +2078,7 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
             result.objects.append(object);
             continue;
         }
-        if (retainedContainer(document.value(prefix + QStringLiteral("type")).toInt()) ||
-            (document.value(prefix + QStringLiteral("type")).toInt() == 10 &&
-             document.value(prefix + QStringLiteral("switch.mode")).toInt() == 2)) { //20261129-9 change
+        if (retainedContainer(document.value(prefix + QStringLiteral("type")).toInt())) { //20261129-12 change
             return fail(error, QStringLiteral("原厂类型 %1 的记录已解析，画布属性尚未完整映射。可用源文件编辑器保留该工程。")
                                .arg(document.value(prefix + QStringLiteral("type")).toInt()));
         }
@@ -2126,13 +2127,14 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
         lamp = document.value(prefix + QStringLiteral("switch.mode")).toInt() == 4; //20261109-8 add
         functionButton = document.value(prefix + QStringLiteral("switch.mode")).toInt() == 3; //20261110-0 add
         multiStateButton = document.value(prefix + QStringLiteral("switch.mode")).toInt() == 5; //20261129-9 add
+        screenButton = document.value(prefix + QStringLiteral("switch.mode")).toInt() == 2; //20261129-12 add
         object.id = QStringLiteral("native-switch-%1").arg(i);
         object.type = multiStateButton ? QStringLiteral("multistate") : QStringLiteral("switch"); //20261129-9 change
         object.name = document.value(prefix + QStringLiteral("group.metadata-name")).toString();
         if (object.name.isEmpty()) {
-            object.name = (multiStateButton ? QStringLiteral("多态按钮%1") : lamp ? QStringLiteral("指示灯%1") : functionButton ? QStringLiteral("功能按钮%1") : wordButton ? QStringLiteral("字按钮%1") : QStringLiteral("位按钮%1")).arg(i + 1); //20261129-9 change
+            object.name = (multiStateButton ? QStringLiteral("多态按钮%1") : lamp ? QStringLiteral("指示灯%1") : functionButton ? QStringLiteral("功能按钮%1") : wordButton ? QStringLiteral("字按钮%1") : screenButton ? QStringLiteral("画面按钮%1") : QStringLiteral("位按钮%1")).arg(i + 1); //20261129-12 change
         }
-        if (!multiStateButton && !lamp && !functionButton && !modelSourceAddress(document, prefix + (wordButton ? QStringLiteral("word.150") : QStringLiteral("switch.12c")),
+        if (!multiStateButton && !lamp && !functionButton && !screenButton && !modelSourceAddress(document, prefix + (wordButton ? QStringLiteral("word.150") : QStringLiteral("switch.12c")),
                                   &object.address, &external, error)) { //20261110-0 change: Lamps and system functions have no operation address.
             return false;
         }
@@ -2154,7 +2156,7 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
         object.subpixelOffset = QPointF(sceneX - object.geometry.x(), sceneY - object.geometry.y());
         object.layer = document.value(prefix + QStringLiteral("z")).toDouble();
         object.hasBitButtonProperties = !multiStateButton; //20261129-9 change
-        if (!multiStateButton && !wordButton && !lamp && !functionButton) { //20261129-9 change
+        if (!multiStateButton && !wordButton && !lamp && !functionButton && !screenButton) { //20261129-9 change
             properties.operation = document.value(prefix + QStringLiteral("switch.144.0")).toInt();
         }
         properties.macroEnabled = document.value(prefix + QStringLiteral("switch.22c.1")).toInt() != 0;
@@ -2167,7 +2169,7 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
              !document.value(prefix + QStringLiteral("switch.22c.5")).toString().isEmpty())) {
             return fail(error, QStringLiteral("原生按钮宏绑定含未核实的入口、扩展标志或云端宏信息。"));
         }
-        if (!multiStateButton && !wordButton && !lamp && !functionButton) { //20261129-9 change
+        if (!multiStateButton && !wordButton && !lamp && !functionButton && !screenButton) { //20261129-9 change
             monitorMode = document.value(prefix + QStringLiteral("switch.248.5")).toInt();
             if (monitorMode < 0 || monitorMode > 2) {
                 return fail(error, QStringLiteral("原生位按钮监视模式未恢复。"));
@@ -2200,7 +2202,7 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
         properties.noticeWordAddress = canonicalSourceAddress(document.value(prefix + QStringLiteral("common.fc.0")).toString());
         if (!modelSourceAddress(document, prefix + QStringLiteral("common.e4"), &properties.noticeBitAddress, &external, error) ||
             !modelSourceAddress(document, prefix + QStringLiteral("common.fc"), &properties.noticeWordAddress, &external, error) ||
-            (!multiStateButton && !wordButton && !lamp && !functionButton && !modelSourceAddress(document, prefix + QStringLiteral("switch.254"), //20261129-9 change
+            (!multiStateButton && !wordButton && !lamp && !functionButton && !screenButton && !modelSourceAddress(document, prefix + QStringLiteral("switch.254"), //20261129-9 change
                                  properties.monitorType == 0 ? &properties.monitorBitAddress : &properties.monitorWordAddress, &external, error))) { //20261109-6 change
             return false;
         }
@@ -2353,6 +2355,11 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
                                                    .arg(object.name));
         }
         object.text = properties.states[0].sharedText;
+        if (screenButton) { //20261129-12 add
+            if (!readNativeScreenButton(document, prefix, result, properties, stateCount, &object, error)) { return false; }
+            result.objects.append(object);
+            continue;
+        }
         if (multiStateButton) { //20261129-9 add: Store the shared draft inside the independent mode-five model.
             object.multiStateButton.common = properties;
         } else {
@@ -3628,6 +3635,7 @@ bool patchControlPreview(const HmiObject &original, const HmiObject &current, co
 }
 
 #include "native_multistate_button_source.cpp.inc" //20261129-9 add
+#include "native_screen_button_source.cpp.inc" //20261129-12 add
 
 /******************************************************************************
  * Function Name   : patchFunctionButton
@@ -4862,6 +4870,12 @@ bool importNativeProjectSource(const QByteArray &data, HmiProject *project,
     }
     if (document.value(QStringLiteral("project.pages.count")).toInt() > 1) //20261127-8 add
     {
+        for (const QString &prefix : document.objectPrefixes) { //20261129-12 add
+            if (document.value(prefix + QStringLiteral("type")).toInt() == 10 &&
+                document.value(prefix + QStringLiteral("switch.mode")).toInt() == 2) {
+                return fail(error, QStringLiteral("原厂多页画面按钮的目标索引还未核实，请在原厂源工程窗口完整保留。"));
+            }
+        }
         return importOrdinaryPages(document, project, error);
     }
     return sourceProject(document, project, error);
@@ -5169,6 +5183,13 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
     }
     if (project.pageCount() > 1) //20261127-8 add
     {
+        for (const HmiPage &page : project.allPages()) { //20261129-12 add
+            for (const HmiObject &object : page.objects) {
+                if (object.type == QStringLiteral("screen")) {
+                    return fail(error, QStringLiteral("原厂多页画面按钮的目标索引还未核实，请保存为 KSP。"));
+                }
+            }
+        }
         if (project.nativeSourceSnapshot.isEmpty()) { return extendOrdinaryPageSource(project, 1, data, error); }
         if (!document.parse()) { return fail(error, document.error); }
         if (project.pageCount() > document.value(QStringLiteral("project.pages.count")).toInt())
@@ -5502,6 +5523,31 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
             stream << multi.layer;
             if (stream.status() != QDataStream::Ok) {
                 return fail(error, QStringLiteral("写入原厂多态按钮对象失败。"));
+            }
+            objectBlock.append(record);
+            continue;
+        }
+        if (project.objects.at(i).type == QStringLiteral("screen")) { //20261129-12 add
+            const HmiObject &screen = project.objects.at(i);
+            QByteArray record;
+            QDataStream stream(&record, QIODevice::WriteOnly);
+
+            originalIndex = newProject ? -1 : originalIndices.value(screen.id, -1);
+            if (screen.id.isEmpty() || ids.contains(screen.id) || originalIndex < 0) {
+                return fail(error, QStringLiteral("当前 SM 只支持编辑已有原厂画面按钮。"));
+            }
+            ids.insert(screen.id);
+            prefix = document.objectPrefixes.at(originalIndex);
+            SourceUpdates screenUpdates(document);
+            if (!writeNativeScreenButton(original.objects.at(originalIndex), screen, prefix, project,
+                                         screenUpdates, &objectBytes, error)) { return false; }
+            stream.setVersion(QDataStream::Qt_4_8);
+            // Retain the raw movable byte and write the root layer after the dedicated body.
+            stream << u8(document.value(prefix + QStringLiteral("movable")).toInt());
+            stream.writeRawData(objectBytes.constData(), objectBytes.size());
+            stream << screen.layer;
+            if (stream.status() != QDataStream::Ok) {
+                return fail(error, QStringLiteral("写入原厂画面按钮对象失败。"));
             }
             objectBlock.append(record);
             continue;
