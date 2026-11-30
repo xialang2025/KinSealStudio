@@ -15899,7 +15899,7 @@
       "familyId": "C31",
       "name": "配方显示器",
       "report": "docs/配方显示器手册实现与验收.md",
-      "implementationDisposition": "bounded_editor_ksp_slice",
+      "implementationDisposition": "bounded_local_device_slice",
       "editorProvenScope": "真实单份配方定义及最多200份数据列；16位长度1..200、32位1..99、五类型、公共名称/元素名称、可见尺寸与保留矩阵分离、零起点只复制数值、完整读写跨度及RW/RWI只读范围；原厂GBK CSV基线字节对等/严格原子导入导出；独立recipe显示类型、五色/四字号/三对齐、网格、编辑/自定义键盘/位置、显现和触控权限、互斥通知、稳定引用/全页删除/复制保护、临时画布表头、schema12和创建/取消/编辑/撤销及原厂基线实物下载",
       "sources": [
         {
@@ -15959,8 +15959,8 @@
           ]
         },
         "P": {
-          "status": "ksp_proven_sm_blocked",
-          "boundary": "KSP编辑/隐藏草稿/事务/混合重开在报告范围已实现；完整SM仍拒绝。",
+          "status": "bounded_native_sm_roundtrip",
+          "boundary": "默认只读配方 SM 可保留式改名和编辑四项 U16。Lite 重开通过。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -16001,8 +16001,8 @@
           ]
         },
         "C": {
-          "status": "blocked_independent_codec",
-          "boundary": "编辑/KSP切片已实现；完整源与独立设备编码未恢复，正式输出按报告拒绝，不能套既有5类union。",
+          "status": "bounded_local_device_codec",
+          "boundary": "已生成配方表、无图帧控制记录及原厂 C30Multi 采集。外部 PLC、其他宽度和类型待核。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -16019,8 +16019,8 @@
           ]
         },
         "T": {
-          "status": "historical_native_reference_full_lifecycle_proven_independent_output_blocked",
-          "boundary": "保留原厂源→原厂编译的基线T，2026-11-13已完成提交ACK、完整重启和后续read退出复核；没有Lite独立编码新产物T。",
+          "status": "bounded_independent_usb_proven",
+          "boundary": "普通 USB 完成原厂保留模式 12 段和重启。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -16037,8 +16037,8 @@
           ]
         },
         "E": {
-          "status": "full_field_unverified",
-          "boundary": "尚无完整屏显/触控/PLC结果；静态无交互图形和无触控图表不人为要求不存在的触控功能。",
+          "status": "bounded_amz_arm_runtime_proven",
+          "boundary": "真实 AMZ 固件回放写入并读回四项数值。现场表格和 PLC 待核。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -16066,7 +16066,11 @@
       "openIssueCount": 5,
       "sharedIssueIds": [
         "Q-AUDIT-S04-12-MIX-001"
-      ]
+      ],
+      "localSourceAndDevice20261201": {
+        "report": "docs/文件规则/V122本地配方设备编译_20261201.md",
+        "receipt": "docs/文件规则/样例/V122配方编译与AMZ复验_20261201.json"
+      }
     },
     {
       "familyId": "G01",
@@ -21438,7 +21442,7 @@
       "title": "",
       "status": "open",
       "scope": "C31",
-      "remaining": "原厂配方全局段、显示器SM/设备记录、独立生成和下载仍阻塞。",
+      "remaining": "默认 SM 源读写和 Lite 重开已验，原厂重开改值件、其他配方维度、数据类型和 PLC 字段待核。",
       "blockers": "待闭合层：P_SM/C/T；具体限制和已有证据范围见对应家族。",
       "nextAction": "一个配方组+一显示器最小SM恢复全局段与控件记录，完整回写重开并独立编译。",
       "acceptance": "完整SM字段/隐藏值/引用独立恢复；默认、单变量、重复及混合往返后原厂重开语义相等；未知数据保持拒绝。",
@@ -21457,7 +21461,7 @@
       "title": "",
       "status": "open",
       "scope": "C31",
-      "remaining": "设备实际显示/编辑、PLC读写、当前配方编号、存储与通知/权限执行未通过。",
+      "remaining": "默认设备配方、控制及采集已生成，活动字段匹配。通用配方样式和多份、多型配置待核。",
       "blockers": "待闭合层：D/C/E；具体限制和已有证据范围见对应家族。",
       "nextAction": "独立输出T后只读/改一个配方字段，记录当前编号、PLC读写、存储与通知；权限另测。",
       "acceptance": "每个声明分支记录前置、刺激、原厂期望及Lite实际；新产物T须绑定输入/EXE/设备身份和完整提交/重启/read，E须另有屏显/触控/PLC观察；未测组合保持未验。",
@@ -21476,7 +21480,7 @@
       "title": "",
       "status": "open",
       "scope": "C31",
-      "remaining": "原厂精确宽度阈值、行高/列宽、分页滚动和隐藏的候选字段仍待验。",
+      "remaining": "保留模式已完成实机 USB。配方更新通过固件回放，现场表格、运行时更新与 PLC 待核。",
       "blockers": "待闭合层：D/C/E；具体限制和已有证据范围见对应家族。",
       "nextAction": "保持同一配方/字号/列数，逐像素递减控件宽度并每次保存重开，确定实际提示阈值；旧下载生命周期故障不能替代阈值测量。",
       "acceptance": "每个声明分支记录前置、刺激、原厂期望及Lite实际；新产物T须绑定输入/EXE/设备身份和完整提交/重启/read，E须另有屏显/触控/PLC观察；未测组合保持未验。",
@@ -179591,23 +179595,22 @@
     }
   },
   "formatInterop20261201": {
-    "report": "docs/文件规则/V122本地历史趋势设备编译_20261130.md",
-    "receipt": "docs/文件规则/样例/V122历史趋势编译与AMZ复验_20261201.json",
+    "report": "docs/文件规则/V122本地配方设备编译_20261201.md",
+    "receipt": "docs/文件规则/样例/V122配方编译与AMZ复验_20261201.json",
     "remaining": [
-      "配方",
       "趋势图",
       "XY 曲线"
     ],
     "summary": {
       "sources": 248,
-      "compiled": 245,
-      "equal": 2419,
-      "common": 3072,
+      "compiled": 246,
+      "equal": 2427,
+      "common": 3086,
       "regressed": 0,
       "allFilesExact": 0,
-      "different": 653,
-      "missing": 478,
-      "referenceFilesForCompiled": 3550,
+      "different": 659,
+      "missing": 480,
+      "referenceFilesForCompiled": 3566,
       "extra": 12
     }
   }

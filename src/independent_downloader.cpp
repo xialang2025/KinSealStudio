@@ -1008,6 +1008,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_move_track_payload.cpp.inc" //20261130-4 add
 #include "native_multi_function_payload.cpp.inc" //20261130-5 add
 #include "native_history_trend_payload.cpp.inc" //20261130-6 add
+#include "native_recipe_payload.cpp.inc" //20261130-7 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_screen_button_control.cpp.inc" //20261129-18 add
 #include "native_dual_page_payload.cpp.inc" //20261129-18 add
@@ -2373,6 +2374,9 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
     }
     if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("historydata")) {
         return buildNativeHistoryDataPayload(project, payloads, error); //20261129-30 add
+    }
+    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("recipe")) { //20261130-7 add
+        return buildNativeRecipePayload(project, payloads, error);
     }
     if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("historytrend")) { //20261130-6 add
         QMap<QString, QByteArray> parts;

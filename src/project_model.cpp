@@ -2164,6 +2164,8 @@ bool HmiProject::validateSinglePageBackend(QString *error, bool requirePageZero,
     const bool historyDisplay = allowRetainedConfiguration && std::any_of(objects.cbegin(), objects.cend(), [](const HmiObject &object) {
         return object.type == QStringLiteral("historydata") || object.type == QStringLiteral("historytrend"); //20261130-6 change
     });
+    const bool recipeDisplay = allowRetainedConfiguration && objects.size() == 1 &&
+        objects.first().type == QStringLiteral("recipe"); //20261130-7 add
     QSet<QString> scheduleOwners; //20261123-22 add: Other configuration types and reference owners still lack device mappings.
 
     if (!validateModel(error)) { return false; }
@@ -2175,7 +2177,8 @@ bool HmiProject::validateSinglePageBackend(QString *error, bool requirePageZero,
         }
         else if (allowRetainedConfiguration && node.active && node.implemented &&
                  node.ownerPageId.isEmpty() && node.extensions.isEmpty() &&
-                 (node.kind == QStringLiteral("alarm") || (historyDisplay && node.kind == QStringLiteral("dataCollection")))) //20261130-6 change
+                 (node.kind == QStringLiteral("alarm") || (historyDisplay && node.kind == QStringLiteral("dataCollection")) ||
+                  (recipeDisplay && node.kind == QStringLiteral("recipe")))) //20261130-7 change
         {
             ++retainedNodes;
         }

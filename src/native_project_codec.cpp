@@ -492,6 +492,8 @@ static bool sourceNativeMultiFunction(const SourceDocument &, const QString &, i
 static bool readNativeHistoryCollection(const SourceDocument &, HmiConfigurationNode *, QString *); //20261129-27 add
 static bool sourceNativeHistoryData(const SourceDocument &, const QString &, int, const HmiProject &, HmiObject *, QString *); //20261129-27 add
 static bool sourceNativeHistoryTrend(const SourceDocument &, const QString &, int, const HmiProject &, HmiObject *, QString *); //20261130-6 add
+static bool readNativeRecipeDefinition(const SourceDocument &, HmiConfigurationNode *, QString *); //20261130-7 add
+static bool sourceNativeRecipeDisplay(const SourceDocument &, const QString &, int, const HmiProject &, HmiObject *, QString *); //20261130-7 add
 static bool sourceNativeScale(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261128-28 add
 static bool sourceMessageDisplay(const SourceDocument &, const QString &, int, const QStringList &,
                                  HmiObject *, QStringList *, bool *, QString *); //20261128-23 add
@@ -2083,6 +2085,16 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
         }
         result.configurationNodes.append(collection);
     }
+    if (std::any_of(document.objectPrefixes.cbegin(), document.objectPrefixes.cend(), [&document](const QString &item) {
+            return document.value(item + QStringLiteral("type")).toInt() == 30;
+        })) { //20261130-7 add
+        HmiConfigurationNode recipe;
+
+        if (!readNativeRecipeDefinition(document, &recipe, error)) {
+            return false;
+        }
+        result.configurationNodes.append(recipe);
+    }
     external = false;
     for (i = 0; i < document.objectPrefixes.size(); ++i) {
         prefix = document.objectPrefixes.at(i);
@@ -2131,6 +2143,14 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
         }
         if (nativeType == 47) { //20261130-6 add
             if (!sourceNativeHistoryTrend(document, prefix, i, result, &object, error)) {
+                return false;
+            }
+            object.layer = document.value(prefix + QStringLiteral("z")).toDouble();
+            result.objects.append(object);
+            continue;
+        }
+        if (nativeType == 30) { //20261130-7 add
+            if (!sourceNativeRecipeDisplay(document, prefix, i, result, &object, error)) {
                 return false;
             }
             object.layer = document.value(prefix + QStringLiteral("z")).toDouble();
@@ -3116,6 +3136,7 @@ bool patchState(QJsonObject before, QJsonObject after, const QString &prefix,
 #include "native_multi_function_source.cpp.inc" //20261130-5 add
 #include "native_history_data_source.cpp.inc" //20261129-27 add
 #include "native_history_trend_source.cpp.inc" //20261130-6 add
+#include "native_recipe_source.cpp.inc" //20261130-7 add
 #include "native_image_display_source.cpp.inc" //20261127-14 add
 
 /******************************************************************************
@@ -4604,6 +4625,39 @@ static bool supportsNativeHistoryDataProfile(const SourceDocument &document, con
 }
 
 /******************************************************************************
+ * Function Name   : supportsNativeRecipeProfile
+ * Description     : Admit the verified recipe and optional collector without relaxing other settings.
+ * Input Parameters: parsed source, normalized system updates, configuration start and end
+ * Return Value    : True for the validated configuration with its two local tables removed.
+ * Date            : 2026.11.30
+ ******************************************************************************/
+static bool supportsNativeRecipeProfile(const SourceDocument &document, const SourceUpdates &base,
+                                        qsizetype begin, qsizetype end) //20261130-7 add
+{
+    HmiConfigurationNode recipe;
+    SourceUpdates normalized = base;
+    QByteArray collector, digest;
+    qsizetype recipeStart, collectorEnd, flagsStart, flagsEnd;
+
+    if (document.objectPrefixes.size() != 1 || !hasLocalStaticSystemPage(document, {30}) ||
+        !readNativeRecipeDefinition(document, &recipe, nullptr) ||
+        !buildNativeRecipeCollector(document.bytes, &collector, nullptr)) {
+        return false;
+    }
+    recipeStart = document.values.value(QStringLiteral("config.c8.count")).start;
+    collectorEnd = document.values.value(QStringLiteral("config.d0")).start;
+    flagsStart = document.values.value(QStringLiteral("config.cc-again.count")).start;
+    flagsEnd = document.values.value(QStringLiteral("config.29c")).start;
+    // Replace both counted tables with empty counts while checking all unrelated settings.
+    normalized.replacements.insert(recipeStart, qMakePair(collectorEnd, QByteArray(8, char(0))));
+    normalized.replacements.insert(flagsStart, qMakePair(flagsEnd, QByteArray(4, char(0))));
+    digest = QCryptographicHash::hash(normalized.render(begin, end), QCryptographicHash::Sha256).toHex();
+    return normalized.error.isEmpty() &&
+        (digest == QByteArrayLiteral("ca3da07ec299bf5bedab28b73682a1b8ea0ee4867413dfc1a1ca4e91fda3c6ba") ||
+         digest == QByteArrayLiteral("d44eb75f7476affc81162f95f805302932771ed3b716b225c0ae3c39fd692ae9"));
+}
+
+/******************************************************************************
  * Function Name   : validateNativeDeviceSystem
  * Description     : Restrict device compilation to independently verified native configuration bytes.
  * Input Parameters: parsed native document, optional output system segment, error
@@ -4788,6 +4842,7 @@ static bool validateNativeDeviceSystem(const SourceDocument &document, QByteArra
          !supportsNativeLocalAlarmProfile(document, languageNames, updates, configStart, configEnd) && //20261129-21 add
          !supportsNativeLocalSliderProfile(document, configHash) && //20261129-23 add
          !supportsNativeHistoryDataProfile(document, updates, configStart, configEnd) && //20261129-30 add
+         !supportsNativeRecipeProfile(document, updates, configStart, configEnd) && //20261130-7 add
          !supportsReopenedStaticDrawing(document, updates, configStart, configEnd) && //20261128-40 add
          !applyNativeLocalPageIoProfile(document, updates, configStart, configEnd, systemSegment))) { //20261128-17 change
         return fail(error, QStringLiteral("该原生工程的系统、通信、语言或工程配置与已验证设备默认配置不同；可保留原始快照，但不能用默认系统段覆盖后下载。"));
@@ -4954,7 +5009,7 @@ bool discardNativeFilePassword(QByteArray *data, QString *error) //20261123-17 a
  * Date            : 2026.11.09
  ******************************************************************************/
 bool nativeProjectInitialLanguageIndex(const HmiProject &project, u16 *index,
-                                       QString *error) //20261109-0 add
+                                       QString *error, bool allowRetainedConfiguration) //20261130-7 change
 {
     SourceDocument document(project.nativeSourceSnapshot);
     QStringList names;
@@ -4967,7 +5022,7 @@ bool nativeProjectInitialLanguageIndex(const HmiProject &project, u16 *index,
     if (index == nullptr) {
         return fail(error, QStringLiteral("原生初始语言序号输出为空。"));
     }
-    if (!project.validateSinglePageBackend(error)) { //20261110-5 add: Do not ignore new page/configuration metadata in source-backed backend calls.
+    if (!project.validateSinglePageBackend(error, true, allowRetainedConfiguration)) { //20261130-7 change
         return false;
     }
     if (project.nativeSourceSnapshot.isEmpty()) {
@@ -5606,7 +5661,8 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
     if (!patchSourceMacros(document, original, project, &updates, error) ||
         !patchSourceMacroSchedules(document, original, project, &updates, error) ||
         !patchSourceAlarmRegistration(original, project, &updates, error) ||
-        !patchNativeHistoryCollection(original, project, &updates, error)) { //20261129-27 change
+        !patchNativeHistoryCollection(original, project, &updates, error) ||
+        !patchNativeRecipeDefinition(original, project, &updates, error)) { //20261130-7 change
         return false;
     }
     before.remove(QStringLiteral("macros")); after.remove(QStringLiteral("macros"));
@@ -5896,6 +5952,34 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
             stream << double(item.layer);
             if (stream.status() != QDataStream::Ok) {
                 return fail(error, QStringLiteral("历史趋势层级编码失败。"));
+            }
+            objectBlock.append(record);
+            continue;
+        }
+        if (project.objects.at(i).type == QStringLiteral("recipe")) { //20261130-7 add
+            const HmiObject &item = project.objects.at(i);
+            const HmiConfigurationNode *recipe = nativeSourceRecipeDefinitionNode(project);
+            QByteArray record;
+            QDataStream stream(&record, QIODevice::WriteOnly);
+
+            originalIndex = newProject ? -1 : originalIndices.value(item.id, -1);
+            if (originalIndex < 0 || item.id.isEmpty() || !item.group.isEmpty() || ids.contains(item.id) || recipe == nullptr ||
+                recipe->id != item.recipeDisplay.recipeId) {
+                return fail(error, QStringLiteral("配方显示器 SM 导出需要保留原控件记录和有效的配方定义。"));
+            }
+            ids.insert(item.id);
+            prefix = document.objectPrefixes.at(originalIndex);
+            if (!writeNativeRecipeDisplay(original.objects.at(originalIndex), item, document, prefix, recipe->name,
+                                          document.values.value(prefix + QStringLiteral("z")).start, &objectBytes, error)) {
+                return false;
+            }
+            // Preserve the native Qt movement flag and layer alongside the recipe body.
+            stream.setVersion(QDataStream::Qt_4_8);
+            stream << u8(document.value(prefix + QStringLiteral("movable")).toInt());
+            stream.writeRawData(objectBytes.constData(), objectBytes.size());
+            stream << double(item.layer);
+            if (stream.status() != QDataStream::Ok) {
+                return fail(error, QStringLiteral("配方显示器层级编码失败。"));
             }
             objectBlock.append(record);
             continue;
@@ -6336,4 +6420,5 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
 #include "native_scale_raster.cpp.inc"
 #include "native_meter_chart_raster.cpp.inc" //20261129-11 add //20261128-34 add
 #include "native_data_group_raster.cpp.inc" //20261129-31 add
+#include "native_recipe_collector.cpp.inc" //20261130-7 add
 #include "native_lamp_source_monitor.cpp.inc" //20261128-16 add

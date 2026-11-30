@@ -25,6 +25,7 @@ bool paintNativeMeterChartFace(const QPoint &pagePosition, QImage *image, QStrin
 
 bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels, QString *error); //20261129-31 add
 bool paintNativeHistoryTrendFrame(const QByteArray &source, QByteArray *pixels, QString *error); //20261130-6 add
+bool buildNativeRecipeCollector(const QByteArray &source, QByteArray *collect, QString *error); //20261130-7 add
 
 using u8 = unsigned char;
 using u16 = unsigned short;
@@ -150,7 +151,7 @@ void applyNativeSingleLampMonitorFields(const QByteArray &source, QByteArray *co
  * Date            : 2026.11.09
  ******************************************************************************/
 bool nativeProjectInitialLanguageIndex(const HmiProject &project, u16 *index,
-                                       QString *error = nullptr); //20261109-0 add
+                                       QString *error = nullptr, bool allowRetainedConfiguration = false); //20261130-7 change
 
 /******************************************************************************
  * Function Name   : readNativeSourceAddress

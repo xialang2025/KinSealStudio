@@ -1,0 +1,448 @@
+{
+  "nativeAmzSourceSHA256": "a840c366ff84cb9204d2d61449fbddf6916e0048e58ad4f9336a253c3ef87e35",
+  "nativeAmzPackageSHA256": "228b8aada1e8332aba0adbb2bc10899b6f7003b7e0e65aba8810e3b9bb31ecd6",
+  "liteEditedSourceSHA256": "ba6f13d77fb37ecc1450eaade031d9b8907f2c4c236c188b310b886b577fdffd",
+  "exeSHA256": "f947cf04e27e8de4dffdd808384372edd1564477343f53f59304afea2dbe0334",
+  "offscreenSelfTestExitCode": 0,
+  "nativeComparison": {
+    "amt": {
+      "exactMembers": [
+        "AddrPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "PicLenPara.dat",
+        "Curve.dat"
+      ],
+      "activeFields": {
+        "ControlPara.dat": {
+          "activeComparedBytes": 55,
+          "differentBytes": 128,
+          "sha256": "fc5a8caf2e658d7c266cc5c3a297c85d64d6bb50496ca46b34fa4c430316bdaa"
+        },
+        "Recipe.dat": {
+          "activeComparedBytes": 122,
+          "differentBytes": 1931,
+          "sha256": "a20748faa37b4c3f18b67d2f091fcc31827e475326357ee5375d2a77ba80cf10"
+        },
+        "Collect.dat": {
+          "activeComparedBytes": 50,
+          "differentBytes": 58,
+          "sha256": "daaf84cff0460d12a7a7b1c777d07246dac4b70c7650143b6baed1a69408de80"
+        }
+      },
+      "commands": [
+        10,
+        11,
+        12,
+        14,
+        22,
+        21,
+        18,
+        20,
+        13,
+        30,
+        15,
+        17
+      ]
+    },
+    "amz": {
+      "exactMembers": [
+        "AddrPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "PicLenPara.dat",
+        "Curve.dat"
+      ],
+      "activeFields": {
+        "ControlPara.dat": {
+          "activeComparedBytes": 55,
+          "differentBytes": 125,
+          "sha256": "fc5a8caf2e658d7c266cc5c3a297c85d64d6bb50496ca46b34fa4c430316bdaa"
+        },
+        "Recipe.dat": {
+          "activeComparedBytes": 122,
+          "differentBytes": 2093,
+          "sha256": "a20748faa37b4c3f18b67d2f091fcc31827e475326357ee5375d2a77ba80cf10"
+        },
+        "Collect.dat": {
+          "activeComparedBytes": 50,
+          "differentBytes": 57,
+          "sha256": "daaf84cff0460d12a7a7b1c777d07246dac4b70c7650143b6baed1a69408de80"
+        }
+      },
+      "commands": [
+        10,
+        11,
+        12,
+        14,
+        22,
+        21,
+        18,
+        20,
+        13,
+        30,
+        15,
+        17
+      ]
+    },
+    "editedRecipeSHA256": "12cb59279d81c186c6cdb6a4074b497becedb2b2b7f6505f7bf5534f4f451055"
+  },
+  "armRecipeWriteAndReadback": [
+    {
+      "parts": "Z:\\Project\\vscode_prj_temp\\REA\\KinSealStudio\\build\\recipe-20261130\\native-amz\\compile",
+      "deviceAccessed": false,
+      "firmwareSha256": "7f625b7a967c1ecc0ff5db1fba4d6ed68cb1d9474216e87009395f1d53a88db5",
+      "recipeSha256": "7545183b6460a0f3d9615ee5989aae296a30a6ae18450d8bcde984535e284c9f",
+      "controlSha256": "f8f91ec4932be6d9e0f2cd84d7c7f4993c1dbf285c7c298302d330a5bca30089",
+      "cases": [
+        {
+          "mode": "omit",
+          "recipeBlock": "0x3c1",
+          "storedRecipeSha256": "d712f40fbcdb467a82b228bf2eade7e6212e0253e5f5926d4053e62f2236e258",
+          "selectedValues": [
+            2,
+            7,
+            310,
+            999
+          ],
+          "selectedName": "RECIPE1",
+          "recipeNandOperations": [
+            [
+              "boot",
+              "read",
+              961,
+              225288
+            ]
+          ],
+          "loadedControlBytes": 296
+        },
+        {
+          "mode": "empty",
+          "recipeBlock": "0x3c1",
+          "storedRecipeSha256": "d712f40fbcdb467a82b228bf2eade7e6212e0253e5f5926d4053e62f2236e258",
+          "selectedValues": [
+            2,
+            7,
+            310,
+            999
+          ],
+          "selectedName": "RECIPE1",
+          "recipeNandOperations": [
+            [
+              "boot",
+              "read",
+              961,
+              225288
+            ]
+          ],
+          "loadedControlBytes": 296
+        },
+        {
+          "mode": "write",
+          "recipeBlock": "0x3c1",
+          "storedRecipeSha256": "7545183b6460a0f3d9615ee5989aae296a30a6ae18450d8bcde984535e284c9f",
+          "selectedValues": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "selectedName": "RECIPE1",
+          "recipeNandOperations": [
+            [
+              "recipe",
+              "write",
+              961,
+              212104
+            ],
+            [
+              "recipe",
+              "read",
+              961,
+              212104
+            ],
+            [
+              "boot",
+              "read",
+              961,
+              225288
+            ]
+          ],
+          "loadedControlBytes": 296
+        },
+        {
+          "mode": "write-nonzero-fixture",
+          "recipeBlock": "0x3c1",
+          "storedRecipeSha256": "97e6363b8fa62dfa6a887f3a779eb77132a2f5b2652f8242ac61483a45530185",
+          "selectedValues": [
+            17,
+            256,
+            32768,
+            65535
+          ],
+          "selectedName": "RECIPE1",
+          "recipeNandOperations": [
+            [
+              "recipe",
+              "write",
+              961,
+              212104
+            ],
+            [
+              "recipe",
+              "read",
+              961,
+              212104
+            ],
+            [
+              "boot",
+              "read",
+              961,
+              225288
+            ]
+          ],
+          "loadedControlBytes": 296
+        }
+      ]
+    },
+    {
+      "parts": "Z:\\Project\\vscode_prj_temp\\REA\\KinSealStudio\\build\\recipe-20261130\\lite-edited",
+      "deviceAccessed": false,
+      "firmwareSha256": "7f625b7a967c1ecc0ff5db1fba4d6ed68cb1d9474216e87009395f1d53a88db5",
+      "recipeSha256": "12cb59279d81c186c6cdb6a4074b497becedb2b2b7f6505f7bf5534f4f451055",
+      "controlSha256": "673edcab2d9d409925a30c26f2a127df1775a33ab3782bf00cfb20f353cbe803",
+      "cases": [
+        {
+          "mode": "omit",
+          "recipeBlock": "0x3c1",
+          "storedRecipeSha256": "c55752cd1adce667c3f16cd76cd8f52e9d014af897044f5f982dd0407a48ef0a",
+          "selectedValues": [
+            2,
+            7,
+            310,
+            999
+          ],
+          "selectedName": "RECIPE1",
+          "recipeNandOperations": [
+            [
+              "boot",
+              "read",
+              961,
+              225288
+            ]
+          ],
+          "loadedControlBytes": 296
+        },
+        {
+          "mode": "empty",
+          "recipeBlock": "0x3c1",
+          "storedRecipeSha256": "c55752cd1adce667c3f16cd76cd8f52e9d014af897044f5f982dd0407a48ef0a",
+          "selectedValues": [
+            2,
+            7,
+            310,
+            999
+          ],
+          "selectedName": "RECIPE1",
+          "recipeNandOperations": [
+            [
+              "boot",
+              "read",
+              961,
+              225288
+            ]
+          ],
+          "loadedControlBytes": 296
+        },
+        {
+          "mode": "write",
+          "recipeBlock": "0x3c1",
+          "storedRecipeSha256": "12cb59279d81c186c6cdb6a4074b497becedb2b2b7f6505f7bf5534f4f451055",
+          "selectedValues": [
+            17,
+            256,
+            32768,
+            65535
+          ],
+          "selectedName": "RECIPE1",
+          "recipeNandOperations": [
+            [
+              "recipe",
+              "write",
+              961,
+              212104
+            ],
+            [
+              "recipe",
+              "read",
+              961,
+              212104
+            ],
+            [
+              "boot",
+              "read",
+              961,
+              225288
+            ]
+          ],
+          "loadedControlBytes": 296
+        },
+        {
+          "mode": "write-nonzero-fixture",
+          "recipeBlock": "0x3c1",
+          "storedRecipeSha256": "12cb59279d81c186c6cdb6a4074b497becedb2b2b7f6505f7bf5534f4f451055",
+          "selectedValues": [
+            17,
+            256,
+            32768,
+            65535
+          ],
+          "selectedName": "RECIPE1",
+          "recipeNandOperations": [
+            [
+              "recipe",
+              "write",
+              961,
+              212104
+            ],
+            [
+              "recipe",
+              "read",
+              961,
+              212104
+            ],
+            [
+              "boot",
+              "read",
+              961,
+              225288
+            ]
+          ],
+          "loadedControlBytes": 296
+        }
+      ]
+    }
+  ],
+  "usbPreserveMode": {
+    "modelReplyHex": "460103000102030432303135303731330000004100000000",
+    "startOptionsHex": "000000",
+    "completedSteps": 12,
+    "commitAccepted": true,
+    "resetWritten": true,
+    "postResetReadCompleted": true,
+    "interfaceReleased": true,
+    "closed": true,
+    "writtenSegments": [
+      "SysPara.dat",
+      "ControlPara.dat",
+      "SheetPara.dat",
+      "AlarmPara.dat",
+      "Collect.dat",
+      "AddrPara.dat",
+      "PicLenPara.dat",
+      "Curve.dat",
+      "upLoad.knr",
+      "SheetPixel.dat"
+    ]
+  },
+  "fieldScreenObservation": null,
+  "nativeEditedSourceOpened": null,
+  "frozenCorpus": {
+    "earlierTotals": {
+      "sources": 248,
+      "compiled": 245,
+      "equal": 2419,
+      "common": 3072,
+      "regressed": 0,
+      "allFilesExact": 0,
+      "different": 653,
+      "missing": 478,
+      "referenceFilesForCompiled": 3550,
+      "extra": 12
+    },
+    "totals": {
+      "sources": 248,
+      "compiled": 246,
+      "equal": 2427,
+      "common": 3086,
+      "regressed": 0,
+      "allFilesExact": 0,
+      "different": 659,
+      "missing": 480,
+      "referenceFilesForCompiled": 3566,
+      "extra": 12
+    },
+    "priorExactRegressions": [],
+    "changedOrUnsupported": [
+      {
+        "source": "84d8c22b7907748fc4d549b132af193852f320cb06cb5c11d10b29c6e2467a8a",
+        "reference": "docs/stage4-evidence/recipe/physical/recipe-baseline-r1/compiled/physical-native-reference",
+        "fullReference": true,
+        "compiled": true,
+        "identical": [
+          "AddrPara.dat",
+          "AlarmMuti.dat",
+          "Curve.dat",
+          "MarcoVar.dat",
+          "PicLenPara.dat",
+          "SheetPara.dat",
+          "SheetPixel.dat",
+          "load.bin"
+        ],
+        "differences": {
+          "AlarmPara.dat": 39952,
+          "Collect.dat": 35,
+          "ControlPara.dat": 3,
+          "Recipe.dat": 33,
+          "SysPara.dat": 168,
+          "upLoad.knr": 32
+        },
+        "missing": [
+          "Usbload.bin",
+          "load.kns"
+        ],
+        "mediaCom1Driver": "omitted",
+        "openedProjectLog": "docs/stage4-evidence/recipe/physical/recipe-baseline-r1/native-probe-recipe-baseline-r1.json",
+        "extra": [],
+        "lostOutputs": [],
+        "regressed": false,
+        "allExact": false
+      },
+      {
+        "source": "79f7281944a2acce2c9a52dfd25f79f11af21615ba4673fa48501c5e6005d543",
+        "reference": "docs/stage4-evidence/trend/physical/trend-baseline-r1/compiled/physical-native-reference",
+        "fullReference": true,
+        "compiled": false,
+        "identical": [],
+        "differences": {},
+        "missing": [],
+        "mediaCom1Driver": "omitted",
+        "openedProjectLog": "docs/stage4-evidence/trend/physical/trend-baseline-r1/native-probe-trend-baseline-r1.json",
+        "diagnostic": "原厂类型 113 的记录已解析，画布属性尚未完整映射。可用源文件编辑器保留该工程。",
+        "lostOutputs": [],
+        "regressed": false,
+        "allExact": false
+      },
+      {
+        "source": "df0cd7c6bed642225a2564797d14d4fe98a7a977fd2f5649b9c21be6d80bb9fb",
+        "reference": "docs/stage4-evidence/xy-curve/physical/xy-baseline-r1/compiled/physical-native-reference",
+        "fullReference": true,
+        "compiled": false,
+        "identical": [],
+        "differences": {},
+        "missing": [],
+        "mediaCom1Driver": "omitted",
+        "openedProjectLog": "docs/stage4-evidence/xy-curve/physical/xy-baseline-r1/native-probe-xy-baseline-r1.json",
+        "diagnostic": "原厂类型 40 的记录已解析，画布属性尚未完整映射。可用源文件编辑器保留该工程。",
+        "lostOutputs": [],
+        "regressed": false,
+        "allExact": false
+      }
+    ]
+  },
+  "cleanupException": {
+    "path": "build/recipe-20261130/recipe-record-probe-35dov1k4",
+    "remainingBytes": 53439432,
+    "reason": "Windows 自动回收拒绝访问。针对探针文件的删除请求被自动审批拒绝。"
+  }
+}
