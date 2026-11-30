@@ -3,19 +3,21 @@
 #include <QtEndian>
 
 /******************************************************************************
- * Function Name   : paintNativeDataGroupFrame
- * Description     : Rasterize the saved data-group axes and labels as a native RGB565 frame.
- * Input Parameters: complete V122 source, frame destination, diagnostic
+ * Function Name   : paintNativePlotFrame
+ * Description     : Rasterize saved data-group or history-trend axes and labels into RGB565.
+ * Input Parameters: complete V122 source, frame destination, layout family, diagnostic
  * Return Value    : True after writing the verified 241 by 161 pixel frame.
  * Date            : 2026.11.29
  ******************************************************************************/
-bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels,
-                              QString *error) //20261129-31 add
+static bool paintNativePlotFrame(const QByteArray &source, QByteArray *pixels, bool history,
+                                 QString *error) //20261130-6 change
 {
     constexpr int width = 241;
     constexpr int height = 161;
     const QRect bounds(0, 0, width, height);
     SourceDocument document(source);
+    HmiProject project;
+    HmiConfigurationNode collection;
     HmiObject object;
     QString prefix, child, name, caption;
     QColor color;
@@ -26,6 +28,7 @@ bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels,
     QRectF label;
     QByteArray raw(width * height * 2, char(0));
     int index, type, count, pen, step, x, y;
+    bool borderRectangle, partialRectangle;
 
     const auto field = [&](const char *suffix) {
         return document.value(child + QLatin1String(suffix));
@@ -50,14 +53,30 @@ bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels,
     };
 
     if (!pixels || !document.parse() || document.objectPrefixes.size() != 1) {
-        return fail(error, QStringLiteral("数据群组底图需要结构完整的单对象原厂工程。"));
+        return fail(error, QStringLiteral("采样图底图需要结构完整的单对象原厂工程。"));
     }
     prefix = document.objectPrefixes.first();
-    if (!sourceDataGroupControl(document, prefix, 0, &object, error)) {
+    if (history) {
+        if (!readNativeHistoryCollection(document, &collection, error)) {
+            return false;
+        }
+        project.languages = {document.value(QStringLiteral("system.164[0]")).toString()};
+        project.configurationNodes.append(collection);
+        if (!sourceNativeHistoryTrend(document, prefix, 0, project, &object, error)) {
+            return false;
+        }
+        // The original background is visible on the terminal row and column of the control frame.
+        for (y = 0; y < height; ++y) {
+            putPixel(width - 1, y, 0xc6ff);
+        }
+        for (x = 0; x < width - 1; ++x) {
+            putPixel(x, height - 1, 0xc6ff);
+        }
+    } else if (!sourceDataGroupControl(document, prefix, 0, &object, error)) {
         return false;
     }
     count = document.value(prefix + QStringLiteral("children.count")).toInt();
-    if (object.dataGroup.rangeSource != 0 || count != 57) {
+    if (!history && (object.dataGroup.rangeSource != 0 || count != 57)) {
         return fail(error, QStringLiteral("数据群组底图当前使用已验证的常量量程重开场景。"));
     }
     sourceOrigin = QPointF(object.geometry.topLeft()) + object.subpixelOffset;
@@ -68,18 +87,24 @@ bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels,
             continue; // The editor's demonstration curve is replaced by the firmware's live trace.
         }
         if (index < 2 && type == 0x1000f) {
-            start = local("rectangle.0", "rectangle.1");
-            end = local("rectangle.2", "rectangle.3");
-            if (local("rectangle.9", "rectangle.10") != sourceOrigin || !inFrame(start) || !inFrame(end) ||
+            start = local("rectangle.0", "rectangle.1") + (local("rectangle.9", "rectangle.10") - sourceOrigin);
+            end = local("rectangle.2", "rectangle.3") + (local("rectangle.9", "rectangle.10") - sourceOrigin);
+            if ((!history && local("rectangle.9", "rectangle.10") != sourceOrigin) || !inFrame(start) || !inFrame(end) ||
                 start.x() >= end.x() || start.y() >= end.y()) {
                 return fail(error, QStringLiteral("数据群组背景矩形与设备帧的原点或边界不符。"));
             }
             first = rasterPoint(start);
             last = rasterPoint(end);
             color = field("rectangle.6").value<QColor>();
+            borderRectangle = history ? index == 1 : index == 0;
+            partialRectangle = history && index == 0;
+            if (partialRectangle) {
+                last -= QPoint(1, 1);
+            }
             for (y = first.y(); y <= last.y(); ++y) {
                 for (x = first.x(); x <= last.x(); ++x) {
-                    const bool border = index == 0 && (x == first.x() || x == last.x() || y == first.y() || y == last.y());
+                    const bool border = borderRectangle &&
+                        (x == first.x() || x == last.x() || y == first.y() || y == last.y());
                     putPixel(x, y, border ? 0 : rgb565(color));
                 }
             }
@@ -89,9 +114,9 @@ bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels,
             name = field("stroke.6").toString();
             color = field("stroke.2").value<QColor>();
             pen = field("stroke.7").toInt();
-            start = local("element[0].1", "element[0].2");
-            end = local("element[1].1", "element[1].2");
-            if (local("stroke.3", "stroke.4") != sourceOrigin || field("path.count").toInt() != 2 ||
+            start = local("element[0].1", "element[0].2") + (local("stroke.3", "stroke.4") - sourceOrigin);
+            end = local("element[1].1", "element[1].2") + (local("stroke.3", "stroke.4") - sourceOrigin);
+            if ((!history && local("stroke.3", "stroke.4") != sourceOrigin) || field("path.count").toInt() != 2 ||
                 field("stroke.1").toInt() != 0 || !inFrame(start) || !inFrame(end) ||
                 (start.x() != end.x() && start.y() != end.y()) ||
                 (color == QColor(Qt::black) ? (pen != 1 || !name.contains(QStringLiteral("Scale"))) :
@@ -107,8 +132,8 @@ bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels,
                     putPixel(first.x(), y, rgb565(color));
                 }
             } else {
-                // Horizontal grid lines include the far edge. Black ticks stop before the plot.
-                if (color != QColor(Qt::black)) {
+                // Reopened history charts include the horizontal endpoint only for dotted lines.
+                if (history ? pen == 3 : color != QColor(Qt::black)) {
                     ++last.rx();
                 }
                 for (x = first.x(); x < last.x(); x += step) {
@@ -117,13 +142,17 @@ bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels,
             }
             continue;
         }
+        if (history && type == 0x10016 &&
+            (index == 3 || index == 6 || index == 9 || index == 12 || index == 14)) {
+            continue; // The firmware draws X labels from the clock and configured history window.
+        }
         if (type != 0x10016 || field("font.family").toString() != QStringLiteral("宋体") ||
             field("font.tail.1").toInt() != 16 || field("text.tail.3").toInt() != 5 ||
             field("text.tail.0").value<QColor>() != QColor(Qt::black) ||
-            local("text.tail.10", "text.tail.11") != sourceOrigin) {
+            (!history && local("text.tail.10", "text.tail.11") != sourceOrigin)) {
             return fail(error, QStringLiteral("数据群组刻度标注需要原厂 16 像素宋体及默认字形布局。"));
         }
-        label = QRectF(local("text.head.0", "text.head.1"),
+        label = QRectF(local("text.head.0", "text.head.1") + (local("text.tail.10", "text.tail.11") - sourceOrigin),
                        QSizeF(field("text.head.2").toDouble(), field("text.head.3").toDouble()));
         if (!label.isValid() || !inFrame(label.topLeft()) || !inFrame(label.bottomRight())) {
             return fail(error, QStringLiteral("数据群组刻度标注框超出控件底图。"));
@@ -150,4 +179,30 @@ bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels,
     }
     *pixels = std::move(raw);
     return true;
+}
+
+/******************************************************************************
+ * Function Name   : paintNativeDataGroupFrame
+ * Description     : Rasterize the original data-group axes and scale labels.
+ * Input Parameters: original source bytes, frame destination, diagnostic
+ * Return Value    : True with one RGB565 frame.
+ * Date            : 2026.11.30
+ ******************************************************************************/
+bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels,
+                              QString *error) //20261130-6 change
+{
+    return paintNativePlotFrame(source, pixels, false, error);
+}
+
+/******************************************************************************
+ * Function Name   : paintNativeHistoryTrendFrame
+ * Description     : Rasterize the history plot with static Y labels and firmware-owned X labels.
+ * Input Parameters: original source bytes, frame destination, diagnostic
+ * Return Value    : True with one RGB565 frame.
+ * Date            : 2026.11.30
+ ******************************************************************************/
+bool paintNativeHistoryTrendFrame(const QByteArray &source, QByteArray *pixels,
+                                  QString *error) //20261130-6 add
+{
+    return paintNativePlotFrame(source, pixels, true, error);
 }

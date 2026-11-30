@@ -1,26 +1,21 @@
 //20261129-30 add: Shared history data record encoding for compilation and archive verification.
 
 /******************************************************************************
- * Function Name   : buildNativeHistoryDataRecords
- * Description     : Encode the default single-channel periodic collector and its table.
- * Input Parameters: source project, output Collect.dat and ControlPara.dat, diagnostic
- * Return Value    : True after validating the table's sole local collector and generating both records.
- * Date            : 2026.11.29
+ * Function Name   : buildNativeLocalHistoryCollector
+ * Description     : Encode the periodic local collector shared by historical tables and trend charts.
+ * Input Parameters: source project, linked collector id, decoded collector, output Collect.dat, diagnostic
+ * Return Value    : True after validating the sole local collector and generating its record.
+ * Date            : 2026.11.30
  ******************************************************************************/
-static bool buildNativeHistoryDataRecords(const HmiProject &project, QByteArray *collect,
-                                         QByteArray *control, QString *error) //20261129-30 add
+static bool buildNativeLocalHistoryCollector(const HmiProject &project, const QString &collectionId,
+                                            DataCollectionProperties *decoded, QByteArray *collect,
+                                            QString *error) //20261130-6 add
 {
-    const QRect screen(1, 1, 799, 479);
-    const HistoryDataCaptions defaultTitle;
     DataCollectionProperties collection, defaults;
-    QByteArray group(1424, char(0)), record(640, char(0));
-    QRect bounds;
-    QString language, digits;
+    QByteArray group(1424, char(0));
+    QString digits;
     u32 address;
     bool addressOk;
-    double columnWidth, fraction;
-    quint64 fractionBits;
-    int column;
 
     if (project.objects.size() != 1 || project.languages.size() != 1 ||
         project.configurationNodes.size() != 1 || !project.connections.isEmpty() ||
@@ -31,11 +26,9 @@ static bool buildNativeHistoryDataRecords(const HmiProject &project, QByteArray 
         }
         return false;
     }
-    const HmiObject &object = project.objects.first();
-    const HistoryDataProperties &table = object.historyData;
     const HmiConfigurationNode &node = project.configurationNodes.first();
     if (node.kind != QStringLiteral("dataCollection") || !node.active || !node.implemented ||
-        !node.ownerPageId.isEmpty() || !node.extensions.isEmpty() || table.collectionId != node.id ||
+        !node.ownerPageId.isEmpty() || !node.extensions.isEmpty() || collectionId != node.id ||
         !DataCollectionProperties::fromJson(node.properties, &collection, error) ||
         collection.items.size() != 1) {
         if (error != nullptr) {
@@ -53,6 +46,55 @@ static bool buildNativeHistoryDataRecords(const HmiProject &project, QByteArray 
         if (error != nullptr) {
             *error = QStringLiteral("历史数据显示设备编译支持默认周期、一个 U16 通道和 LW0 至 LW4095。");
         }
+        return false;
+    }
+    // Fill only the verified source-controlled fields. Device-owned counters and scratch storage start at zero.
+    group[0x02] = 1;
+    group[0x06] = char(collection.sampleLength);
+    group[0x0c] = char(collection.interval);
+    group[0x0e] = char(collection.triggerMinute);
+    group[0x10] = char(collection.fullPercent);
+    group[0x14] = char(collection.items.size());
+    group[0x21] = 'B';
+    group[0x45] = 'W';
+    group[0x69] = 'B';
+    qToLittleEndian<u32>(address, group.data() + 0x4c);
+    group[0x8d] = char(collection.items.first().digits);
+    group.replace(0xa0, 6, QByteArrayLiteral("data_0"));
+    *decoded = std::move(collection);
+    *collect = std::move(group);
+    return true;
+}
+
+/******************************************************************************
+ * Function Name   : buildNativeHistoryDataRecords
+ * Description     : Encode the default single-channel periodic collector and its table.
+ * Input Parameters: source project, output Collect.dat and ControlPara.dat, diagnostic
+ * Return Value    : True after validating the table's sole local collector and generating both records.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+static bool buildNativeHistoryDataRecords(const HmiProject &project, QByteArray *collect,
+                                         QByteArray *control, QString *error) //20261130-6 change
+{
+    const QRect screen(1, 1, 799, 479);
+    const HistoryDataCaptions defaultTitle;
+    DataCollectionProperties collection;
+    QByteArray group, record(640, char(0));
+    QRect bounds;
+    QString language;
+    double columnWidth, fraction;
+    quint64 fractionBits;
+    int column;
+
+    if (project.objects.isEmpty()) {
+        if (error != nullptr) {
+            *error = QStringLiteral("历史数据显示设备包需要一个本地控件。");
+        }
+        return false;
+    }
+    const HmiObject &object = project.objects.first();
+    const HistoryDataProperties &table = object.historyData;
+    if (!buildNativeLocalHistoryCollector(project, table.collectionId, &collection, &group, error)) {
         return false;
     }
     bounds = object.geometry.adjusted(-2, -2, 2, 2);
@@ -76,20 +118,6 @@ static bool buildNativeHistoryDataRecords(const HmiProject &project, QByteArray 
         }
         return false;
     }
-
-    // Fill only the verified source-controlled fields. Device-owned counters and scratch storage start at zero.
-    group[0x02] = 1;
-    group[0x06] = char(collection.sampleLength);
-    group[0x0c] = char(collection.interval);
-    group[0x0e] = char(collection.triggerMinute);
-    group[0x10] = char(collection.fullPercent);
-    group[0x14] = char(collection.items.size());
-    group[0x21] = 'B';
-    group[0x45] = 'W';
-    group[0x69] = 'B';
-    qToLittleEndian<u32>(address, group.data() + 0x4c);
-    group[0x8d] = char(collection.items.first().digits);
-    group.replace(0xa0, 6, QByteArrayLiteral("data_0"));
 
     record[0] = 32;
     qToLittleEndian<u16>(u16(bounds.x()), record.data() + 4);

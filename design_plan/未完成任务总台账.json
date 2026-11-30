@@ -14631,7 +14631,7 @@
       "familyId": "C24",
       "name": "历史趋势图",
       "report": "docs/历史趋势图手册实现与验收.md",
-      "implementationDisposition": "bounded_editor_ksp_slice",
+      "implementationDisposition": "bounded_local_device_slice",
       "editorProvenScope": "独立数据采集定义与历史趋势图编辑器；单采集组、共用5数据类型、固定LH项目/稳定ID、完整地址跨度和内存计算、取样/通知与缩放草稿；历史三页、1..min(8,项目数)条独立来源/范围/线型/颜色、X时间轴与Y刻度组、跨页引用保护、同工程复用和跨工程采集冲突拒绝、树新增/编辑/删除与撤销、24类schema12、固定PC示意图及原厂基线实物下载",
       "sources": [
         {
@@ -14691,8 +14691,8 @@
           ]
         },
         "P": {
-          "status": "ksp_proven_sm_blocked",
-          "boundary": "KSP编辑/隐藏草稿/事务/混合重开在报告范围已实现；完整SM仍拒绝。",
+          "status": "bounded_native_sm_roundtrip",
+          "boundary": "原厂单曲线 SM 已通过双向重开。新建、复合配置及更多采样和外观仍待核。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14733,8 +14733,8 @@
           ]
         },
         "C": {
-          "status": "blocked_independent_codec",
-          "boundary": "编辑/KSP切片已实现；完整源与独立设备编码未恢复，正式输出按报告拒绝，不能套既有5类union。",
+          "status": "bounded_local_device_codec",
+          "boundary": "单页本地一秒 U16 单曲线已编译，五个散件逐字节相同，所核活动字段一致。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14751,8 +14751,8 @@
           ]
         },
         "T": {
-          "status": "historical_native_reference_full_lifecycle_proven_independent_output_blocked",
-          "boundary": "保留原厂源→原厂编译的基线T，2026-11-13已完成提交ACK、完整重启和后续read退出复核；没有Lite独立编码新产物T。",
+          "status": "bounded_independent_usb_proven",
+          "boundary": "Lite 默认样例完成 13 段传输、提交、重启后读取和关闭。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -14769,8 +14769,8 @@
           ]
         },
         "E": {
-          "status": "full_field_unverified",
-          "boundary": "尚无完整屏显/触控/PLC结果；静态无交互图形和无触控图表不人为要求不存在的触控功能。",
+          "status": "bounded_amz_arm_runtime_proven",
+          "boundary": "固件回放验证默认采样和时间轴。实屏观察及外部 PLC 仍待核。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14797,7 +14797,11 @@
       "openIssueCount": 4,
       "sharedIssueIds": [
         "Q-AUDIT-S04-12-MIX-001"
-      ]
+      ],
+      "localSourceAndDevice20261201": {
+        "report": "docs/文件规则/V122本地历史趋势设备编译_20261130.md",
+        "receipt": "docs/文件规则/样例/V122历史趋势编译与AMZ复验_20261201.json"
+      }
     },
     {
       "familyId": "C25",
@@ -20902,9 +20906,9 @@
       "title": "",
       "status": "open",
       "scope": "C24",
-      "remaining": "采集/历史控件的独立SM及DAT布局、重序列化与Lite独立实物下载尚未恢复。",
+      "remaining": "单曲线 SM 和采集组改址已通过原厂重开。多通道、采样选项、轴外观、权限及独立新建源待证。",
       "blockers": "待闭合层：P_SM/C/T；具体限制和已有证据范围见对应家族。",
-      "nextAction": "一个采集定义+一个历史图的最小源恢复SM/DAT引用，完整回写重开并独立编译。",
+      "nextAction": "用原厂单变量样例核对容量、轴或第二通道。",
       "acceptance": "完整SM字段/隐藏值/引用独立恢复；默认、单变量、重复及混合往返后原厂重开语义相等；未知数据保持拒绝。",
       "relatedIds": [],
       "sources": [
@@ -20921,9 +20925,9 @@
       "title": "",
       "status": "open",
       "scope": "C24",
-      "remaining": "设备触发/计时/整点、取满通知、云上传、缩放与PLC数据解释未验。",
+      "remaining": "已接通默认底图、曲线记录及一秒本地采集。其他采样设置、组合工程及动态图样式待证。",
       "blockers": "待闭合层：D/C/E；具体限制和已有证据范围见对应家族。",
-      "nextAction": "独立输出T后用一通道短周期采样，记录触发/取满通知；整点、云上传和缩放另测。",
+      "nextAction": "以原厂导出对照核实取样总数和其他活动采集字段。",
       "acceptance": "每个声明分支记录前置、刺激、原厂期望及Lite实际；新产物T须绑定输入/EXE/设备身份和完整提交/重启/read，E须另有屏显/触控/PLC观察；未测组合保持未验。",
       "relatedIds": [],
       "sources": [
@@ -20940,9 +20944,9 @@
       "title": "",
       "status": "open",
       "scope": "C24",
-      "remaining": "历史文件、时间检索/滚动/缩放、断电恢复及空/异常文件运行未验。",
+      "remaining": "已通过默认实机传输和 AMZ 固件采样；实屏时标、实机多点曲线和 PLC 待核。",
       "blockers": "待闭合层：D/C/E；具体限制和已有证据范围见对应家族。",
-      "nextAction": "先生成一份非空历史文件再离页重入/断电恢复，空和损坏文件分开验证。",
+      "nextAction": "先核当前默认页的刻度与底图，再用长容量采集工程验证连续曲线。",
       "acceptance": "每个声明分支记录前置、刺激、原厂期望及Lite实际；新产物T须绑定输入/EXE/设备身份和完整提交/重启/read，E须另有屏显/触控/PLC观察；未测组合保持未验。",
       "relatedIds": [],
       "sources": [
@@ -179583,6 +179587,27 @@
       "different": 648,
       "missing": 476,
       "referenceFilesForCompiled": 3534,
+      "extra": 12
+    }
+  },
+  "formatInterop20261201": {
+    "report": "docs/文件规则/V122本地历史趋势设备编译_20261130.md",
+    "receipt": "docs/文件规则/样例/V122历史趋势编译与AMZ复验_20261201.json",
+    "remaining": [
+      "配方",
+      "趋势图",
+      "XY 曲线"
+    ],
+    "summary": {
+      "sources": 248,
+      "compiled": 245,
+      "equal": 2419,
+      "common": 3072,
+      "regressed": 0,
+      "allFilesExact": 0,
+      "different": 653,
+      "missing": 478,
+      "referenceFilesForCompiled": 3550,
       "extra": 12
     }
   }

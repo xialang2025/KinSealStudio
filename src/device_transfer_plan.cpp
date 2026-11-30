@@ -132,6 +132,18 @@ bool hasLocalMultiFunctionPayloads(const QVector<QByteArray> &payloads) //202611
 }
 
 /******************************************************************************
+ * Function Name   : hasLocalHistoryTrendPayloads
+ * Description     : Recognize a single local history-trend record for the short USB layout.
+ * Input Parameters: payloads
+ * Return Value    : True for the twelve-member layout with one type-47 record.
+ * Date            : 2026.11.30
+ ******************************************************************************/
+bool hasLocalHistoryTrendPayloads(const QVector<QByteArray> &payloads) //20261130-6 add
+{
+    return payloads.size() == 12 && payloads.at(10).size() == 640 && payloads.at(10).at(0) == 47;
+}
+
+/******************************************************************************
  * Function Name   : hasOfflineDisplayPayloads
  * Description     : Detect disk-only display layouts before constructing any USB commands.
  * Input Parameters: generated or reloaded package segments
@@ -186,7 +198,7 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
     const bool shortLocalPlan = hasLocalHistoryDataPayloads(payloads) || hasLocalDataGroupPayloads(payloads) ||
         hasLocalFlowPayloads(payloads) || hasLocalDropdownPayloads(payloads) ||
         hasLocalWheelPayloads(payloads) || hasLocalMoveTrackPayloads(payloads) ||
-        hasLocalMultiFunctionPayloads(payloads); //20261130-5 change
+        hasLocalMultiFunctionPayloads(payloads) || hasLocalHistoryTrendPayloads(payloads); //20261130-6 change
     const bool emptyCom1 = localAlarm || shortLocalPlan;
 
     if (hasOfflineDisplayPayloads(payloads)) { //20261128-27 add

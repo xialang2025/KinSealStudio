@@ -48,6 +48,7 @@ QJsonObject describeProjectCapabilities(const HmiProject &project) //20261110-5 
         std::any_of(project.objects.cbegin(), project.objects.cend(), [](const HmiObject &item) {
             return item.type == QStringLiteral("alarmbar") || item.type == QStringLiteral("alarmdisplay") ||
                    item.type == QStringLiteral("historyalarm") || item.type == QStringLiteral("historydata") ||
+                   item.type == QStringLiteral("historytrend") || //20261130-6 add
                    item.type == QStringLiteral("datagroup") || item.type == QStringLiteral("flow") ||
                    item.type == QStringLiteral("dropdown") || item.type == QStringLiteral("wheel") ||
                    item.type == QStringLiteral("track") || item.type == QStringLiteral("multifunction"); //20261130-5 change

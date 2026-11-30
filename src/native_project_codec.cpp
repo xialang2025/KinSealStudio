@@ -491,6 +491,7 @@ static bool sourceMoveTrackControl(const SourceDocument &, const QString &, int,
 static bool sourceNativeMultiFunction(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261130-5 add
 static bool readNativeHistoryCollection(const SourceDocument &, HmiConfigurationNode *, QString *); //20261129-27 add
 static bool sourceNativeHistoryData(const SourceDocument &, const QString &, int, const HmiProject &, HmiObject *, QString *); //20261129-27 add
+static bool sourceNativeHistoryTrend(const SourceDocument &, const QString &, int, const HmiProject &, HmiObject *, QString *); //20261130-6 add
 static bool sourceNativeScale(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261128-28 add
 static bool sourceMessageDisplay(const SourceDocument &, const QString &, int, const QStringList &,
                                  HmiObject *, QStringList *, bool *, QString *); //20261128-23 add
@@ -2073,7 +2074,8 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
         return false;
     }
     if (std::any_of(document.objectPrefixes.cbegin(), document.objectPrefixes.cend(), [&document](const QString &item) {
-            return document.value(item + QStringLiteral("type")).toInt() == 32;
+            const int type = document.value(item + QStringLiteral("type")).toInt(); //20261130-6 change
+            return type == 32 || type == 47;
         })) { //20261129-27 add
         HmiConfigurationNode collection;
         if (!readNativeHistoryCollection(document, &collection, error)) {
@@ -2121,6 +2123,14 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
         }
         if (nativeType == 32) { //20261129-27 add
             if (!sourceNativeHistoryData(document, prefix, i, result, &object, error)) {
+                return false;
+            }
+            object.layer = document.value(prefix + QStringLiteral("z")).toDouble();
+            result.objects.append(object);
+            continue;
+        }
+        if (nativeType == 47) { //20261130-6 add
+            if (!sourceNativeHistoryTrend(document, prefix, i, result, &object, error)) {
                 return false;
             }
             object.layer = document.value(prefix + QStringLiteral("z")).toDouble();
@@ -3105,6 +3115,7 @@ bool patchState(QJsonObject before, QJsonObject after, const QString &prefix,
 #include "native_move_track_source.cpp.inc" //20261130-4 add
 #include "native_multi_function_source.cpp.inc" //20261130-5 add
 #include "native_history_data_source.cpp.inc" //20261129-27 add
+#include "native_history_trend_source.cpp.inc" //20261130-6 add
 #include "native_image_display_source.cpp.inc" //20261127-14 add
 
 /******************************************************************************
@@ -4576,7 +4587,8 @@ static bool supportsNativeHistoryDataProfile(const SourceDocument &document, con
     SourceUpdates normalized = base;
     qsizetype groupBegin, groupEnd, flagsBegin, flagsEnd;
 
-    if (document.objectPrefixes.size() != 1 || !hasLocalStaticSystemPage(document, {32}) ||
+    if (document.objectPrefixes.size() != 1 ||
+        (!hasLocalStaticSystemPage(document, {32}) && !hasLocalStaticSystemPage(document, {47})) || //20261130-6 change
         !readNativeHistoryCollection(document, &collector, nullptr)) {
         return false;
     }
@@ -5856,6 +5868,34 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
             stream << double(item.layer);
             if (stream.status() != QDataStream::Ok) {
                 return fail(error, QStringLiteral("流动块层级编码失败。"));
+            }
+            objectBlock.append(record);
+            continue;
+        }
+        if (project.objects.at(i).type == QStringLiteral("historytrend")) { //20261130-6 add
+            const HmiObject &item = project.objects.at(i);
+            const HmiConfigurationNode *collection = nativeSourceHistoryCollectionNode(project);
+            QByteArray record;
+            QDataStream stream(&record, QIODevice::WriteOnly);
+
+            originalIndex = newProject ? -1 : originalIndices.value(item.id, -1);
+            if (originalIndex < 0 || item.id.isEmpty() || !item.group.isEmpty() || ids.contains(item.id) || collection == nullptr ||
+                collection->id != item.historyTrend.collectionId) {
+                return fail(error, QStringLiteral("历史趋势 SM 导出需要保留原控件记录和有效的原厂采集组。"));
+            }
+            ids.insert(item.id);
+            prefix = document.objectPrefixes.at(originalIndex);
+            if (!writeNativeHistoryTrend(original.objects.at(originalIndex), item, document, prefix, collection->name,
+                                         document.values.value(prefix + QStringLiteral("z")).start, &objectBytes, error)) {
+                return false;
+            }
+            // Preserve the original movement flag and layer alongside the history-trend body.
+            stream.setVersion(QDataStream::Qt_4_8);
+            stream << u8(document.value(prefix + QStringLiteral("movable")).toInt());
+            stream.writeRawData(objectBytes.constData(), objectBytes.size());
+            stream << double(item.layer);
+            if (stream.status() != QDataStream::Ok) {
+                return fail(error, QStringLiteral("历史趋势层级编码失败。"));
             }
             objectBlock.append(record);
             continue;

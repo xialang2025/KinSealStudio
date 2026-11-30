@@ -2153,16 +2153,16 @@ bool HmiProject::validateSinglePageBackend(QString *error, bool requirePageZero)
 
 /******************************************************************************
  * Function Name   : HmiProject::validateSinglePageBackend
- * Description     : Admit a single retained alarm registration only in the explicitly scoped source codec.
- * Input Parameters: error, requirePageZero, allowAlarmSource
+ * Description     : Admit one retained alarm or historical collector in the scoped source and device paths.
+ * Input Parameters: error, requirePageZero, allowRetainedConfiguration
  * Return Value    : True after validating configuration and page topology.
  * Date            : 2026.11.29
  ******************************************************************************/
 bool HmiProject::validateSinglePageBackend(QString *error, bool requirePageZero, bool allowRetainedConfiguration) const //20261129-27 change
 {
     int retainedNodes = 0;
-    const bool historyTable = allowRetainedConfiguration && std::any_of(objects.cbegin(), objects.cend(), [](const HmiObject &object) {
-        return object.type == QStringLiteral("historydata");
+    const bool historyDisplay = allowRetainedConfiguration && std::any_of(objects.cbegin(), objects.cend(), [](const HmiObject &object) {
+        return object.type == QStringLiteral("historydata") || object.type == QStringLiteral("historytrend"); //20261130-6 change
     });
     QSet<QString> scheduleOwners; //20261123-22 add: Other configuration types and reference owners still lack device mappings.
 
@@ -2175,7 +2175,7 @@ bool HmiProject::validateSinglePageBackend(QString *error, bool requirePageZero,
         }
         else if (allowRetainedConfiguration && node.active && node.implemented &&
                  node.ownerPageId.isEmpty() && node.extensions.isEmpty() &&
-                 (node.kind == QStringLiteral("alarm") || (historyTable && node.kind == QStringLiteral("dataCollection")))) //20261129-27 change
+                 (node.kind == QStringLiteral("alarm") || (historyDisplay && node.kind == QStringLiteral("dataCollection")))) //20261130-6 change
         {
             ++retainedNodes;
         }

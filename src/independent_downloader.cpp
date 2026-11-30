@@ -1007,6 +1007,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_wheel_payload.cpp.inc" //20261130-3 add
 #include "native_move_track_payload.cpp.inc" //20261130-4 add
 #include "native_multi_function_payload.cpp.inc" //20261130-5 add
+#include "native_history_trend_payload.cpp.inc" //20261130-6 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_screen_button_control.cpp.inc" //20261129-18 add
 #include "native_dual_page_payload.cpp.inc" //20261129-18 add
@@ -1064,17 +1065,24 @@ static bool assembleNativeSingleDisplayPayload(const HmiProject &project, const 
                                                QString *error) //20261129-8 add
 {
     QVector<QByteArray> generated;
-    u16 initialLanguage;
+    u16 initialLanguage = 0; //20261130-6 change
+    const bool collectorPage = parts.contains(QStringLiteral("Collect.dat"));
 
     if (!loadPayloads(&generated, error) || !applyNativeDeviceSystemSettings(project.nativeSourceSnapshot, &generated[0], error) ||
-        !nativeProjectInitialLanguageIndex(project, &initialLanguage, error)) {
+        (!collectorPage && !nativeProjectInitialLanguageIndex(project, &initialLanguage, error))) {
+        return false;
+    }
+    if (collectorPage && project.languages.size() != 1) {
+        *error = QStringLiteral("历史采集页只支持一种启动语言。");
         return false;
     }
     qToLittleEndian<u16>(initialLanguage, generated[0].data() + 2172);
     qToLittleEndian<u16>(u16(project.languages.size()), generated[0].data() + 2174);
     generated[1] = parts.value(QStringLiteral("SheetPara.dat"));
+    generated[3] = parts.value(QStringLiteral("Collect.dat"), generated.at(3)); //20261130-6 add
     generated[4] = parts.value(QStringLiteral("AddrPara.dat"));
     generated[5] = parts.value(QStringLiteral("PicLenPara.dat"));
+    generated[6] = parts.value(QStringLiteral("Curve.dat"), generated.at(6)); //20261130-6 add
     generated[7] = deviceProjectArchive(project);
     generated[8] = parts.value(QStringLiteral("SheetPixel.dat"));
     generated.append(record);
@@ -2365,6 +2373,23 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
     }
     if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("historydata")) {
         return buildNativeHistoryDataPayload(project, payloads, error); //20261129-30 add
+    }
+    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("historytrend")) { //20261130-6 add
+        QMap<QString, QByteArray> parts;
+        QString diagnostic;
+
+        if (error == nullptr) {
+            error = &diagnostic;
+        }
+        if (createdDrawing) {
+            *error = QStringLiteral("历史趋势设备编译目前支持原厂重开画面。");
+            return false;
+        }
+        if (!buildNativeHistoryTrendParts(project, parts, error)) {
+            return false;
+        }
+        return assembleNativeSingleDisplayPayload(project, parts, parts.value(QStringLiteral("ControlPara.dat")),
+                                                   payloads, error);
     }
     if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("datagroup")) {
         QMap<QString, QByteArray> parts; //20261129-31 add
