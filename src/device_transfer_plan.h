@@ -20,6 +20,7 @@ bool hasOfflineDisplayPayloads(const QVector<QByteArray> &payloads); //20261128-
 bool hasStaticMacroPayloads(const QVector<QByteArray> &payloads); //20261123-22 add
 bool hasLocalAlarmPayloads(const QVector<QByteArray> &payloads); //20261129-22 add
 bool hasLocalHistoryDataPayloads(const QVector<QByteArray> &payloads); //20261129-30 add
+bool hasLocalDataGroupPayloads(const QVector<QByteArray> &payloads); //20261129-31 add
 
 /******************************************************************************
  * Function Name   : buildDeviceTransferPlan

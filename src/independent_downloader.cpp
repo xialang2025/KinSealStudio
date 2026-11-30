@@ -1001,6 +1001,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_slider_payload.cpp.inc" //20261129-23 add
 #include "native_alarm_bar_payload.cpp.inc" //20261129-22 add
 #include "native_history_data_payload.cpp.inc" //20261129-30 add
+#include "native_data_group_payload.cpp.inc" //20261129-31 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_screen_button_control.cpp.inc" //20261129-18 add
 #include "native_dual_page_payload.cpp.inc" //20261129-18 add
@@ -2359,6 +2360,18 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
     }
     if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("historydata")) {
         return buildNativeHistoryDataPayload(project, payloads, error); //20261129-30 add
+    }
+    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("datagroup")) {
+        QMap<QString, QByteArray> parts; //20261129-31 add
+        QString diagnostic;
+
+        if (error == nullptr) { error = &diagnostic; }
+        if (createdDrawing || !buildNativeDataGroupParts(project, parts, error)) {
+            if (createdDrawing) { *error = QStringLiteral("数据群组设备编译目前支持原厂重开画面。"); }
+            return false;
+        }
+        return assembleNativeSingleDisplayPayload(project, parts, parts.value(QStringLiteral("ControlPara.dat")),
+                                                  payloads, error);
     }
     if (project.pageCount() == 2) {
         if (createdDrawing) {

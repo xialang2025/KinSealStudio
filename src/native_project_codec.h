@@ -23,6 +23,8 @@ bool paintNativeScaleSource(const HmiProject &project, QPainter *painter, QStrin
 bool paintNativeMeterChartFace(const QPoint &pagePosition, QImage *image, QString *error,
                                bool createdDrawing); //20261129-11 add
 
+bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels, QString *error); //20261129-31 add
+
 using u8 = unsigned char;
 using u16 = unsigned short;
 using u32 = unsigned int;

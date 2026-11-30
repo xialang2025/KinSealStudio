@@ -6114,4 +6114,5 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
 
 #include "native_scale_raster.cpp.inc"
 #include "native_meter_chart_raster.cpp.inc" //20261129-11 add //20261128-34 add
+#include "native_data_group_raster.cpp.inc" //20261129-31 add
 #include "native_lamp_source_monitor.cpp.inc" //20261128-16 add

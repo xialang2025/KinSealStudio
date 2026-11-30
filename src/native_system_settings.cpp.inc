@@ -168,6 +168,15 @@ static bool supportsNativeSystemDialogProfile(const SourceDocument &document, co
     const bool rememberedPage = digest == QByteArrayLiteral("2c9d9ef3322d35d79d24112f89911d1522e81d213218292714a1617e39349e64");
     const bool rememberedTime = rememberedPage && document.objectPrefixes.size() == 1 && //20261129-10 add
         document.value(document.objectPrefixes.first() + QStringLiteral("type")).toInt() == 17;
+    HmiObject dataGroup; //20261129-31 add
+
+    // The default serial profile is also used by the original local, constant-count type-14 project.
+    if (defaultPage && document.objectPrefixes.size() == 1 && hasLocalStaticSystemPage(document, {14}) &&
+        sourceDataGroupControl(document, document.objectPrefixes.first(), 0, &dataGroup, nullptr) &&
+        dataGroup.dataGroup.dataType == 0 && dataGroup.dataGroup.sampleMode == 0 &&
+        dataGroup.dataGroup.samplePoints == 100 && dataGroup.dataGroup.rangeSource == 0) {
+        return true;
+    }
     if ((defaultPage || rememberedPage) && hasLocalDisplaySystemPage(document, defaultPage || rememberedTime)) { //20261129-10 change
         return true;
     }

@@ -60,6 +60,18 @@ bool hasLocalHistoryDataPayloads(const QVector<QByteArray> &payloads) //20261129
 }
 
 /******************************************************************************
+ * Function Name   : hasLocalDataGroupPayloads
+ * Description     : Recognize the single local data group package before structural validation.
+ * Input Parameters: payloads
+ * Return Value    : True for the twelve-member layout with one type-14 record.
+ * Date            : 2026.11.29
+ ******************************************************************************/
+bool hasLocalDataGroupPayloads(const QVector<QByteArray> &payloads) //20261129-31 add
+{
+    return payloads.size() == 12 && payloads.at(10).size() == 640 && payloads.at(10).at(0) == 14;
+}
+
+/******************************************************************************
  * Function Name   : hasOfflineDisplayPayloads
  * Description     : Detect disk-only display layouts before constructing any USB commands.
  * Input Parameters: generated or reloaded package segments
@@ -111,8 +123,8 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
     int index;
     int byteIndex;
     const bool localAlarm = hasLocalAlarmPayloads(payloads); //20261129-22 add
-    const bool localHistoryData = hasLocalHistoryDataPayloads(payloads); //20261129-30 add
-    const bool emptyCom1 = localAlarm || localHistoryData;
+    const bool localSampling = hasLocalHistoryDataPayloads(payloads) || hasLocalDataGroupPayloads(payloads); //20261129-31 change
+    const bool emptyCom1 = localAlarm || localSampling;
 
     if (hasOfflineDisplayPayloads(payloads)) { //20261128-27 add
         if (error) { *error = QStringLiteral("该显示控件包已支持离线编译，直连下载仍待现场验证。"); }
@@ -156,7 +168,7 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
     for (index = 0; index < int(sizeof(specs) / sizeof(specs[0])); ++index)
     {
         if (localAlarm && (specs[index].command == 0x36 || specs[index].command == 0x1d)) { continue; } //20261129-22 add
-        if (localHistoryData && specs[index].command == 0x19) { continue; } //20261129-30 add: Match the captured history-data sequence.
+        if (localSampling && specs[index].command == 0x19) { continue; } //20261129-31 change: Both native sampling captures omit this command.
         if (specs[index].payloadIndex >= payloads.size())
         {
             continue;
