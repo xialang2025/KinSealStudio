@@ -2,25 +2,24 @@
 #include "native_dropdown_raster.cpp.inc" //20261130-2 add
 
 /******************************************************************************
- * Function Name   : buildNativeDropdownParts
- * Description     : Compile the default native local selector image and its device parts.
- * Input Parameters: project, output member map, diagnostic
+ * Function Name   : buildNativeSingleControlFrameParts
+ * Description     : Package a local single-frame control and its ordinary native page.
+ * Input Parameters: project, control record, RGB565 frame, output member map, diagnostic
  * Return Value    : True after supplying the ordinary page, record and one indexed sprite.
  * Date            : 2026.11.30
  ******************************************************************************/
-static bool buildNativeDropdownParts(const HmiProject &project, QMap<QString, QByteArray> &parts,
-                                     QString *error) //20261130-2 add
+static bool buildNativeSingleControlFrameParts(const HmiProject &project, const QByteArray &record,
+                                               const QByteArray &frame, QMap<QString, QByteArray> &parts,
+                                               QString *error) //20261130-3 change
 {
     constexpr int width = 800;
     constexpr int height = 480;
-    QByteArray source, record, frame, packedPage, packedFrame;
+    QByteArray source, packedPage, packedFrame;
     QByteArray page(width * height * 2, char(0)), sheet(72, char(0)), lengths(2412, char(0));
     u32 actual, aligned;
     int x, y;
 
-    if (!project.validateSinglePageBackend(error) || !buildNativeDropdownRecord(project, &record, error) ||
-        !exportNativeProjectSource(project, &source, error) || !nativeSingleChartPage(source, sheet, error) ||
-        !buildNativeDropdownFrame(&frame, error)) {
+    if (!exportNativeProjectSource(project, &source, error) || !nativeSingleChartPage(source, sheet, error)) {
         return false;
     }
     for (y = 1; y < height; ++y) {
@@ -55,4 +54,20 @@ static bool buildNativeDropdownParts(const HmiProject &project, QMap<QString, QB
     parts.insert(QStringLiteral("ControlPara.dat"), record);
     parts.insert(QStringLiteral("ControlPixel.dat"), packedFrame);
     return true;
+}
+
+/******************************************************************************
+ * Function Name   : buildNativeDropdownParts
+ * Description     : Compile the default native local selector image and its device parts.
+ * Input Parameters: project, output member map, diagnostic
+ * Return Value    : True after supplying one indexed sprite and its control record.
+ * Date            : 2026.11.30
+ ******************************************************************************/
+static bool buildNativeDropdownParts(const HmiProject &project, QMap<QString, QByteArray> &parts,
+                                     QString *error) //20261130-3 change
+{
+    QByteArray record, frame;
+
+    return project.validateSinglePageBackend(error) && buildNativeDropdownRecord(project, &record, error) &&
+        buildNativeDropdownFrame(&frame, error) && buildNativeSingleControlFrameParts(project, record, frame, parts, error);
 }

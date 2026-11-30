@@ -23,6 +23,7 @@ bool hasLocalHistoryDataPayloads(const QVector<QByteArray> &payloads); //2026112
 bool hasLocalDataGroupPayloads(const QVector<QByteArray> &payloads); //20261129-31 add
 bool hasLocalFlowPayloads(const QVector<QByteArray> &payloads); //20261130-1 add
 bool hasLocalDropdownPayloads(const QVector<QByteArray> &payloads); //20261130-2 add
+bool hasLocalWheelPayloads(const QVector<QByteArray> &payloads); //20261130-3 add
 
 /******************************************************************************
  * Function Name   : buildDeviceTransferPlan
