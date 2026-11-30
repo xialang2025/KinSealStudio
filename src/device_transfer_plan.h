@@ -21,6 +21,7 @@ bool hasStaticMacroPayloads(const QVector<QByteArray> &payloads); //20261123-22 
 bool hasLocalAlarmPayloads(const QVector<QByteArray> &payloads); //20261129-22 add
 bool hasLocalHistoryDataPayloads(const QVector<QByteArray> &payloads); //20261129-30 add
 bool hasLocalDataGroupPayloads(const QVector<QByteArray> &payloads); //20261129-31 add
+bool hasLocalFlowPayloads(const QVector<QByteArray> &payloads); //20261130-1 add
 
 /******************************************************************************
  * Function Name   : buildDeviceTransferPlan

@@ -169,6 +169,12 @@ static bool supportsNativeSystemDialogProfile(const SourceDocument &document, co
     const bool rememberedTime = rememberedPage && document.objectPrefixes.size() == 1 && //20261129-10 add
         document.value(document.objectPrefixes.first() + QStringLiteral("type")).toInt() == 17;
     HmiObject dataGroup; //20261129-31 add
+    HmiObject flow; //20261130-1 add
+
+    if (defaultPage && document.objectPrefixes.size() == 1 && hasLocalStaticSystemPage(document, {21}) &&
+        sourceFlowBlockControl(document, document.objectPrefixes.first(), 0, &flow, nullptr)) {
+        return true;
+    }
 
     // The default serial profile is also used by the original local, constant-count type-14 project.
     if (defaultPage && document.objectPrefixes.size() == 1 && hasLocalStaticSystemPage(document, {14}) &&

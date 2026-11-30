@@ -72,6 +72,18 @@ bool hasLocalDataGroupPayloads(const QVector<QByteArray> &payloads) //20261129-3
 }
 
 /******************************************************************************
+ * Function Name   : hasLocalFlowPayloads
+ * Description     : Identify the verified twelve-member local flow package.
+ * Input Parameters: payloads
+ * Return Value    : True for a single type-21 control record.
+ * Date            : 2026.11.30
+ ******************************************************************************/
+bool hasLocalFlowPayloads(const QVector<QByteArray> &payloads) //20261130-1 add
+{
+    return payloads.size() == 12 && payloads.at(10).size() == 640 && payloads.at(10).at(0) == 21;
+}
+
+/******************************************************************************
  * Function Name   : hasOfflineDisplayPayloads
  * Description     : Detect disk-only display layouts before constructing any USB commands.
  * Input Parameters: generated or reloaded package segments
@@ -123,8 +135,9 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
     int index;
     int byteIndex;
     const bool localAlarm = hasLocalAlarmPayloads(payloads); //20261129-22 add
-    const bool localSampling = hasLocalHistoryDataPayloads(payloads) || hasLocalDataGroupPayloads(payloads); //20261129-31 change
-    const bool emptyCom1 = localAlarm || localSampling;
+    const bool shortLocalPlan = hasLocalHistoryDataPayloads(payloads) || hasLocalDataGroupPayloads(payloads) ||
+        hasLocalFlowPayloads(payloads); //20261130-1 change
+    const bool emptyCom1 = localAlarm || shortLocalPlan;
 
     if (hasOfflineDisplayPayloads(payloads)) { //20261128-27 add
         if (error) { *error = QStringLiteral("该显示控件包已支持离线编译，直连下载仍待现场验证。"); }
@@ -168,7 +181,7 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
     for (index = 0; index < int(sizeof(specs) / sizeof(specs[0])); ++index)
     {
         if (localAlarm && (specs[index].command == 0x36 || specs[index].command == 0x1d)) { continue; } //20261129-22 add
-        if (localSampling && specs[index].command == 0x19) { continue; } //20261129-31 change: Both native sampling captures omit this command.
+        if (shortLocalPlan && specs[index].command == 0x19) { continue; } //20261130-1 change: The native local-only captures omit this command.
         if (specs[index].payloadIndex >= payloads.size())
         {
             continue;
