@@ -1006,6 +1006,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_dropdown_payload.cpp.inc" //20261130-2 add
 #include "native_wheel_payload.cpp.inc" //20261130-3 add
 #include "native_move_track_payload.cpp.inc" //20261130-4 add
+#include "native_multi_function_payload.cpp.inc" //20261130-5 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_screen_button_control.cpp.inc" //20261129-18 add
 #include "native_dual_page_payload.cpp.inc" //20261129-18 add
@@ -2432,6 +2433,23 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
             return false;
         }
         if (!buildNativeMoveTrackParts(project, parts, error)) {
+            return false;
+        }
+        return assembleNativeSingleDisplayPayload(project, parts, parts.value(QStringLiteral("ControlPara.dat")),
+                                                   payloads, error);
+    }
+    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("multifunction")) { //20261130-5 add
+        QMap<QString, QByteArray> parts;
+        QString diagnostic;
+
+        if (error == nullptr) {
+            error = &diagnostic;
+        }
+        if (createdDrawing) {
+            *error = QStringLiteral("多功能按钮设备编译目前支持原厂重开画面。");
+            return false;
+        }
+        if (!buildNativeMultiFunctionParts(project, parts, error)) {
             return false;
         }
         return assembleNativeSingleDisplayPayload(project, parts, parts.value(QStringLiteral("ControlPara.dat")),

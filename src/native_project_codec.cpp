@@ -488,6 +488,7 @@ static bool sourceFlowBlockControl(const SourceDocument &, const QString &, int,
 static bool sourceDropdownControl(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261130-2 add
 static bool sourceWheelControl(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261130-3 add
 static bool sourceMoveTrackControl(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261130-4 add
+static bool sourceNativeMultiFunction(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261130-5 add
 static bool readNativeHistoryCollection(const SourceDocument &, HmiConfigurationNode *, QString *); //20261129-27 add
 static bool sourceNativeHistoryData(const SourceDocument &, const QString &, int, const HmiProject &, HmiObject *, QString *); //20261129-27 add
 static bool sourceNativeScale(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261128-28 add
@@ -2158,6 +2159,14 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
             result.objects.append(object);
             continue;
         }
+        if (nativeType == 38) { //20261130-5 add
+            if (!sourceNativeMultiFunction(document, prefix, i, &object, error)) {
+                return false;
+            }
+            object.layer = document.value(prefix + QStringLiteral("z")).toDouble();
+            result.objects.append(object);
+            continue;
+        }
         if (retainedContainer(document.value(prefix + QStringLiteral("type")).toInt())) { //20261129-12 change
             return fail(error, QStringLiteral("原厂类型 %1 的记录已解析，画布属性尚未完整映射。可用源文件编辑器保留该工程。")
                                .arg(document.value(prefix + QStringLiteral("type")).toInt()));
@@ -3094,6 +3103,7 @@ bool patchState(QJsonObject before, QJsonObject after, const QString &prefix,
 #include "native_dropdown_source.cpp.inc" //20261130-2 add
 #include "native_wheel_source.cpp.inc" //20261130-3 add
 #include "native_move_track_source.cpp.inc" //20261130-4 add
+#include "native_multi_function_source.cpp.inc" //20261130-5 add
 #include "native_history_data_source.cpp.inc" //20261129-27 add
 #include "native_image_display_source.cpp.inc" //20261127-14 add
 
@@ -5741,6 +5751,33 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
             stream << double(item.layer);
             if (stream.status() != QDataStream::Ok) {
                 return fail(error, QStringLiteral("移动轨迹层级编码失败。"));
+            }
+            objectBlock.append(record);
+            continue;
+        }
+        if (project.objects.at(i).type == QStringLiteral("multifunction")) { //20261130-5 add
+            const HmiObject &item = project.objects.at(i);
+            QByteArray record;
+            QDataStream stream(&record, QIODevice::WriteOnly);
+
+            originalIndex = newProject ? -1 : originalIndices.value(item.id, -1);
+            if (originalIndex < 0 || item.id.isEmpty() || !item.group.isEmpty() || ids.contains(item.id)) {
+                return fail(error, QStringLiteral("多功能按钮 SM 导出需要保留原控件记录和唯一编号。"));
+            }
+            ids.insert(item.id);
+            prefix = document.objectPrefixes.at(originalIndex);
+            if (!writeNativeMultiFunction(original.objects.at(originalIndex), item, document,
+                                              prefix, document.values.value(prefix + QStringLiteral("z")).start,
+                                          &objectBytes, error)) {
+                return false;
+            }
+            // Preserve the native Qt button flag and layer around the multifunction body.
+            stream.setVersion(QDataStream::Qt_4_8);
+            stream << u8(document.value(prefix + QStringLiteral("movable")).toInt());
+            stream.writeRawData(objectBytes.constData(), objectBytes.size());
+            stream << double(item.layer);
+            if (stream.status() != QDataStream::Ok) {
+                return fail(error, QStringLiteral("多功能按钮层级编码失败。"));
             }
             objectBlock.append(record);
             continue;

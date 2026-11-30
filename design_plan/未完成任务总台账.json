@@ -13131,7 +13131,7 @@
       "familyId": "C16",
       "name": "多功能按钮",
       "report": "docs/多功能按钮手册实现与验收.md",
-      "implementationDisposition": "bounded_editor_ksp_slice",
+      "implementationDisposition": "bounded_local_device_slice",
       "editorProvenScope": "独立MF有序命令模型与三页、最多7条线圈/字/画面命令、字类型显式映射和完整跨度、按下单双态外观、权限初始未选状态、稳定页面依赖与全页隐藏资源保护、逐命令地址递增、16类混合及仅MF schema12保存、工具箱拖框编辑与双语侧栏撤销",
       "sources": [
         {
@@ -13191,8 +13191,8 @@
           ]
         },
         "P": {
-          "status": "ksp_proven_sm_blocked",
-          "boundary": "KSP编辑/隐藏草稿/事务/混合重开在报告范围已实现；完整SM仍拒绝。",
+          "status": "bounded_native_sm_roundtrip",
+          "boundary": "支持已核原厂单态的保留式 SM 往返。V5.1 已打开 Lite 改址重排件。独立新建源、其他命令及混合工程待证。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13233,8 +13233,8 @@
           ]
         },
         "C": {
-          "status": "blocked_independent_codec",
-          "boundary": "编辑/KSP切片已实现；完整源与独立设备编码未恢复，正式输出按报告拒绝，不能套既有5类union。",
+          "status": "bounded_local_device_codec",
+          "boundary": "已完成 200×100 单态空文字、本地 LB 置位复位和 U16 常量命令编译。其他外观、动作和混合布局待证。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13251,8 +13251,8 @@
           ]
         },
         "T": {
-          "status": "historical_native_reference_full_lifecycle_proven_independent_output_blocked",
-          "boundary": "保留原厂源→原厂编译的基线T，2026-11-13已完成提交ACK、完整重启和后续read退出复核；没有Lite独立编码新产物T。",
+          "status": "bounded_independent_usb_proven",
+          "boundary": "Lite 双命令包实机完成 13 段、提交、重启后读取和关闭。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -13269,8 +13269,8 @@
           ]
         },
         "E": {
-          "status": "full_field_unverified",
-          "boundary": "尚无完整屏显/触控/PLC结果；静态无交互图形和无触控图表不人为要求不存在的触控功能。",
+          "status": "bounded_amz_visual_and_arm_command_proven",
+          "boundary": "实屏按钮完整，点击后显示正常且无宽度提示。固件回放验证寄存器顺序，现场逐寄存器回读及 PLC 待证。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13297,7 +13297,11 @@
       "openIssueCount": 4,
       "sharedIssueIds": [
         "Q-AUDIT-S04-12-MIX-001"
-      ]
+      ],
+      "localSourceAndDevice20261130": {
+        "report": "docs/文件规则/V122本地多功能按钮设备编译_20261130.md",
+        "receipt": "docs/文件规则/样例/V122多功能按钮编译与AMZ触控复验_20261130.json"
+      }
     },
     {
       "familyId": "C17",
@@ -20290,9 +20294,9 @@
       "title": "",
       "status": "open",
       "scope": "C16",
-      "remaining": "P_SM：完整MF源字段、命令串、位字类型与页面目标编码未恢复；SM继续拒绝。",
+      "remaining": "原厂单态本地命令 SM 已能读写和重排。独立新建、画面目标、键盘、其他字类型、外部地址及外观权限字段待核。",
       "blockers": "待闭合层：P_SM；具体限制和已有证据范围见对应家族。",
-      "nextAction": "只含一条线圈命令的MF源完整回写重开，再加入一条字命令，定位顺序和目标编码。",
+      "nextAction": "为下一种命令或外观补单变量原厂源样，保存并重开核实目标和休眠值。",
       "acceptance": "完整SM字段/隐藏值/引用独立恢复；默认、单变量、重复及混合往返后原厂重开语义相等；未知数据保持拒绝。",
       "relatedIds": [],
       "sources": [
@@ -20309,9 +20313,9 @@
       "title": "",
       "status": "open",
       "scope": "C16",
-      "remaining": "C：设备type、单记录参数、命令序列、画面索引和图帧编码未恢复，不能凭ControlPara总640B拼union。",
+      "remaining": "设备类型、局部命令序列及单帧图已恢复。画面索引、点动、键盘、其他字类型、通用外观及混合页待核。",
       "blockers": "待闭合层：C；具体限制和已有证据范围见对应家族。",
-      "nextAction": "先恢复MF单记录及一条命令参数/图帧，再加页面命令核索引与有序串。",
+      "nextAction": "用带独立目标及原厂输出的组合页核对下一种动作或混合索引。",
       "acceptance": "固定输入身份、取得可复现原厂期望，独立输出整帧/记录/扫描与混合索引相符，失败不污染原输出；仅放开被证范围。",
       "relatedIds": [],
       "sources": [
@@ -20328,9 +20332,9 @@
       "title": "",
       "status": "open",
       "scope": "C16",
-      "remaining": "R／T／E：依次执行的间隔／失败处理、用户输入键盘、置位／复位／交替／点动时序、画面跳转、权限和按压实际运行均未验。",
+      "remaining": "本地置位复位及 U16 写入通过原厂固件回放，USB 与外观现场通过。实屏寄存器回读、失败处理、交替点动、画面、键盘、按压、权限和 PLC 待核。",
       "blockers": "待闭合层：R/T/E；具体限制和已有证据范围见对应家族。",
-      "nextAction": "独立输出T后执行两条可观察写命令，记录顺序/间隔；第二条失败与点动/跳页另测。",
+      "nextAction": "用独立指示器观察双命令回写，再验证其余动作的执行条件。",
       "acceptance": "每个声明分支记录前置、刺激、原厂期望及Lite实际；新产物T须绑定输入/EXE/设备身份和完整提交/重启/read，E须另有屏显/触控/PLC观察；未测组合保持未验。",
       "relatedIds": [],
       "sources": [
@@ -179561,25 +179565,24 @@
     "summary": "20/20 份本机原厂 SM 原样保存，普通画布为 12/20。248 份原厂源中 205 份可编，43 份给出诊断。按原厂目录及有独立绘图日志的状态重放，2920 个原厂文件有 1960 个整件相同、550 个同名不同、410 个缺件，页背景 205/205 相同。默认重开页图 200/205。全套相同 0/205。另有 6 个内部 LW 系统页地址工程通过。27 个有同进程上一份描述符的比对中，14 份 Usbload.bin 与条件重压 KNS 整件相同。"
   },
   "formatInterop20261130": {
-    "report": "docs/文件规则/V122本地银球移动轨迹设备编译_20261130.md",
-    "receipt": "docs/文件规则/样例/V122银球移动轨迹编译与AMZ触控复验_20261130.json",
+    "report": "docs/文件规则/V122本地多功能按钮设备编译_20261130.md",
+    "receipt": "docs/文件规则/样例/V122多功能按钮编译与AMZ触控复验_20261130.json",
     "remaining": [
       "历史趋势",
-      "多功能按钮",
       "配方",
       "趋势图",
       "XY 曲线"
     ],
     "summary": {
       "sources": 248,
-      "compiled": 243,
-      "equal": 2400,
-      "common": 3044,
+      "compiled": 244,
+      "equal": 2410,
+      "common": 3058,
       "regressed": 0,
       "allFilesExact": 0,
-      "different": 644,
-      "missing": 474,
-      "referenceFilesForCompiled": 3518,
+      "different": 648,
+      "missing": 476,
+      "referenceFilesForCompiled": 3534,
       "extra": 12
     }
   }

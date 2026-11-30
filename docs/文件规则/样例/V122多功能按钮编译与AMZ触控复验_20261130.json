@@ -1,0 +1,264 @@
+{
+  "nativeSamples": [
+    {
+      "name": "AMZ-MULTI-FUNCTION-DEFAULT.sm",
+      "bytes": 3954,
+      "sha256": "bc2572f2e97040e94326f8c4b45de4e80a0aa1f01967b234fd243937a0a1ff65"
+    },
+    {
+      "name": "native-amz\\compile\\load.kns",
+      "bytes": 1819186,
+      "sha256": "45c3cdbb3ca6feaf6d19e6a330be2141257ca8fc14f1e1f75cab11b5464a4bf1"
+    },
+    {
+      "name": "AMZ-MULTI-FUNCTION-MIX.sm",
+      "bytes": 4232,
+      "sha256": "fa83c7084b6624169417b8fa17a193568cf38fe5f97ba216af148fec76486467"
+    },
+    {
+      "name": "native-mix\\compile\\load.kns",
+      "bytes": 1819270,
+      "sha256": "86f746e48b86d31292f733a1892afb3f3c28e1e98d2bdd0586b144f353dc2bf4"
+    },
+    {
+      "name": "AMZ-MULTI-FUNCTION-LITE-REORDERED.sm",
+      "bytes": 4264,
+      "sha256": "8370cc1723672aa99abf0c77d1c5b8f596870f906e6a6737b535fe886398353e"
+    }
+  ],
+  "portable": {
+    "name": "portable\\KinSealStudioLite.exe",
+    "bytes": 53312455,
+    "sha256": "df34dad18e3b87b8559a4a23854adf47ddaadd71bec355febece3b0c2828f740"
+  },
+  "nativeComparison": {
+    "amt": {
+      "exactFixedMembers": [
+        "AddrPara.dat",
+        "Collect.dat",
+        "Curve.dat",
+        "PicLenPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat",
+        "ControlPixel.dat"
+      ],
+      "controlComparedBytes": 38,
+      "controlDifferentBytes": 355,
+      "pixelStreamSHA256": "72b84e7c56fce43c09e7f42c410fe52761dc195431c5c5f84bb560f97ca7ba5d",
+      "pixelTail": "000000000000",
+      "nativePixelTail": "000000000000",
+      "commands": [
+        10,
+        11,
+        12,
+        14,
+        22,
+        21,
+        18,
+        20,
+        13,
+        30,
+        16,
+        15,
+        17
+      ],
+      "controlSHA256": "7bc2ce9ebad0e0d03bbc67617a1ef666d98c0dbe12279ada20895a466bda37e0"
+    },
+    "amz": {
+      "exactFixedMembers": [
+        "AddrPara.dat",
+        "Collect.dat",
+        "Curve.dat",
+        "PicLenPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat"
+      ],
+      "controlComparedBytes": 38,
+      "controlDifferentBytes": 353,
+      "pixelStreamSHA256": "72b84e7c56fce43c09e7f42c410fe52761dc195431c5c5f84bb560f97ca7ba5d",
+      "pixelTail": "000000000000",
+      "nativePixelTail": "949c30361f49",
+      "commands": [
+        10,
+        11,
+        12,
+        14,
+        22,
+        21,
+        18,
+        20,
+        13,
+        30,
+        16,
+        15,
+        17
+      ],
+      "controlSHA256": "7bc2ce9ebad0e0d03bbc67617a1ef666d98c0dbe12279ada20895a466bda37e0"
+    },
+    "mixed": {
+      "exactFixedMembers": [
+        "AddrPara.dat",
+        "Collect.dat",
+        "Curve.dat",
+        "PicLenPara.dat",
+        "SheetPara.dat",
+        "SheetPixel.dat"
+      ],
+      "controlComparedBytes": 58,
+      "controlDifferentBytes": 369,
+      "pixelStreamSHA256": "72b84e7c56fce43c09e7f42c410fe52761dc195431c5c5f84bb560f97ca7ba5d",
+      "pixelTail": "000000000000",
+      "nativePixelTail": "949c30361f49",
+      "commands": [
+        10,
+        11,
+        12,
+        14,
+        22,
+        21,
+        18,
+        20,
+        13,
+        30,
+        16,
+        15,
+        17
+      ],
+      "controlSHA256": "13b38bf310df9f78c79a6a5bc1a105e484d3d83ebca29e5bef613e332085a688"
+    },
+    "edited": {
+      "controlSHA256": "68e2feccbbe7202865056598a4e7a02196a07c58949d9633f519db758d4aa702"
+    }
+  },
+  "armReplay": {
+    "amzDefault": [
+      "LB0=1"
+    ],
+    "amzMixed": [
+      "LB37=1",
+      "LW37=37"
+    ],
+    "liteReordered": [
+      "LW42=91",
+      "LB38=0"
+    ],
+    "neighborPreserved": true
+  },
+  "frozenCorpus": {
+    "earlierTotals": {
+      "sources": 248,
+      "compiled": 243,
+      "equal": 2400,
+      "common": 3044,
+      "regressed": 0,
+      "allFilesExact": 0,
+      "different": 644,
+      "missing": 474,
+      "referenceFilesForCompiled": 3518,
+      "extra": 12
+    },
+    "totals": {
+      "sources": 248,
+      "compiled": 244,
+      "equal": 2410,
+      "common": 3058,
+      "regressed": 0,
+      "allFilesExact": 0,
+      "different": 648,
+      "missing": 476,
+      "referenceFilesForCompiled": 3534,
+      "extra": 12
+    },
+    "priorExactRegressions": [],
+    "cases": [
+      {
+        "source": "1310460d3b69d942798cf732e2e5149002ed83d6a41b04ae4764cb54a9750452",
+        "reference": "docs/stage4-evidence/history-trend/physical/history-baseline-r1/compiled/physical-native-reference",
+        "fullReference": true,
+        "compiled": false,
+        "identical": [],
+        "differences": {},
+        "missing": [],
+        "diagnostic": "原厂类型 47 的记录已解析，画布属性尚未完整映射。可用源文件编辑器保留该工程。"
+      },
+      {
+        "source": "d6ec1b9568180869cb9181d94c131c311a838c22d1bf82d161b8a254a43cedaa",
+        "reference": "docs/stage4-evidence/multi-function-button/physical/multi-function-button-lifecycle-r1/compiled/physical-native-reference",
+        "fullReference": true,
+        "compiled": true,
+        "identical": [
+          "AddrPara.dat",
+          "AlarmMuti.dat",
+          "Collect.dat",
+          "ControlPixel.dat",
+          "Curve.dat",
+          "MarcoVar.dat",
+          "PicLenPara.dat",
+          "SheetPara.dat",
+          "SheetPixel.dat",
+          "load.bin"
+        ],
+        "differences": {
+          "AlarmPara.dat": 39952,
+          "ControlPara.dat": 76,
+          "SysPara.dat": 168,
+          "upLoad.knr": 933
+        },
+        "missing": [
+          "Usbload.bin",
+          "load.kns"
+        ],
+        "extra": []
+      },
+      {
+        "source": "84d8c22b7907748fc4d549b132af193852f320cb06cb5c11d10b29c6e2467a8a",
+        "reference": "docs/stage4-evidence/recipe/physical/recipe-baseline-r1/compiled/physical-native-reference",
+        "fullReference": true,
+        "compiled": false,
+        "identical": [],
+        "differences": {},
+        "missing": [],
+        "diagnostic": "原厂类型 30 的记录已解析，画布属性尚未完整映射。可用源文件编辑器保留该工程。"
+      },
+      {
+        "source": "79f7281944a2acce2c9a52dfd25f79f11af21615ba4673fa48501c5e6005d543",
+        "reference": "docs/stage4-evidence/trend/physical/trend-baseline-r1/compiled/physical-native-reference",
+        "fullReference": true,
+        "compiled": false,
+        "identical": [],
+        "differences": {},
+        "missing": [],
+        "diagnostic": "原厂类型 113 的记录已解析，画布属性尚未完整映射。可用源文件编辑器保留该工程。"
+      },
+      {
+        "source": "df0cd7c6bed642225a2564797d14d4fe98a7a977fd2f5649b9c21be6d80bb9fb",
+        "reference": "docs/stage4-evidence/xy-curve/physical/xy-baseline-r1/compiled/physical-native-reference",
+        "fullReference": true,
+        "compiled": false,
+        "identical": [],
+        "differences": {},
+        "missing": [],
+        "diagnostic": "原厂类型 40 的记录已解析，画布属性尚未完整映射。可用源文件编辑器保留该工程。"
+      }
+    ]
+  },
+  "usb": {
+    "modelReplyHex": "460103000102030432303135303731330000004100000000",
+    "startOptionsHex": "000000",
+    "plannedSteps": 13,
+    "completedSteps": 13,
+    "commitAccepted": true,
+    "resetWritten": true,
+    "postResetReadCompleted": true,
+    "interfaceReleased": true,
+    "closed": true
+  },
+  "field": {
+    "buttonVisible": true,
+    "touchAppearanceNormal": true,
+    "widthWarning": false,
+    "nativeReadsLiteReorderedSource": true,
+    "deviceRegisterReadbackOnScreen": false
+  },
+  "portableOffscreenSelfTestExitCode": 0
+}

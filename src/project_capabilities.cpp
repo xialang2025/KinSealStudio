@@ -50,7 +50,7 @@ QJsonObject describeProjectCapabilities(const HmiProject &project) //20261110-5 
                    item.type == QStringLiteral("historyalarm") || item.type == QStringLiteral("historydata") ||
                    item.type == QStringLiteral("datagroup") || item.type == QStringLiteral("flow") ||
                    item.type == QStringLiteral("dropdown") || item.type == QStringLiteral("wheel") ||
-                   item.type == QStringLiteral("track"); //20261130-4 change
+                   item.type == QStringLiteral("track") || item.type == QStringLiteral("multifunction"); //20261130-5 change
         })) { //20261129-25 change
         // Use the same whole-project gate for layouts with their own payload builder.
         deviceAllowed = buildProjectPayload(project, &wholeProjectPayloads, &deviceError, &compileIssue);
