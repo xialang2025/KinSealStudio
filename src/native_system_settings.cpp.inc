@@ -172,6 +172,12 @@ static bool supportsNativeSystemDialogProfile(const SourceDocument &document, co
     HmiObject flow; //20261130-1 add
     HmiObject dropdown; //20261130-2 add
     HmiObject wheel; //20261130-3 add
+    HmiObject track; //20261130-4 add
+
+    if (defaultPage && document.objectPrefixes.size() == 1 && hasLocalStaticSystemPage(document, {50}) &&
+        sourceMoveTrackControl(document, document.objectPrefixes.first(), 0, &track, nullptr)) {
+        return true;
+    }
 
     if (defaultPage && document.objectPrefixes.size() == 1 && hasLocalStaticSystemPage(document, {51}) &&
         sourceWheelControl(document, document.objectPrefixes.first(), 0, &wheel, nullptr)) {

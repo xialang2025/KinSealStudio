@@ -1005,6 +1005,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_flow_payload.cpp.inc" //20261130-1 add
 #include "native_dropdown_payload.cpp.inc" //20261130-2 add
 #include "native_wheel_payload.cpp.inc" //20261130-3 add
+#include "native_move_track_payload.cpp.inc" //20261130-4 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_screen_button_control.cpp.inc" //20261129-18 add
 #include "native_dual_page_payload.cpp.inc" //20261129-18 add
@@ -2416,6 +2417,21 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
             return false;
         }
         if (!buildNativeWheelParts(project, parts, error)) {
+            return false;
+        }
+        return assembleNativeSingleDisplayPayload(project, parts, parts.value(QStringLiteral("ControlPara.dat")),
+                                                   payloads, error);
+    }
+    if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("track")) {
+        QMap<QString, QByteArray> parts; //20261130-4 add
+        QString diagnostic;
+
+        if (error == nullptr) { error = &diagnostic; }
+        if (createdDrawing) {
+            *error = QStringLiteral("移动轨迹设备编译目前支持原厂重开画面。");
+            return false;
+        }
+        if (!buildNativeMoveTrackParts(project, parts, error)) {
             return false;
         }
         return assembleNativeSingleDisplayPayload(project, parts, parts.value(QStringLiteral("ControlPara.dat")),

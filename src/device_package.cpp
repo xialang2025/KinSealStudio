@@ -30,6 +30,7 @@ using u8 = unsigned char;
 #include "native_flow_records.cpp.inc" //20261130-1 add
 #include "native_dropdown_records.cpp.inc" //20261130-2 add
 #include "native_wheel_records.cpp.inc" //20261130-3 add
+#include "native_move_track_records.cpp.inc" //20261130-4 add
 
 //20261113-11 add: Names are fixed by segment identity, never supplied by a manifest path.
 static const char *packageNames[] = {"SysPara.dat","SheetPara.dat","AlarmPara.dat","Collect.dat","AddrPara.dat",
@@ -441,7 +442,7 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
         type = static_cast<unsigned char>(record.at(0)); subtype = qFromLittleEndian<u16>(record.constData()+0x106); // The following byte is a macro flag, not the high byte of a u32 type.
         if ((type != 10 && type != 11 && type != 12 && type != 14 && type != 15 && type != 16 && type != 17 && //20261129-31 change
              type != 18 && type != 19 && type != 20 && type != 21 && type != 28 && type != 32 && type != 33 && type != 34 &&
-             type != 35 && type != 39 && type != 51 && type != 52) || //20261130-3 change
+             type != 35 && type != 39 && type != 50 && type != 51 && type != 52) || //20261130-4 change
             (type == 10 && subtype > 5) || //20261129-18 change
             u32(qFromLittleEndian<u16>(record.constData()+4))+qFromLittleEndian<u16>(record.constData()+8) > 800 ||
             u32(qFromLittleEndian<u16>(record.constData()+6))+qFromLittleEndian<u16>(record.constData()+10) > 480)
@@ -474,6 +475,10 @@ static bool validateDevicePageStructure(const QVector<QByteArray> &payloads, int
         if (type == 51 && (projectPages != 1 || count != 1 || !hasLocalWheelPayloads(payloads) ||
                            frameBytes != 200U * 100U * 2U || objectBytes != frameBytes)) { //20261130-3 add
             return packageFailure(error, QStringLiteral("本地滚轮包需要一页、一条控件记录和一帧底图。"));
+        }
+        if (type == 50 && (projectPages != 1 || count != 1 || !hasLocalMoveTrackPayloads(payloads) ||
+                           frameBytes != 200U * 100U * 2U || objectBytes != frameBytes)) { //20261130-4 add
+            return packageFailure(error, QStringLiteral("本地移动轨迹包需要一页、一条控件记录和一帧银球图片。"));
         }
         if (type == 19 && (!localAlarm || projectPages != 1 || count > 3 || objectBytes != frameBytes || //20261129-24 change
             qFromLittleEndian<u16>(record.constData() + 8) != 320 || qFromLittleEndian<u16>(record.constData() + 10) != 60 ||
@@ -822,6 +827,22 @@ bool validateDevicePayloadStructure(const QVector<QByteArray> &payloads, QString
                validateDualScreenTargets(pages.at(1), project.pageOrder, second, error);
     }
     if (!validateDevicePageStructure(payloads, 1, error)) { return false; }
+    if (hasLocalMoveTrackPayloads(payloads)) { //20261130-4 add
+        QByteArray control;
+
+        source = qUncompress(payloads.at(NativeDualPage::Archive));
+        if (!nativeProjectUsesSupportedDeviceDefaults(source, error) ||
+            !importNativeProjectSource(source, &project, error) ||
+            !project.validateSinglePageBackend(error) ||
+            !buildNativeMoveTrackRecord(project, &control, error)) {
+            return false;
+        }
+        if (control != payloads.at(10) || payloads.at(3) != QByteArray(1424, char(0)) ||
+            payloads.at(6) != QByteArray(501, char(0)) ||
+            qFromLittleEndian<u16>(payloads.at(0).constData() + 2174) != 1) {
+            return packageFailure(error, QStringLiteral("移动轨迹控件、系统字段或空采集段与本地源工程不相符。"));
+        }
+    }
     if (hasLocalWheelPayloads(payloads)) { //20261130-3 add
         QByteArray control;
 

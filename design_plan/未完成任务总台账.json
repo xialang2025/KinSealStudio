@@ -13323,6 +13323,12 @@
           "line": 1,
           "endLine": 5,
           "quote": "# 下拉框手册实现与验收\n\n日期：2026-11-12。阶段4第17/41项，C17／S04-06。交付有明确边界的编辑、KSP和事务切片；原厂源、设备编码及运行保持未决。\n\n## 原生依据"
+        },
+        {
+          "path": "docs/文件规则/V122本地下拉框SM与设备编译_20261130.md",
+          "line": 1,
+          "endLine": 1,
+          "quote": "# V122 本地下拉框 SM 与设备编译"
         }
       ],
       "layers": {
@@ -13363,8 +13369,8 @@
           ]
         },
         "P": {
-          "status": "ksp_proven_sm_blocked",
-          "boundary": "KSP编辑/隐藏草稿/事务/混合重开在报告范围已实现；完整SM仍拒绝。",
+          "status": "ksp_and_bounded_typed_sm_proven",
+          "boundary": "SM 已核范围可读写和重开，支持边界见对应规则。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13377,6 +13383,12 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 下拉框手册实现与验收\n\n日期：2026-11-12。阶段4第17/41项，C17／S04-06。交付有明确边界的编辑、KSP和事务切片；原厂源、设备编码及运行保持未决。\n\n## 原生依据"
+            },
+            {
+              "path": "docs/文件规则/V122本地下拉框SM与设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地下拉框 SM 与设备编译"
             }
           ],
           "amzRepresentative20261127": {
@@ -13405,8 +13417,8 @@
           ]
         },
         "C": {
-          "status": "blocked_independent_codec",
-          "boundary": "编辑/KSP切片已实现；完整源与独立设备编码未恢复，正式输出按报告拒绝，不能套既有5类union。",
+          "status": "existing_independent_compile_scope_proven",
+          "boundary": "单控件已核默认范围通过 Lite 编译及原厂成员对照。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13419,12 +13431,18 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 下拉框手册实现与验收\n\n日期：2026-11-12。阶段4第17/41项，C17／S04-06。交付有明确边界的编辑、KSP和事务切片；原厂源、设备编码及运行保持未决。\n\n## 原生依据"
+            },
+            {
+              "path": "docs/文件规则/V122本地下拉框SM与设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地下拉框 SM 与设备编译"
             }
           ]
         },
         "T": {
-          "status": "historical_native_reference_full_lifecycle_proven_independent_output_blocked",
-          "boundary": "保留原厂源→原厂编译的基线T，2026-11-13已完成提交ACK、完整重启和后续read退出复核；没有Lite独立编码新产物T。",
+          "status": "retained_earlier_independent_transport_proven",
+          "boundary": "已核样例完成 AMZ USB 提交与重启。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -13437,12 +13455,18 @@
               "line": 77,
               "endLine": 77,
               "quote": "本次完整生命周期复核28/28通过，全部新轮次的源身份、原始USB、提交/重启后读取和清理结果已逐项核验。C01～C05已有独立证据保持原样。清理1284个自有中间文件、逻辑大小约2.26GB（含硬链接，不当作实际释放量）；没有新增独立编码、触控或PLC结论。最终复核见[completion-review.json](stage4-evidence/lifecycle-backfill/completion-review.json)。"
+            },
+            {
+              "path": "docs/文件规则/V122本地下拉框SM与设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地下拉框 SM 与设备编译"
             }
           ]
         },
         "E": {
           "status": "full_field_unverified",
-          "boundary": "尚无完整屏显/触控/PLC结果；静态无交互图形和无触控图表不人为要求不存在的触控功能。",
+          "boundary": "默认两项本地 U16、CP936 中文显示、展开与两项选择。其他配置和外部 PLC 等沿用原 Q。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13455,6 +13479,12 @@
               "line": 12,
               "endLine": 12,
               "quote": "| 实物证据 | 36项原厂基线已核查完整提交/重启/后续read；5类保留早期独立下载；6份默认诊断页人工显示确认，完整E仍未验 |"
+            },
+            {
+              "path": "docs/文件规则/V122本地下拉框SM与设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地下拉框 SM 与设备编译"
             }
           ]
         }
@@ -13495,6 +13525,12 @@
           "line": 1,
           "endLine": 5,
           "quote": "# 流动块手册实现与验收\n\n日期：2026-11-12。阶段4第18/41项，C18／S04-07。交付独立编辑、静态预览、KSP和事务切片；源、设备编码及真实动画保持未决。\n\n## 原生依据与纠偏"
+        },
+        {
+          "path": "docs/文件规则/V122本地流动块SM与三帧设备编译_20261130.md",
+          "line": 1,
+          "endLine": 1,
+          "quote": "# V122 本地流动块 SM 与三帧设备编译"
         }
       ],
       "layers": {
@@ -13535,8 +13571,8 @@
           ]
         },
         "P": {
-          "status": "ksp_proven_sm_blocked",
-          "boundary": "KSP编辑/隐藏草稿/事务/混合重开在报告范围已实现；完整SM仍拒绝。",
+          "status": "ksp_and_bounded_typed_sm_proven",
+          "boundary": "SM 已核范围可读写和重开，支持边界见对应规则。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13549,6 +13585,12 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 流动块手册实现与验收\n\n日期：2026-11-12。阶段4第18/41项，C18／S04-07。交付独立编辑、静态预览、KSP和事务切片；源、设备编码及真实动画保持未决。\n\n## 原生依据与纠偏"
+            },
+            {
+              "path": "docs/文件规则/V122本地流动块SM与三帧设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地流动块 SM 与三帧设备编译"
             }
           ],
           "amzRepresentative20261127": {
@@ -13577,8 +13619,8 @@
           ]
         },
         "C": {
-          "status": "blocked_independent_codec",
-          "boundary": "编辑/KSP切片已实现；完整源与独立设备编码未恢复，正式输出按报告拒绝，不能套既有5类union。",
+          "status": "existing_independent_compile_scope_proven",
+          "boundary": "单控件已核默认范围通过 Lite 编译及原厂成员对照。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13591,12 +13633,18 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 流动块手册实现与验收\n\n日期：2026-11-12。阶段4第18/41项，C18／S04-07。交付独立编辑、静态预览、KSP和事务切片；源、设备编码及真实动画保持未决。\n\n## 原生依据与纠偏"
+            },
+            {
+              "path": "docs/文件规则/V122本地流动块SM与三帧设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地流动块 SM 与三帧设备编译"
             }
           ]
         },
         "T": {
-          "status": "historical_native_reference_full_lifecycle_proven_independent_output_blocked",
-          "boundary": "保留原厂源→原厂编译的基线T，2026-11-13已完成提交ACK、完整重启和后续read退出复核；没有Lite独立编码新产物T。",
+          "status": "retained_earlier_independent_transport_proven",
+          "boundary": "已核样例完成 AMZ USB 提交与重启。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -13609,12 +13657,18 @@
               "line": 77,
               "endLine": 77,
               "quote": "本次完整生命周期复核28/28通过，全部新轮次的源身份、原始USB、提交/重启后读取和清理结果已逐项核验。C01～C05已有独立证据保持原样。清理1284个自有中间文件、逻辑大小约2.26GB（含硬链接，不当作实际释放量）；没有新增独立编码、触控或PLC结论。最终复核见[completion-review.json](stage4-evidence/lifecycle-backfill/completion-review.json)。"
+            },
+            {
+              "path": "docs/文件规则/V122本地流动块SM与三帧设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地流动块 SM 与三帧设备编译"
             }
           ]
         },
         "E": {
           "status": "full_field_unverified",
-          "boundary": "尚无完整屏显/触控/PLC结果；静态无交互图形和无触控图表不人为要求不存在的触控功能。",
+          "boundary": "默认本地三帧静止态通过实屏，活动相位已做 ARM 回放。其他配置和外部 PLC 等沿用原 Q。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13627,6 +13681,12 @@
               "line": 12,
               "endLine": 12,
               "quote": "| 实物证据 | 36项原厂基线已核查完整提交/重启/后续read；5类保留早期独立下载；6份默认诊断页人工显示确认，完整E仍未验 |"
+            },
+            {
+              "path": "docs/文件规则/V122本地流动块SM与三帧设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地流动块 SM 与三帧设备编译"
             }
           ]
         }
@@ -13839,6 +13899,12 @@
           "line": 1,
           "endLine": 5,
           "quote": "# 滚轮手册实现与验收\n\n日期：2026-11-12。阶段4第20/41项，C20／S04-07。交付独立编辑、静态画布、KSP及事务切片，并完成原厂保留源的实物下载基线；Lite独立SM/设备编码仍阻塞。\n\n## 原生依据"
+        },
+        {
+          "path": "docs/文件规则/V122本地三行数值滚轮设备编译_20261130.md",
+          "line": 1,
+          "endLine": 1,
+          "quote": "# V122 本地三行数值滚轮设备编译"
         }
       ],
       "layers": {
@@ -13879,8 +13945,8 @@
           ]
         },
         "P": {
-          "status": "ksp_proven_sm_blocked",
-          "boundary": "KSP编辑/隐藏草稿/事务/混合重开在报告范围已实现；完整SM仍拒绝。",
+          "status": "ksp_and_bounded_typed_sm_proven",
+          "boundary": "SM 已核范围可读写和重开，支持边界见对应规则。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13893,6 +13959,12 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 滚轮手册实现与验收\n\n日期：2026-11-12。阶段4第20/41项，C20／S04-07。交付独立编辑、静态画布、KSP及事务切片，并完成原厂保留源的实物下载基线；Lite独立SM/设备编码仍阻塞。\n\n## 原生依据"
+            },
+            {
+              "path": "docs/文件规则/V122本地三行数值滚轮设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地三行数值滚轮设备编译"
             }
           ],
           "amzRepresentative20261127": {
@@ -13921,8 +13993,8 @@
           ]
         },
         "C": {
-          "status": "blocked_independent_codec",
-          "boundary": "编辑/KSP切片已实现；完整源与独立设备编码未恢复，正式输出按报告拒绝，不能套既有5类union。",
+          "status": "existing_independent_compile_scope_proven",
+          "boundary": "单控件已核默认范围通过 Lite 编译及原厂成员对照。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13935,12 +14007,18 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 滚轮手册实现与验收\n\n日期：2026-11-12。阶段4第20/41项，C20／S04-07。交付独立编辑、静态画布、KSP及事务切片，并完成原厂保留源的实物下载基线；Lite独立SM/设备编码仍阻塞。\n\n## 原生依据"
+            },
+            {
+              "path": "docs/文件规则/V122本地三行数值滚轮设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地三行数值滚轮设备编译"
             }
           ]
         },
         "T": {
-          "status": "historical_native_reference_full_lifecycle_proven_independent_output_blocked",
-          "boundary": "保留原厂源→原厂编译的基线T，2026-11-13已完成提交ACK、完整重启和后续read退出复核；没有Lite独立编码新产物T。",
+          "status": "retained_earlier_independent_transport_proven",
+          "boundary": "已核样例完成 AMZ USB 提交与重启。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -13953,12 +14031,18 @@
               "line": 77,
               "endLine": 77,
               "quote": "本次完整生命周期复核28/28通过，全部新轮次的源身份、原始USB、提交/重启后读取和清理结果已逐项核验。C01～C05已有独立证据保持原样。清理1284个自有中间文件、逻辑大小约2.26GB（含硬链接，不当作实际释放量）；没有新增独立编码、触控或PLC结论。最终复核见[completion-review.json](stage4-evidence/lifecycle-backfill/completion-review.json)。"
+            },
+            {
+              "path": "docs/文件规则/V122本地三行数值滚轮设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地三行数值滚轮设备编译"
             }
           ]
         },
         "E": {
           "status": "full_field_unverified",
-          "boundary": "尚无完整屏显/触控/PLC结果；静态无交互图形和无触控图表不人为要求不存在的触控功能。",
+          "boundary": "默认三行本地 U16、双向拖动和松手保持。其他配置和外部 PLC 等沿用原 Q。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -13971,6 +14055,12 @@
               "line": 12,
               "endLine": 12,
               "quote": "| 实物证据 | 36项原厂基线已核查完整提交/重启/后续read；5类保留早期独立下载；6份默认诊断页人工显示确认，完整E仍未验 |"
+            },
+            {
+              "path": "docs/文件规则/V122本地三行数值滚轮设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地三行数值滚轮设备编译"
             }
           ]
         }
@@ -14011,6 +14101,12 @@
           "line": 1,
           "endLine": 5,
           "quote": "# 移动轨迹手册实现与验收\n\n日期：2026-11-12。阶段4第21/41项，C21／S04-07。交付独立模型、两页编辑、静态图形、KSP及文档事务切片；原厂基线实物下载成功，Lite独立源/设备编码仍阻塞。\n\n## 原厂补证和旧手册修订"
+        },
+        {
+          "path": "docs/文件规则/V122本地银球移动轨迹设备编译_20261130.md",
+          "line": 1,
+          "endLine": 1,
+          "quote": "# V122 本地银球移动轨迹设备编译"
         }
       ],
       "layers": {
@@ -14051,8 +14147,8 @@
           ]
         },
         "P": {
-          "status": "ksp_proven_sm_blocked",
-          "boundary": "KSP编辑/隐藏草稿/事务/混合重开在报告范围已实现；完整SM仍拒绝。",
+          "status": "ksp_and_bounded_typed_sm_proven",
+          "boundary": "SM 已核范围可读写和重开，支持边界见对应规则。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14065,6 +14161,12 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 移动轨迹手册实现与验收\n\n日期：2026-11-12。阶段4第21/41项，C21／S04-07。交付独立模型、两页编辑、静态图形、KSP及文档事务切片；原厂基线实物下载成功，Lite独立源/设备编码仍阻塞。\n\n## 原厂补证和旧手册修订"
+            },
+            {
+              "path": "docs/文件规则/V122本地银球移动轨迹设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地银球移动轨迹设备编译"
             }
           ],
           "amzRepresentative20261127": {
@@ -14093,8 +14195,8 @@
           ]
         },
         "C": {
-          "status": "blocked_independent_codec",
-          "boundary": "编辑/KSP切片已实现；完整源与独立设备编码未恢复，正式输出按报告拒绝，不能套既有5类union。",
+          "status": "existing_independent_compile_scope_proven",
+          "boundary": "单控件已核默认范围通过 Lite 编译及原厂成员对照。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14107,12 +14209,18 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 移动轨迹手册实现与验收\n\n日期：2026-11-12。阶段4第21/41项，C21／S04-07。交付独立模型、两页编辑、静态图形、KSP及文档事务切片；原厂基线实物下载成功，Lite独立源/设备编码仍阻塞。\n\n## 原厂补证和旧手册修订"
+            },
+            {
+              "path": "docs/文件规则/V122本地银球移动轨迹设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地银球移动轨迹设备编译"
             }
           ]
         },
         "T": {
-          "status": "historical_native_reference_full_lifecycle_proven_independent_output_blocked",
-          "boundary": "保留原厂源→原厂编译的基线T，2026-11-13已完成提交ACK、完整重启和后续read退出复核；没有Lite独立编码新产物T。",
+          "status": "retained_earlier_independent_transport_proven",
+          "boundary": "已核样例完成 AMZ USB 提交与重启。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -14125,12 +14233,18 @@
               "line": 77,
               "endLine": 77,
               "quote": "本次完整生命周期复核28/28通过，全部新轮次的源身份、原始USB、提交/重启后读取和清理结果已逐项核验。C01～C05已有独立证据保持原样。清理1284个自有中间文件、逻辑大小约2.26GB（含硬链接，不当作实际释放量）；没有新增独立编码、触控或PLC结论。最终复核见[completion-review.json](stage4-evidence/lifecycle-backfill/completion-review.json)。"
+            },
+            {
+              "path": "docs/文件规则/V122本地银球移动轨迹设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地银球移动轨迹设备编译"
             }
           ]
         },
         "E": {
           "status": "full_field_unverified",
-          "boundary": "尚无完整屏显/触控/PLC结果；静态无交互图形和无触控图表不人为要求不存在的触控功能。",
+          "boundary": "默认 200×100 银球、本地 U16、实屏左右拖动和松手保持。其他配置和外部 PLC 等沿用原 Q。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14143,6 +14257,12 @@
               "line": 12,
               "endLine": 12,
               "quote": "| 实物证据 | 36项原厂基线已核查完整提交/重启/后续read；5类保留早期独立下载；6份默认诊断页人工显示确认，完整E仍未验 |"
+            },
+            {
+              "path": "docs/文件规则/V122本地银球移动轨迹设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地银球移动轨迹设备编译"
             }
           ]
         }
@@ -14871,6 +14991,12 @@
           "line": 1,
           "endLine": 5,
           "quote": "# 数据群组：手册实现与验收\n\n2026-11-13，阶段4第26/41项，累计21类新增编辑/KSP切片。完整源/设备及现场仍有未决，不代表整控件或阶段4完成。\n\n## 已实现与原厂订正"
+        },
+        {
+          "path": "docs/文件规则/V122本地I16数据群组设备编译_20261130.md",
+          "line": 1,
+          "endLine": 1,
+          "quote": "# V122 本地 I16 数据群组设备编译"
         }
       ],
       "layers": {
@@ -14911,8 +15037,8 @@
           ]
         },
         "P": {
-          "status": "ksp_proven_sm_blocked",
-          "boundary": "KSP编辑/隐藏草稿/事务/混合重开在报告范围已实现；完整SM仍拒绝。",
+          "status": "ksp_and_bounded_typed_sm_proven",
+          "boundary": "SM 已核范围可读写和重开，支持边界见对应规则。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14925,6 +15051,12 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 数据群组：手册实现与验收\n\n2026-11-13，阶段4第26/41项，累计21类新增编辑/KSP切片。完整源/设备及现场仍有未决，不代表整控件或阶段4完成。\n\n## 已实现与原厂订正"
+            },
+            {
+              "path": "docs/文件规则/V122本地I16数据群组设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地 I16 数据群组设备编译"
             }
           ],
           "amzRepresentative20261127": {
@@ -14953,8 +15085,8 @@
           ]
         },
         "C": {
-          "status": "blocked_independent_codec",
-          "boundary": "编辑/KSP切片已实现；完整源与独立设备编码未恢复，正式输出按报告拒绝，不能套既有5类union。",
+          "status": "existing_independent_compile_scope_proven",
+          "boundary": "单控件已核默认范围通过 Lite 编译及原厂成员对照。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14967,12 +15099,18 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 数据群组：手册实现与验收\n\n2026-11-13，阶段4第26/41项，累计21类新增编辑/KSP切片。完整源/设备及现场仍有未决，不代表整控件或阶段4完成。\n\n## 已实现与原厂订正"
+            },
+            {
+              "path": "docs/文件规则/V122本地I16数据群组设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地 I16 数据群组设备编译"
             }
           ]
         },
         "T": {
-          "status": "historical_native_reference_full_lifecycle_proven_independent_output_blocked",
-          "boundary": "保留原厂源→原厂编译的基线T，2026-11-13已完成提交ACK、完整重启和后续read退出复核；没有Lite独立编码新产物T。",
+          "status": "retained_earlier_independent_transport_proven",
+          "boundary": "已核样例完成 AMZ USB 提交与重启。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -14985,12 +15123,18 @@
               "line": 77,
               "endLine": 77,
               "quote": "本次完整生命周期复核28/28通过，全部新轮次的源身份、原始USB、提交/重启后读取和清理结果已逐项核验。C01～C05已有独立证据保持原样。清理1284个自有中间文件、逻辑大小约2.26GB（含硬链接，不当作实际释放量）；没有新增独立编码、触控或PLC结论。最终复核见[completion-review.json](stage4-evidence/lifecycle-backfill/completion-review.json)。"
+            },
+            {
+              "path": "docs/文件规则/V122本地I16数据群组设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地 I16 数据群组设备编译"
             }
           ]
         },
         "E": {
           "status": "full_field_unverified",
-          "boundary": "尚无完整屏显/触控/PLC结果；静态无交互图形和无触控图表不人为要求不存在的触控功能。",
+          "boundary": "默认本地 I16 100 点，实屏网格和刻度线可见，数字裁切与原厂底图一致。其他配置和外部 PLC 等沿用原 Q。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -15003,6 +15147,12 @@
               "line": 12,
               "endLine": 12,
               "quote": "| 实物证据 | 36项原厂基线已核查完整提交/重启/后续read；5类保留早期独立下载；6份默认诊断页人工显示确认，完整E仍未验 |"
+            },
+            {
+              "path": "docs/文件规则/V122本地I16数据群组设备编译_20261130.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地 I16 数据群组设备编译"
             }
           ]
         }
@@ -15559,6 +15709,12 @@
           "line": 1,
           "endLine": 5,
           "quote": "# 历史数据显示器：手册实现与验收\n\n2026-11-13，阶段4第30/41项，累计25类新增编辑/KSP切片。完整独立源/设备与现场运行仍有阻塞。\n\n## 本轮实现与原厂依据"
+        },
+        {
+          "path": "docs/文件规则/V122本地历史数据显示设备编译_20261129.md",
+          "line": 1,
+          "endLine": 1,
+          "quote": "# V122 本地历史数据显示设备编译"
         }
       ],
       "layers": {
@@ -15599,8 +15755,8 @@
           ]
         },
         "P": {
-          "status": "ksp_proven_sm_blocked",
-          "boundary": "KSP编辑/隐藏草稿/事务/混合重开在报告范围已实现；完整SM仍拒绝。",
+          "status": "ksp_and_bounded_typed_sm_proven",
+          "boundary": "SM 已核范围可读写和重开，支持边界见对应规则。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -15613,6 +15769,12 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 历史数据显示器：手册实现与验收\n\n2026-11-13，阶段4第30/41项，累计25类新增编辑/KSP切片。完整独立源/设备与现场运行仍有阻塞。\n\n## 本轮实现与原厂依据"
+            },
+            {
+              "path": "docs/文件规则/V122本地历史数据显示设备编译_20261129.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地历史数据显示设备编译"
             }
           ],
           "amzRepresentative20261127": {
@@ -15641,8 +15803,8 @@
           ]
         },
         "C": {
-          "status": "blocked_independent_codec",
-          "boundary": "编辑/KSP切片已实现；完整源与独立设备编码未恢复，正式输出按报告拒绝，不能套既有5类union。",
+          "status": "existing_independent_compile_scope_proven",
+          "boundary": "单控件已核默认范围通过 Lite 编译及原厂成员对照。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -15655,12 +15817,18 @@
               "line": 1,
               "endLine": 5,
               "quote": "# 历史数据显示器：手册实现与验收\n\n2026-11-13，阶段4第30/41项，累计25类新增编辑/KSP切片。完整独立源/设备与现场运行仍有阻塞。\n\n## 本轮实现与原厂依据"
+            },
+            {
+              "path": "docs/文件规则/V122本地历史数据显示设备编译_20261129.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地历史数据显示设备编译"
             }
           ]
         },
         "T": {
-          "status": "historical_native_reference_full_lifecycle_proven_independent_output_blocked",
-          "boundary": "保留原厂源→原厂编译的基线T，2026-11-13已完成提交ACK、完整重启和后续read退出复核；没有Lite独立编码新产物T。",
+          "status": "retained_earlier_independent_transport_proven",
+          "boundary": "已核样例完成 AMZ USB 提交与重启。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -15673,12 +15841,18 @@
               "line": 77,
               "endLine": 77,
               "quote": "本次完整生命周期复核28/28通过，全部新轮次的源身份、原始USB、提交/重启后读取和清理结果已逐项核验。C01～C05已有独立证据保持原样。清理1284个自有中间文件、逻辑大小约2.26GB（含硬链接，不当作实际释放量）；没有新增独立编码、触控或PLC结论。最终复核见[completion-review.json](stage4-evidence/lifecycle-backfill/completion-review.json)。"
+            },
+            {
+              "path": "docs/文件规则/V122本地历史数据显示设备编译_20261129.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地历史数据显示设备编译"
             }
           ]
         },
         "E": {
           "status": "full_field_unverified",
-          "boundary": "尚无完整屏显/触控/PLC结果；静态无交互图形和无触控图表不人为要求不存在的触控功能。",
+          "boundary": "默认单组每秒 U16，AMZ 实屏表头和采样行正常。其他配置和外部 PLC 等沿用原 Q。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -15691,6 +15865,12 @@
               "line": 12,
               "endLine": 12,
               "quote": "| 实物证据 | 36项原厂基线已核查完整提交/重启/后续read；5类保留早期独立下载；6份默认诊断页人工显示确认，完整E仍未验 |"
+            },
+            {
+              "path": "docs/文件规则/V122本地历史数据显示设备编译_20261129.md",
+              "line": 1,
+              "endLine": 1,
+              "quote": "# V122 本地历史数据显示设备编译"
             }
           ]
         }
@@ -179379,5 +179559,28 @@
     "remaining": "docs/原厂兼容未完成与现场待测_20261128.md",
     "receipt": "docs/文件规则/样例/原厂SM与介质散件增量复验_20261128.json",
     "summary": "20/20 份本机原厂 SM 原样保存，普通画布为 12/20。248 份原厂源中 205 份可编，43 份给出诊断。按原厂目录及有独立绘图日志的状态重放，2920 个原厂文件有 1960 个整件相同、550 个同名不同、410 个缺件，页背景 205/205 相同。默认重开页图 200/205。全套相同 0/205。另有 6 个内部 LW 系统页地址工程通过。27 个有同进程上一份描述符的比对中，14 份 Usbload.bin 与条件重压 KNS 整件相同。"
+  },
+  "formatInterop20261130": {
+    "report": "docs/文件规则/V122本地银球移动轨迹设备编译_20261130.md",
+    "receipt": "docs/文件规则/样例/V122银球移动轨迹编译与AMZ触控复验_20261130.json",
+    "remaining": [
+      "历史趋势",
+      "多功能按钮",
+      "配方",
+      "趋势图",
+      "XY 曲线"
+    ],
+    "summary": {
+      "sources": 248,
+      "compiled": 243,
+      "equal": 2400,
+      "common": 3044,
+      "regressed": 0,
+      "allFilesExact": 0,
+      "different": 644,
+      "missing": 474,
+      "referenceFilesForCompiled": 3518,
+      "extra": 12
+    }
   }
 }
