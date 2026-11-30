@@ -110,11 +110,12 @@ DeviceDownloadSession::~DeviceDownloadSession() //20261114-5 add
 /******************************************************************************
  * Function Name   : DeviceDownloadSession::start
  * Description     : Atomically save a private snapshot before launching one hidden worker with its unique cancellation path.
- * Input Parameters: snapshot, workerProgram
+ * Input Parameters: snapshot, workerProgram, optional recipe write mode
  * Return Value    : True when an owned asynchronous start was requested; false for synchronous validation or file errors.
  * Date            : 2026.11.14
  ******************************************************************************/
-bool DeviceDownloadSession::start(const QByteArray &snapshot, const QString &workerProgram) //20261114-5 add
+bool DeviceDownloadSession::start(const QByteArray &snapshot, const QString &workerProgram,
+                                 bool writeRecipeData) //20261201-2 change
 {
     QSaveFile file;
     QProcess *process;
@@ -170,7 +171,8 @@ bool DeviceDownloadSession::start(const QByteArray &snapshot, const QString &wor
     process = new QProcess(this);
     program = workerProgram.isEmpty() ? QCoreApplication::applicationFilePath() : workerProgram;
     process->setProgram(program);
-    process->setArguments({QStringLiteral("--download-project"), snapshotPath,
+    process->setArguments({writeRecipeData ? QStringLiteral("--download-project-with-recipe-data") : //20261201-2 change
+                                             QStringLiteral("--download-project"), snapshotPath,
                            QStringLiteral("--cancel-file"), m_cancelPath});
     process->setProcessChannelMode(QProcess::SeparateChannels);
 #ifdef Q_OS_WIN

@@ -2,32 +2,42 @@
 
 #include <QtEndian>
 
+enum class NativePlotKind //20261201-1 add
+{
+    DataGroup,
+    HistoryTrend,
+    Trend,
+    XyCurve
+};
+
 /******************************************************************************
  * Function Name   : paintNativePlotFrame
- * Description     : Rasterize saved data-group or history-trend axes and labels into RGB565.
+ * Description     : Rasterize the saved V122 chart axes and labels into RGB565.
  * Input Parameters: complete V122 source, frame destination, layout family, diagnostic
  * Return Value    : True after writing the verified 241 by 161 pixel frame.
  * Date            : 2026.11.29
  ******************************************************************************/
-static bool paintNativePlotFrame(const QByteArray &source, QByteArray *pixels, bool history,
-                                 QString *error) //20261130-6 change
+static bool paintNativePlotFrame(const QByteArray &source, QByteArray *pixels, NativePlotKind kind,
+                                 QString *error) //20261201-1 change
 {
     constexpr int width = 241;
     constexpr int height = 161;
+    const bool history = kind == NativePlotKind::HistoryTrend;
+    const bool numericCurve = kind == NativePlotKind::Trend || kind == NativePlotKind::XyCurve;
     const QRect bounds(0, 0, width, height);
     SourceDocument document(source);
     HmiProject project;
     HmiConfigurationNode collection;
     HmiObject object;
     QString prefix, child, name, caption;
-    QColor color;
+    QColor color, borderColor;
     QImage mask;
     QPointF start, end, sourceOrigin;
     QPoint first, last, labelOrigin, point;
     QRect clip;
     QRectF label;
     QByteArray raw(width * height * 2, char(0));
-    int index, type, count, pen, step, x, y;
+    int index, type, count, pen, step, x, y, labelRight;
     bool borderRectangle, partialRectangle;
 
     const auto field = [&](const char *suffix) {
@@ -72,11 +82,19 @@ static bool paintNativePlotFrame(const QByteArray &source, QByteArray *pixels, b
         for (x = 0; x < width - 1; ++x) {
             putPixel(x, height - 1, 0xc6ff);
         }
+    } else if (kind == NativePlotKind::Trend) {
+        if (!sourceNativeTrend(document, prefix, 0, &object, error)) {
+            return false;
+        }
+    } else if (kind == NativePlotKind::XyCurve) {
+        if (!sourceNativeXyCurve(document, prefix, 0, &object, error)) {
+            return false;
+        }
     } else if (!sourceDataGroupControl(document, prefix, 0, &object, error)) {
         return false;
     }
     count = document.value(prefix + QStringLiteral("children.count")).toInt();
-    if (!history && (object.dataGroup.rangeSource != 0 || count != 57)) {
+    if (count != (history ? 45 : 57) || (kind == NativePlotKind::DataGroup && object.dataGroup.rangeSource != 0)) {
         return fail(error, QStringLiteral("数据群组底图当前使用已验证的常量量程重开场景。"));
     }
     sourceOrigin = QPointF(object.geometry.topLeft()) + object.subpixelOffset;
@@ -89,14 +107,19 @@ static bool paintNativePlotFrame(const QByteArray &source, QByteArray *pixels, b
         if (index < 2 && type == 0x1000f) {
             start = local("rectangle.0", "rectangle.1") + (local("rectangle.9", "rectangle.10") - sourceOrigin);
             end = local("rectangle.2", "rectangle.3") + (local("rectangle.9", "rectangle.10") - sourceOrigin);
-            if ((!history && local("rectangle.9", "rectangle.10") != sourceOrigin) || !inFrame(start) || !inFrame(end) ||
+            if ((!history && !numericCurve && local("rectangle.9", "rectangle.10") != sourceOrigin) ||
+                !inFrame(start) || !inFrame(end) ||
                 start.x() >= end.x() || start.y() >= end.y()) {
                 return fail(error, QStringLiteral("数据群组背景矩形与设备帧的原点或边界不符。"));
             }
             first = rasterPoint(start);
             last = rasterPoint(end);
             color = field("rectangle.6").value<QColor>();
-            borderRectangle = history ? index == 1 : index == 0;
+            borderRectangle = numericCurve || (history ? index == 1 : index == 0);
+            borderColor = numericCurve ? field("rectangle.4").value<QColor>() : QColor(Qt::black);
+            if (numericCurve && borderColor != (index == 0 ? QColor(Qt::black) : QColor(192, 192, 192))) {
+                return fail(error, QStringLiteral("曲线绘图区的边线颜色与原厂底图不一致。"));
+            }
             partialRectangle = history && index == 0;
             if (partialRectangle) {
                 last -= QPoint(1, 1);
@@ -105,7 +128,7 @@ static bool paintNativePlotFrame(const QByteArray &source, QByteArray *pixels, b
                 for (x = first.x(); x <= last.x(); ++x) {
                     const bool border = borderRectangle &&
                         (x == first.x() || x == last.x() || y == first.y() || y == last.y());
-                    putPixel(x, y, border ? 0 : rgb565(color));
+                    putPixel(x, y, rgb565(border ? borderColor : color));
                 }
             }
             continue;
@@ -116,7 +139,8 @@ static bool paintNativePlotFrame(const QByteArray &source, QByteArray *pixels, b
             pen = field("stroke.7").toInt();
             start = local("element[0].1", "element[0].2") + (local("stroke.3", "stroke.4") - sourceOrigin);
             end = local("element[1].1", "element[1].2") + (local("stroke.3", "stroke.4") - sourceOrigin);
-            if ((!history && local("stroke.3", "stroke.4") != sourceOrigin) || field("path.count").toInt() != 2 ||
+            if ((!history && !numericCurve && local("stroke.3", "stroke.4") != sourceOrigin) ||
+                field("path.count").toInt() != 2 ||
                 field("stroke.1").toInt() != 0 || !inFrame(start) || !inFrame(end) ||
                 (start.x() != end.x() && start.y() != end.y()) ||
                 (color == QColor(Qt::black) ? (pen != 1 || !name.contains(QStringLiteral("Scale"))) :
@@ -132,8 +156,8 @@ static bool paintNativePlotFrame(const QByteArray &source, QByteArray *pixels, b
                     putPixel(first.x(), y, rgb565(color));
                 }
             } else {
-                // Reopened history charts include the horizontal endpoint only for dotted lines.
-                if (history ? pen == 3 : color != QColor(Qt::black)) {
+                // History and trend include the horizontal endpoint only for dotted lines.
+                if (history || kind == NativePlotKind::Trend ? pen == 3 : color != QColor(Qt::black)) {
                     ++last.rx();
                 }
                 for (x = first.x(); x < last.x(); x += step) {
@@ -149,7 +173,7 @@ static bool paintNativePlotFrame(const QByteArray &source, QByteArray *pixels, b
         if (type != 0x10016 || field("font.family").toString() != QStringLiteral("宋体") ||
             field("font.tail.1").toInt() != 16 || field("text.tail.3").toInt() != 5 ||
             field("text.tail.0").value<QColor>() != QColor(Qt::black) ||
-            (!history && local("text.tail.10", "text.tail.11") != sourceOrigin)) {
+            (!history && !numericCurve && local("text.tail.10", "text.tail.11") != sourceOrigin)) {
             return fail(error, QStringLiteral("数据群组刻度标注需要原厂 16 像素宋体及默认字形布局。"));
         }
         label = QRectF(local("text.head.0", "text.head.1") + (local("text.tail.10", "text.tail.11") - sourceOrigin),
@@ -162,7 +186,12 @@ static bool paintNativePlotFrame(const QByteArray &source, QByteArray *pixels, b
             return fail(error, QStringLiteral("当前系统无法生成数据群组的原厂刻度字形。"));
         }
         // Layout rounds the source box origin, then clips the centered full-sized glyph to its truncated height.
-        clip = QRect(qRound(label.x()), qRound(label.y()), qRound(label.right()) - qRound(label.x()), int(label.height()));
+        labelRight = qRound(label.right());
+        if (kind == NativePlotKind::XyCurve) {
+            // The XY label bounds include a partially covered column at the right edge.
+            labelRight = int(std::ceil(label.right()));
+        }
+        clip = QRect(qRound(label.x()), qRound(label.y()), labelRight - qRound(label.x()), int(label.height()));
         labelOrigin = QPoint(qRound(label.center().x() - mask.width() / 2.0),
                              clip.y() + clip.height() / 2 - mask.height() / 2);
         if (!bounds.contains(clip)) {
@@ -191,7 +220,7 @@ static bool paintNativePlotFrame(const QByteArray &source, QByteArray *pixels, b
 bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels,
                               QString *error) //20261130-6 change
 {
-    return paintNativePlotFrame(source, pixels, false, error);
+    return paintNativePlotFrame(source, pixels, NativePlotKind::DataGroup, error);
 }
 
 /******************************************************************************
@@ -204,5 +233,18 @@ bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels,
 bool paintNativeHistoryTrendFrame(const QByteArray &source, QByteArray *pixels,
                                   QString *error) //20261130-6 add
 {
-    return paintNativePlotFrame(source, pixels, true, error);
+    return paintNativePlotFrame(source, pixels, NativePlotKind::HistoryTrend, error);
+}
+
+/******************************************************************************
+ * Function Name   : paintNativeNumericCurveFrame
+ * Description     : Rasterize the static numerical labels and backdrop of a trend or XY control.
+ * Input Parameters: V122 source bytes, frame destination, whether the X axis is numerical, diagnostic
+ * Return Value    : True after constructing one 241x161 frame from the native scene.
+ * Date            : 2026.12.01
+ ******************************************************************************/
+bool paintNativeNumericCurveFrame(const QByteArray &source, QByteArray *pixels,
+                                   bool xy, QString *error) //20261201-1 add
+{
+    return paintNativePlotFrame(source, pixels, xy ? NativePlotKind::XyCurve : NativePlotKind::Trend, error);
 }

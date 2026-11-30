@@ -501,7 +501,7 @@ DeviceTransferResult runDeviceTransfer(const QVector<QByteArray> &payloads,
                         QStringLiteral("upLoad.knr"), 0, 0,
                         QStringLiteral("源快照加线缆长度头后超出USB长度范围，尚未打开设备。"));
     }
-    else if (!buildDeviceTransferPlan(payloads, &steps, &error))
+    else if (!buildDeviceTransferPlan(payloads, &steps, &error, options.writeRecipeData)) //20261201-2 change
     {
         rememberFailure(&result, QStringLiteral("plan"), QStringLiteral("preflight"), -1, QString(), 0, 0, error);
     }

@@ -49,6 +49,7 @@ QJsonObject describeProjectCapabilities(const HmiProject &project) //20261110-5 
             return item.type == QStringLiteral("alarmbar") || item.type == QStringLiteral("alarmdisplay") ||
                    item.type == QStringLiteral("historyalarm") || item.type == QStringLiteral("historydata") ||
                    item.type == QStringLiteral("historytrend") || item.type == QStringLiteral("recipe") || //20261130-7 change
+                   item.type == QStringLiteral("trend") || item.type == QStringLiteral("xycurve") || //20261201-1 add
                    item.type == QStringLiteral("datagroup") || item.type == QStringLiteral("flow") ||
                    item.type == QStringLiteral("dropdown") || item.type == QStringLiteral("wheel") ||
                    item.type == QStringLiteral("track") || item.type == QStringLiteral("multifunction"); //20261130-5 change

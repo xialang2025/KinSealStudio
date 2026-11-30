@@ -174,6 +174,13 @@ static bool supportsNativeSystemDialogProfile(const SourceDocument &document, co
     HmiObject wheel; //20261130-3 add
     HmiObject track; //20261130-4 add
     HmiObject multiFunction; //20261130-5 add
+    HmiObject curve; //20261201-1 add
+
+    if (defaultPage && document.objectPrefixes.size() == 1 &&
+        ((hasLocalStaticSystemPage(document, {113}) && sourceNativeTrend(document, document.objectPrefixes.first(), 0, &curve, nullptr)) ||
+         (hasLocalStaticSystemPage(document, {40}) && sourceNativeXyCurve(document, document.objectPrefixes.first(), 0, &curve, nullptr)))) {
+        return true;
+    }
 
     if (defaultPage && document.objectPrefixes.size() == 1 && hasLocalStaticSystemPage(document, {38}) &&
         sourceNativeMultiFunction(document, document.objectPrefixes.first(), 0, &multiFunction, nullptr)) {

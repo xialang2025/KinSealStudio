@@ -157,6 +157,19 @@ bool hasLocalRecipePayloads(const QVector<QByteArray> &payloads) //20261130-7 ad
 }
 
 /******************************************************************************
+ * Function Name   : hasLocalNumericCurvePayloads
+ * Description     : Identify the single trend or XY curve using the original short USB layout.
+ * Input Parameters: payloads
+ * Return Value    : True for twelve members with one type-113 or type-40 record.
+ * Date            : 2026.12.01
+ ******************************************************************************/
+bool hasLocalNumericCurvePayloads(const QVector<QByteArray> &payloads) //20261201-1 add
+{
+    return payloads.size() == 12 && payloads.at(10).size() == 640 &&
+        (payloads.at(10).at(0) == 113 || payloads.at(10).at(0) == 40);
+}
+
+/******************************************************************************
  * Function Name   : hasOfflineDisplayPayloads
  * Description     : Detect disk-only display layouts before constructing any USB commands.
  * Input Parameters: generated or reloaded package segments
@@ -184,7 +197,7 @@ bool hasOfflineDisplayPayloads(const QVector<QByteArray> &payloads) //20261128-2
  ******************************************************************************/
 bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
                              QVector<HmiDownloadStep> *steps,
-                             QString *error) //20261109-0 add
+                             QString *error, bool writeRecipeData) //20261201-2 change
 {
     struct StepSpec
     {
@@ -213,9 +226,15 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
         hasLocalFlowPayloads(payloads) || hasLocalDropdownPayloads(payloads) ||
         hasLocalWheelPayloads(payloads) || hasLocalMoveTrackPayloads(payloads) ||
         hasLocalMultiFunctionPayloads(payloads) || hasLocalHistoryTrendPayloads(payloads) ||
-        localRecipe; //20261130-7 change
+        localRecipe || hasLocalNumericCurvePayloads(payloads); //20261201-1 change
     const bool emptyCom1 = localAlarm || shortLocalPlan;
 
+    if (writeRecipeData && !localRecipe) { //20261201-2 add
+        if (error != nullptr) {
+            *error = QStringLiteral("更新配方数据需要一份已验证的原厂配方工程。");
+        }
+        return false;
+    }
     if (hasOfflineDisplayPayloads(payloads)) { //20261128-27 add
         if (error) { *error = QStringLiteral("该显示控件包已支持离线编译，直连下载仍待现场验证。"); }
         return false;
@@ -258,7 +277,7 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
     for (index = 0; index < int(sizeof(specs) / sizeof(specs[0])); ++index)
     {
         if (localAlarm && (specs[index].command == 0x36 || specs[index].command == 0x1d)) { continue; } //20261129-22 add
-        if (shortLocalPlan && specs[index].command == 0x19) { continue; } //20261130-1 change: The native local-only captures omit this command.
+        if (shortLocalPlan && specs[index].command == 0x19 && !writeRecipeData) { continue; } //20261201-2 change
         if (localRecipe && specs[index].command == 0x10) { continue; } //20261130-7 add: Native preserve mode sends no recipe data or sprite.
         if (specs[index].payloadIndex >= payloads.size())
         {
@@ -275,6 +294,11 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
             // The original sends the complete message slots after the standard segment acknowledgement.
             step.name = QStringLiteral("AlarmMuti.dat");
             step.bytes = payloads.at(12);
+        }
+        if (writeRecipeData && step.command == 0x19) { //20261201-2 add
+            // This opt-in transfers the verified matrix without changing the standard start flags.
+            step.name = QStringLiteral("Recipe.dat");
+            step.bytes = payloads.at(11);
         }
         if (step.command == 0x1e)
         {

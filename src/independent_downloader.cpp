@@ -1009,6 +1009,7 @@ static QByteArray deviceProjectArchive(const HmiProject &project) //20261127-12 
 #include "native_multi_function_payload.cpp.inc" //20261130-5 add
 #include "native_history_trend_payload.cpp.inc" //20261130-6 add
 #include "native_recipe_payload.cpp.inc" //20261130-7 add
+#include "native_curve_control_payload.cpp.inc" //20261201-1 add
 #include "native_multistate_button_control.cpp.inc" //20261129-9 add
 #include "native_screen_button_control.cpp.inc" //20261129-18 add
 #include "native_dual_page_payload.cpp.inc" //20261129-18 add
@@ -2377,6 +2378,25 @@ bool buildProjectPayload(const HmiProject &project, QVector<QByteArray> *payload
     }
     if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("recipe")) { //20261130-7 add
         return buildNativeRecipePayload(project, payloads, error);
+    }
+    if (project.objects.size() == 1 && (project.objects.first().type == QStringLiteral("trend") ||
+                                        project.objects.first().type == QStringLiteral("xycurve"))) { //20261201-1 add
+        QMap<QString, QByteArray> parts;
+        QString diagnostic;
+        const bool xy = project.objects.first().type == QStringLiteral("xycurve");
+
+        if (error == nullptr) {
+            error = &diagnostic;
+        }
+        if (createdDrawing) {
+            *error = QStringLiteral("趋势图和 X-Y 曲线设备编译目前支持原厂重开画面。");
+            return false;
+        }
+        if (!buildNativeNumericCurveParts(project, xy, parts, error)) {
+            return false;
+        }
+        return assembleNativeSingleDisplayPayload(project, parts, parts.value(QStringLiteral("ControlPara.dat")),
+                                                   payloads, error);
     }
     if (project.objects.size() == 1 && project.objects.first().type == QStringLiteral("historytrend")) { //20261130-6 add
         QMap<QString, QByteArray> parts;

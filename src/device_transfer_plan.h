@@ -28,6 +28,7 @@ bool hasLocalMoveTrackPayloads(const QVector<QByteArray> &payloads); //20261130-
 bool hasLocalMultiFunctionPayloads(const QVector<QByteArray> &payloads); //20261130-5 add
 bool hasLocalHistoryTrendPayloads(const QVector<QByteArray> &payloads); //20261130-6 add
 bool hasLocalRecipePayloads(const QVector<QByteArray> &payloads); //20261130-7 add
+bool hasLocalNumericCurvePayloads(const QVector<QByteArray> &payloads); //20261201-1 add
 
 /******************************************************************************
  * Function Name   : buildDeviceTransferPlan
@@ -38,6 +39,6 @@ bool hasLocalRecipePayloads(const QVector<QByteArray> &payloads); //20261130-7 a
  ******************************************************************************/
 bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
                              QVector<HmiDownloadStep> *steps,
-                             QString *error); //20261109-0 add
+                             QString *error, bool writeRecipeData = false); //20261201-2 change
 
 #endif

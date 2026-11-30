@@ -25,6 +25,7 @@ bool paintNativeMeterChartFace(const QPoint &pagePosition, QImage *image, QStrin
 
 bool paintNativeDataGroupFrame(const QByteArray &source, QByteArray *pixels, QString *error); //20261129-31 add
 bool paintNativeHistoryTrendFrame(const QByteArray &source, QByteArray *pixels, QString *error); //20261130-6 add
+bool paintNativeNumericCurveFrame(const QByteArray &source, QByteArray *pixels, bool xy, QString *error); //20261201-1 add
 bool buildNativeRecipeCollector(const QByteArray &source, QByteArray *collect, QString *error); //20261130-7 add
 
 using u8 = unsigned char;

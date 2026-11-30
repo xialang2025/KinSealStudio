@@ -14459,7 +14459,7 @@
       "familyId": "C23",
       "name": "趋势图",
       "report": "docs/趋势图手册实现与验收.md",
-      "implementationDisposition": "bounded_editor_ksp_slice",
+      "implementationDisposition": "bounded_local_device_slice",
       "editorProvenScope": "独立TrendProperties/Dialog，通道/显示/仅显现权限三页、共用触发/读取/清除地址、有符号优先7类型、采样1..100点与1..255秒、1..8通道独立范围/线型/颜色及删除重建复位、X/Y轴隐藏字段保留；23类混合/单类schema12、读取整段跨度、独立触发/清除复制角色、侧栏/创建/取消/撤销，固定PC示意曲线和原厂基线实物下载",
       "sources": [
         {
@@ -14519,8 +14519,8 @@
           ]
         },
         "P": {
-          "status": "ksp_proven_sm_blocked",
-          "boundary": "KSP编辑/隐藏草稿/事务/混合重开在报告范围已实现；完整SM仍拒绝。",
+          "status": "bounded_native_sm_roundtrip",
+          "boundary": "单通道 I16 本地实时趋势的原厂 SM 保留式读写和改址已经验证。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14561,8 +14561,8 @@
           ]
         },
         "C": {
-          "status": "blocked_independent_codec",
-          "boundary": "编辑/KSP切片已实现；完整源与独立设备编码未恢复，正式输出按报告拒绝，不能套既有5类union。",
+          "status": "bounded_local_device_codec",
+          "boundary": "单通道 I16 本地实时趋势的底图、控制记录和采样索引可编译。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14579,8 +14579,8 @@
           ]
         },
         "T": {
-          "status": "historical_native_reference_full_lifecycle_proven_independent_output_blocked",
-          "boundary": "保留原厂源→原厂编译的基线T，2026-11-13已完成提交ACK、完整重启和后续read退出复核；没有Lite独立编码新产物T。",
+          "status": "bounded_independent_usb_proven",
+          "boundary": "Lite 实机完成 13 段、提交、重启和关闭。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -14597,8 +14597,8 @@
           ]
         },
         "E": {
-          "status": "full_field_unverified",
-          "boundary": "尚无完整屏显/触控/PLC结果；静态无交互图形和无触控图表不人为要求不存在的触控功能。",
+          "status": "bounded_amz_visual_and_arm_runtime_proven",
+          "boundary": "实屏确认底图和刻度。AMZ 原固件回放验证 I16 采集、绘制和清零。其他变体、PLC 与实屏活动曲线仍待核。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14625,7 +14625,11 @@
       "openIssueCount": 4,
       "sharedIssueIds": [
         "Q-AUDIT-S04-12-MIX-001"
-      ]
+      ],
+      "localSourceAndDevice20261201": {
+        "report": "docs/文件规则/V122本地趋势图设备编译_20261201.md",
+        "receipt": "docs/文件规则/样例/V122趋势与XY曲线编译及配方首装复验_20261201.json"
+      }
     },
     {
       "familyId": "C24",
@@ -14769,8 +14773,8 @@
           ]
         },
         "E": {
-          "status": "bounded_amz_arm_runtime_proven",
-          "boundary": "固件回放验证默认采样和时间轴。实屏观察及外部 PLC 仍待核。",
+          "status": "bounded_amz_visual_and_arm_runtime_proven",
+          "boundary": "实屏底图和刻度正常，固件独立回放通过采集和容量四条的绘图。实机连续曲线和 PLC 待核。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14807,7 +14811,7 @@
       "familyId": "C25",
       "name": "X-Y曲线",
       "report": "docs/X-Y曲线手册实现与验收.md",
-      "implementationDisposition": "bounded_editor_ksp_slice",
+      "implementationDisposition": "bounded_local_device_slice",
       "editorProvenScope": "独立XyCurveProperties/Dialog，通道/显示/仅显现权限三页、共用触发/读取/清除地址、有符号优先7类型、1..100采样点/1..255秒/1..8独立通道、两套数值轴范围/位数/颜色/隐藏草稿、完整X/Y成对读取跨度保护与独立位复制角色、25类及单类schema12、创建/取消/侧栏/撤销、固定PC坐标示意图及原厂基线实物下载",
       "sources": [
         {
@@ -14867,8 +14871,8 @@
           ]
         },
         "P": {
-          "status": "ksp_proven_sm_blocked",
-          "boundary": "KSP编辑/隐藏草稿/事务/混合重开在报告范围已实现；完整SM仍拒绝。",
+          "status": "bounded_native_sm_roundtrip",
+          "boundary": "单通道 I16 本地连续两字的原厂 SM 保留式读写和改址已经验证。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14909,8 +14913,8 @@
           ]
         },
         "C": {
-          "status": "blocked_independent_codec",
-          "boundary": "编辑/KSP切片已实现；完整源与独立设备编码未恢复，正式输出按报告拒绝，不能套既有5类union。",
+          "status": "bounded_local_device_codec",
+          "boundary": "单通道 I16 本地连续两字的底图、控制记录和采样索引可编译。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14927,8 +14931,8 @@
           ]
         },
         "T": {
-          "status": "historical_native_reference_full_lifecycle_proven_independent_output_blocked",
-          "boundary": "保留原厂源→原厂编译的基线T，2026-11-13已完成提交ACK、完整重启和后续read退出复核；没有Lite独立编码新产物T。",
+          "status": "bounded_independent_usb_proven",
+          "boundary": "Lite 实机完成 13 段、提交、重启和关闭。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -14945,8 +14949,8 @@
           ]
         },
         "E": {
-          "status": "full_field_unverified",
-          "boundary": "尚无完整屏显/触控/PLC结果；静态无交互图形和无触控图表不人为要求不存在的触控功能。",
+          "status": "bounded_amz_visual_and_arm_runtime_proven",
+          "boundary": "实屏确认底图和刻度。AMZ 原固件回放验证 I16 采集、绘制和清零。其他变体、PLC 与实屏活动曲线仍待核。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -14973,7 +14977,11 @@
       "openIssueCount": 4,
       "sharedIssueIds": [
         "Q-AUDIT-S04-12-MIX-001"
-      ]
+      ],
+      "localSourceAndDevice20261201": {
+        "report": "docs/文件规则/V122本地XY曲线设备编译_20261201.md",
+        "receipt": "docs/文件规则/样例/V122趋势与XY曲线编译及配方首装复验_20261201.json"
+      }
     },
     {
       "familyId": "C26",
@@ -15960,7 +15968,7 @@
         },
         "P": {
           "status": "bounded_native_sm_roundtrip",
-          "boundary": "默认只读配方 SM 可保留式改名和编辑四项 U16。Lite 重开通过。",
+          "boundary": "原厂 V5.1 已重开 Lite 改值工程并核对 17、256、32768、65535。其他定义与 PLC 配置待核。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -16020,7 +16028,7 @@
         },
         "T": {
           "status": "bounded_independent_usb_proven",
-          "boundary": "普通 USB 完成原厂保留模式 12 段和重启。",
+          "boundary": "默认保留模式实机 12 段通过。明确更新配方模式发送数据并完成实机 13 段。",
           "sources": [
             {
               "path": "docs/历史控件实物下载补验汇总.md",
@@ -16037,8 +16045,8 @@
           ]
         },
         "E": {
-          "status": "bounded_amz_arm_runtime_proven",
-          "boundary": "真实 AMZ 固件回放写入并读回四项数值。现场表格和 PLC 待核。",
+          "status": "bounded_amz_visual_and_arm_runtime_proven",
+          "boundary": "原厂固件与 AMZ 实屏均确认完整配方和四项改值。宽度提示消失，其他机型及 PLC 待核。",
           "sources": [
             {
               "path": "design_plan/控件文档与实施覆盖矩阵.md",
@@ -16070,6 +16078,11 @@
       "localSourceAndDevice20261201": {
         "report": "docs/文件规则/V122本地配方设备编译_20261201.md",
         "receipt": "docs/文件规则/样例/V122配方编译与AMZ复验_20261201.json"
+      },
+      "recipeInitialization20261201": {
+        "report": "docs/文件规则/V122本地配方设备编译_20261201.md",
+        "receipt": "docs/文件规则/样例/V122趋势与XY曲线编译及配方首装复验_20261201.json",
+        "fieldObservation": "表格和 17、256、32768、65535 四项值正确，无宽度提示"
       }
     },
     {
@@ -20834,7 +20847,7 @@
       "title": "",
       "status": "open",
       "scope": "C23",
-      "remaining": "P_SM：趋势图独立源、通道/轴/权限和修改写回格式未恢复。",
+      "remaining": "本地单通道原厂源已往返。其他数据类型、多通道、轴参数及多页组合待核。",
       "blockers": "待闭合层：P_SM；具体限制和已有证据范围见对应家族。",
       "nextAction": "固定一通道趋势图，仅改通道范围或轴字段，完整SM回写重开。",
       "acceptance": "完整SM字段/隐藏值/引用独立恢复；默认、单变量、重复及混合往返后原厂重开语义相等；未知数据保持拒绝。",
@@ -20853,7 +20866,7 @@
       "title": "",
       "status": "open",
       "scope": "C23",
-      "remaining": "C/独立T：设备记录、地址/取样/曲线资源布局未恢复；保持源和设备输出拒绝。",
+      "remaining": "默认活动记录、底图和曲线表已生成。其余数据类型、多个控件、PLC 及样式待核。",
       "blockers": "待闭合层：C；具体限制和已有证据范围见对应家族。",
       "nextAction": "默认单通道重复并单改采样点数，恢复记录/曲线资源/地址/采样与扫描。",
       "acceptance": "固定输入身份、取得可复现原厂期望，独立输出整帧/记录/扫描与混合索引相符，失败不污染原输出；仅放开被证范围。",
@@ -20872,7 +20885,7 @@
       "title": "",
       "status": "open",
       "scope": "C23",
-      "remaining": "E/运行：PLC实时采样缓存、取满滚动、触发0→1、清除停止、页面生命周期、并发通道时序及权限组合未实现/验证；当前固定示意曲线不代表真实数据。",
+      "remaining": "默认和改址产物已验证原厂固件采样、绘制和清零。实屏活动曲线及 PLC 待核。",
       "blockers": "待闭合层：R/T/E；具体限制和已有证据范围见对应家族。",
       "nextAction": "独立输出T后触发0→1并填满单通道，记录滚动/清除，再测页面重入与并发通道。",
       "acceptance": "每个声明分支记录前置、刺激、原厂期望及Lite实际；新产物T须绑定输入/EXE/设备身份和完整提交/重启/read，E须另有屏显/触控/PLC观察；未测组合保持未验。",
@@ -20986,7 +20999,7 @@
       "title": "",
       "status": "open",
       "scope": "C25",
-      "remaining": "独立SM、X/Y设备记录、Curve.dat及Lite独立下载尚未恢复。",
+      "remaining": "本地单通道原厂源已往返。其他数据类型、多通道、轴参数及多页组合待核。",
       "blockers": "待闭合层：P_SM/C/T；具体限制和已有证据范围见对应家族。",
       "nextAction": "一个X/Y通道的最小源恢复SM、设备及Curve.dat引用，完整回写重开。",
       "acceptance": "完整SM字段/隐藏值/引用独立恢复；默认、单变量、重复及混合往返后原厂重开语义相等；未知数据保持拒绝。",
@@ -21005,7 +21018,7 @@
       "title": "",
       "status": "open",
       "scope": "C25",
-      "remaining": "成对地址排列、32位字序、X/Y一致性和触发/周期/清除/取满时序待设备刺激验证。",
+      "remaining": "默认活动记录、底图和曲线表已生成。其余数据类型、多个控件、PLC 及样式待核。",
       "blockers": "待闭合层：D/C/E；具体限制和已有证据范围见对应家族。",
       "nextAction": "独立输出T后让一对X/Y使用不同的32位标记值，核地址排列、字序及一致采样；周期/清除另测。",
       "acceptance": "每个声明分支记录前置、刺激、原厂期望及Lite实际；新产物T须绑定输入/EXE/设备身份和完整提交/重启/read，E须另有屏显/触控/PLC观察；未测组合保持未验。",
@@ -21024,7 +21037,7 @@
       "title": "",
       "status": "open",
       "scope": "C25",
-      "remaining": "页面离开重入、缓存保持/清空、空点、越界/异常数据与权限变化的固件行为未验。",
+      "remaining": "默认和改址产物已验证原厂固件采样、绘制和清零。实屏活动曲线及 PLC 待核。",
       "blockers": "待闭合层：D/C/E；具体限制和已有证据范围见对应家族。",
       "nextAction": "先取两点后离页重入，记录缓存保留/清空；空点、越界及权限变化另分样例。",
       "acceptance": "每个声明分支记录前置、刺激、原厂期望及Lite实际；新产物T须绑定输入/EXE/设备身份和完整提交/重启/read，E须另有屏显/触控/PLC观察；未测组合保持未验。",
@@ -179595,22 +179608,19 @@
     }
   },
   "formatInterop20261201": {
-    "report": "docs/文件规则/V122本地配方设备编译_20261201.md",
-    "receipt": "docs/文件规则/样例/V122配方编译与AMZ复验_20261201.json",
-    "remaining": [
-      "趋势图",
-      "XY 曲线"
-    ],
+    "report": "docs/原厂兼容未完成与现场待测_20261128.md",
+    "receipt": "docs/文件规则/样例/V122趋势与XY曲线编译及配方首装复验_20261201.json",
+    "remainingCompileBlockersInFrozenCorpus": [],
     "summary": {
       "sources": 248,
-      "compiled": 246,
-      "equal": 2427,
-      "common": 3086,
+      "compiled": 248,
+      "equal": 2445,
+      "common": 3114,
       "regressed": 0,
       "allFilesExact": 0,
-      "different": 659,
-      "missing": 480,
-      "referenceFilesForCompiled": 3566,
+      "different": 669,
+      "missing": 484,
+      "referenceFilesForCompiled": 3598,
       "extra": 12
     }
   }

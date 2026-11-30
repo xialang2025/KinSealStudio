@@ -1502,6 +1502,7 @@ void MainWindow::downloadToDevice() //20261114-5 add
     QString error;
     QProgressDialog *progress;
     bool hasSpecializedLayout; //20261129-22 add
+    bool writeRecipeData = false; //20261201-2 add
 
     if (downloadInProgress())
     {
@@ -1515,13 +1516,30 @@ void MainWindow::downloadToDevice() //20261114-5 add
     hasSpecializedLayout = snapshot.pageCount() != 1 ||
         std::any_of(snapshot.objects.cbegin(), snapshot.objects.cend(), [](const HmiObject &item) {
             return item.type == QStringLiteral("alarmbar") || item.type == QStringLiteral("alarmdisplay") ||
-                   item.type == QStringLiteral("historyalarm") || item.type == QStringLiteral("historydata"); //20261129-30 change
+                   item.type == QStringLiteral("historyalarm") || item.type == QStringLiteral("historydata") ||
+                   item.type == QStringLiteral("historytrend") || item.type == QStringLiteral("recipe"); //20261201-2 change
         }); //20261129-25 change
     if (!(hasSpecializedLayout ? snapshot.validateModel(&error) : snapshot.validateSinglePageBackend(&error))) //20261129-22 change
     {
         appendInformation(error, OutputKind::Error);
         QMessageBox::warning(this, QStringLiteral("工程暂不支持下载"), error);
         return;
+    }
+    if (snapshot.objects.size() == 1 && snapshot.objects.first().type == QStringLiteral("recipe")) { //20261201-2 add
+        QMessageBox choice(QMessageBox::Question, QStringLiteral("下载配方工程"),
+                           QStringLiteral("首次下载或需要应用工程中的配方值时，请选择更新配方数据。更新会覆盖设备中保存的配方。"),
+                           QMessageBox::NoButton, this);
+        QPushButton *preserve = choice.addButton(QStringLiteral("保留设备配方"), QMessageBox::AcceptRole);
+        QPushButton *replace = choice.addButton(QStringLiteral("更新配方数据"), QMessageBox::ActionRole);
+        QPushButton *cancel = choice.addButton(QStringLiteral("取消"), QMessageBox::RejectRole);
+
+        choice.setDefaultButton(preserve);
+        choice.setEscapeButton(cancel);
+        choice.exec();
+        if (choice.clickedButton() != preserve && choice.clickedButton() != replace) {
+            return;
+        }
+        writeRecipeData = choice.clickedButton() == replace;
     }
     if (m_downloadSession == nullptr) { m_downloadSession = new DeviceDownloadSession(this); }
     progress = new QProgressDialog(QStringLiteral("正在准备私有工程并编译…"), QStringLiteral("取消下载"), 0, 0, this);
@@ -1593,7 +1611,7 @@ void MainWindow::downloadToDevice() //20261114-5 add
         }
     });
     bytes = QJsonDocument(snapshot.toJson()).toJson(QJsonDocument::Compact);
-    if (!m_downloadSession->start(bytes))
+    if (!m_downloadSession->start(bytes, QString(), writeRecipeData)) //20261201-2 change
     {
         progress->deleteLater();
         appendInformation(m_downloadSession->lastError(), OutputKind::Error);

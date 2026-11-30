@@ -611,7 +611,8 @@ int main(int argc, char *argv[]) //20261107-6 add
         return packed ? 0 : 24;
     }
     if (arguments.size() >= 3 &&
-        arguments.at(1) == QStringLiteral("--download-project")) //20261109-0 add
+        (arguments.at(1) == QStringLiteral("--download-project") ||
+         arguments.at(1) == QStringLiteral("--download-project-with-recipe-data"))) //20261201-2 change
     {
         transferResult = deviceTransferResultToJson(DeviceTransferResult());
         transferResult.insert(QStringLiteral("compiled"), false);
@@ -623,6 +624,7 @@ int main(int argc, char *argv[]) //20261107-6 add
             writeStructuredTransferResult(transferResult);
             return 13;
         }
+        transferOptions.writeRecipeData = arguments.at(1) == QStringLiteral("--download-project-with-recipe-data"); //20261201-2 add
         cancelIndex = arguments.indexOf(QStringLiteral("--cancel-file"));
         if (cancelIndex >= 0)
         {

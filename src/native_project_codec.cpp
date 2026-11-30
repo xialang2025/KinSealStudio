@@ -492,6 +492,8 @@ static bool sourceNativeMultiFunction(const SourceDocument &, const QString &, i
 static bool readNativeHistoryCollection(const SourceDocument &, HmiConfigurationNode *, QString *); //20261129-27 add
 static bool sourceNativeHistoryData(const SourceDocument &, const QString &, int, const HmiProject &, HmiObject *, QString *); //20261129-27 add
 static bool sourceNativeHistoryTrend(const SourceDocument &, const QString &, int, const HmiProject &, HmiObject *, QString *); //20261130-6 add
+static bool sourceNativeTrend(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261201-1 add
+static bool sourceNativeXyCurve(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261201-1 add
 static bool readNativeRecipeDefinition(const SourceDocument &, HmiConfigurationNode *, QString *); //20261130-7 add
 static bool sourceNativeRecipeDisplay(const SourceDocument &, const QString &, int, const HmiProject &, HmiObject *, QString *); //20261130-7 add
 static bool sourceNativeScale(const SourceDocument &, const QString &, int, HmiObject *, QString *); //20261128-28 add
@@ -2157,6 +2159,15 @@ bool sourceProject(const SourceDocument &document, HmiProject *project, QString 
             result.objects.append(object);
             continue;
         }
+        if (nativeType == 113 || nativeType == 40) { //20261201-1 add
+            if (!(nativeType == 113 ? sourceNativeTrend(document, prefix, i, &object, error) :
+                                     sourceNativeXyCurve(document, prefix, i, &object, error))) {
+                return false;
+            }
+            object.layer = document.value(prefix + QStringLiteral("z")).toDouble();
+            result.objects.append(object);
+            continue;
+        }
         if (nativeType == 21) { //20261130-1 add
             if (!sourceFlowBlockControl(document, prefix, i, &object, error)) {
                 return false;
@@ -3129,6 +3140,8 @@ bool patchState(QJsonObject before, QJsonObject after, const QString &prefix,
 #include "native_slider_source.cpp.inc" //20261129-23 add
 #include "native_alarm_source.cpp.inc" //20261129-21 add
 #include "native_data_group_source.cpp.inc" //20261129-26 add
+#include "native_trend_source.cpp.inc" //20261201-1 add
+#include "native_xy_curve_source.cpp.inc" //20261201-1 add
 #include "native_flow_source.cpp.inc" //20261130-1 add
 #include "native_dropdown_source.cpp.inc" //20261130-2 add
 #include "native_wheel_source.cpp.inc" //20261130-3 add
@@ -6008,6 +6021,36 @@ bool exportNativeProjectSource(const HmiProject &project, QByteArray *data,
             stream << double(item.layer);
             if (stream.status() != QDataStream::Ok) {
                 return fail(error, QStringLiteral("采样或历史控件层级编码失败。"));
+            }
+            objectBlock.append(record);
+            continue;
+        }
+        if (project.objects.at(i).type == QStringLiteral("trend") ||
+            project.objects.at(i).type == QStringLiteral("xycurve")) { //20261201-1 add
+            const HmiObject &item = project.objects.at(i);
+            qsizetype end;
+            QByteArray record;
+            QDataStream stream(&record, QIODevice::WriteOnly);
+
+            originalIndex = newProject ? -1 : originalIndices.value(item.id, -1);
+            if (originalIndex < 0 || item.id.isEmpty() || !item.group.isEmpty() || ids.contains(item.id)) {
+                return fail(error, QStringLiteral("趋势图和 X-Y 曲线 SM 导出需要保留原厂记录和唯一编号。"));
+            }
+            ids.insert(item.id);
+            prefix = document.objectPrefixes.at(originalIndex);
+            end = document.values.value(prefix + QStringLiteral("z")).start;
+            if (!(item.type == QStringLiteral("trend")
+                    ? writeNativeTrend(original.objects.at(originalIndex), item, document, prefix, end, &objectBytes, error)
+                    : writeNativeXyCurve(original.objects.at(originalIndex), item, document, prefix, end, &objectBytes, error))) {
+                return false;
+            }
+            // Keep the original Qt movement flag and layer around the curve body.
+            stream.setVersion(QDataStream::Qt_4_8);
+            stream << u8(document.value(prefix + QStringLiteral("movable")).toInt());
+            stream.writeRawData(objectBytes.constData(), objectBytes.size());
+            stream << double(item.layer);
+            if (stream.status() != QDataStream::Ok) {
+                return fail(error, QStringLiteral("曲线控件层级编码失败。"));
             }
             objectBlock.append(record);
             continue;

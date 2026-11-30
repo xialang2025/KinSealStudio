@@ -16,7 +16,8 @@ public:
     explicit DeviceDownloadSession(QObject *parent = nullptr);
     ~DeviceDownloadSession() override;
 
-    bool start(const QByteArray &snapshot, const QString &workerProgram = QString());
+    bool start(const QByteArray &snapshot, const QString &workerProgram = QString(),
+               bool writeRecipeData = false); //20261201-2 change
     bool isRunning() const;
     bool requestCancel();
     QString tempDirectory() const;
