@@ -84,6 +84,18 @@ bool hasLocalFlowPayloads(const QVector<QByteArray> &payloads) //20261130-1 add
 }
 
 /******************************************************************************
+ * Function Name   : hasLocalDropdownPayloads
+ * Description     : Identify the verified twelve-member local dropdown package.
+ * Input Parameters: payloads
+ * Return Value    : True for a single type-39 control record.
+ * Date            : 2026.11.30
+ ******************************************************************************/
+bool hasLocalDropdownPayloads(const QVector<QByteArray> &payloads) //20261130-2 add
+{
+    return payloads.size() == 12 && payloads.at(10).size() == 640 && payloads.at(10).at(0) == 39;
+}
+
+/******************************************************************************
  * Function Name   : hasOfflineDisplayPayloads
  * Description     : Detect disk-only display layouts before constructing any USB commands.
  * Input Parameters: generated or reloaded package segments
@@ -136,7 +148,7 @@ bool buildDeviceTransferPlan(const QVector<QByteArray> &payloads,
     int byteIndex;
     const bool localAlarm = hasLocalAlarmPayloads(payloads); //20261129-22 add
     const bool shortLocalPlan = hasLocalHistoryDataPayloads(payloads) || hasLocalDataGroupPayloads(payloads) ||
-        hasLocalFlowPayloads(payloads); //20261130-1 change
+        hasLocalFlowPayloads(payloads) || hasLocalDropdownPayloads(payloads); //20261130-2 change
     const bool emptyCom1 = localAlarm || shortLocalPlan;
 
     if (hasOfflineDisplayPayloads(payloads)) { //20261128-27 add

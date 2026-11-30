@@ -170,6 +170,12 @@ static bool supportsNativeSystemDialogProfile(const SourceDocument &document, co
         document.value(document.objectPrefixes.first() + QStringLiteral("type")).toInt() == 17;
     HmiObject dataGroup; //20261129-31 add
     HmiObject flow; //20261130-1 add
+    HmiObject dropdown; //20261130-2 add
+
+    if (defaultPage && document.objectPrefixes.size() == 1 && hasLocalStaticSystemPage(document, {39}) &&
+        sourceDropdownControl(document, document.objectPrefixes.first(), 0, &dropdown, nullptr)) {
+        return true;
+    }
 
     if (defaultPage && document.objectPrefixes.size() == 1 && hasLocalStaticSystemPage(document, {21}) &&
         sourceFlowBlockControl(document, document.objectPrefixes.first(), 0, &flow, nullptr)) {

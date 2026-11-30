@@ -48,7 +48,8 @@ QJsonObject describeProjectCapabilities(const HmiProject &project) //20261110-5 
         std::any_of(project.objects.cbegin(), project.objects.cend(), [](const HmiObject &item) {
             return item.type == QStringLiteral("alarmbar") || item.type == QStringLiteral("alarmdisplay") ||
                    item.type == QStringLiteral("historyalarm") || item.type == QStringLiteral("historydata") ||
-                   item.type == QStringLiteral("datagroup") || item.type == QStringLiteral("flow"); //20261130-1 change
+                   item.type == QStringLiteral("datagroup") || item.type == QStringLiteral("flow") ||
+                   item.type == QStringLiteral("dropdown"); //20261130-2 change
         })) { //20261129-25 change
         // Use the same whole-project gate for layouts with their own payload builder.
         deviceAllowed = buildProjectPayload(project, &wholeProjectPayloads, &deviceError, &compileIssue);
